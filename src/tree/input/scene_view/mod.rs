@@ -4,6 +4,8 @@
 //!
 //! 注意: 欄は塗らないが、欄を置いた容器（パネル等）が地の色を塗ると絵を覆う。欄を置く容器は背景色を透明にする。
 //! 注意: 欄は使える領域の全体を占めるため、同じ並びの中で欄より後に置いた子は見えない。欄は区画の最後の子として置く。
+//! 注意: 欄は、矩形の4辺から egui が区画の縁を掴める幅（`resize_grab_radius_side`）だけ内側で入力を受ける。
+//! egui は重なった部品のうち後に置いたものへ押下を渡すため、欄が縁まで入力を受けると、隣のパネルの縁のドラッグを欄が奪う。
 
 mod state;
 
@@ -42,7 +44,9 @@ impl<M: Clone> シーンビューの欄型<M> {
     ) -> egui::Response {
         let 矩形 = ui.available_rect_before_wrap();
         let 識別 = egui::Id::new(&self.識別子);
-        let 反応 = ui.interact(矩形, 識別, egui::Sense::click_and_drag());
+        let 縁を掴める幅 = ui.style().interaction.resize_grab_radius_side;
+        let 入力を受ける矩形 = 矩形.shrink(縁を掴める幅);
+        let 反応 = ui.interact(入力を受ける矩形, 識別, egui::Sense::click_and_drag());
         ui.advance_cursor_after_rect(矩形);
         Self::キーの入力の行き先を決める(ui, &反応);
         let 様子 = シーンビューの欄の様子::生成する(
@@ -54,14 +58,12 @@ impl<M: Clone> シーンビューの欄型<M> {
         反応
     }
 
-    // 欄の上で押したら欄がキーを受け取り始め、欄の外を押したら受け取るのをやめる。受け取っている間は、
+    // 欄の上で押したら欄がキーを受け取り始める。欄の外を押したときは egui がフォーカスを外す。受け取っている間は、
     // 矢印キーを egui のフォーカスの移動に使わせずに欄へ残す（カメラの操作に矢印キーを使えるようにするため）。
     // Tab と Escape は egui に任せるため、Tab で次の部品へ移り、Escape で受け取るのをやめる。
     fn キーの入力の行き先を決める(ui: &egui::Ui, 反応: &egui::Response) {
         if 反応.is_pointer_button_down_on() {
             反応.request_focus();
-        } else if 反応.has_focus() && 反応.clicked_elsewhere() {
-            反応.surrender_focus();
         }
         if 反応.has_focus() {
             let 矢印キーを欄へ残す = egui::EventFilter {
