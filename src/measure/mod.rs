@@ -6,6 +6,7 @@ mod band_value;
 mod dimensionless_ratio;
 mod integer_pixel;
 mod logical_pixel;
+mod logical_rect;
 mod non_negative_pixel;
 mod pair;
 mod ratio;
@@ -22,6 +23,7 @@ pub use integer_pixel::{
     余白の画素, 余白画素, 整数画素の範囲外, 角丸の画素, 角丸画素
 };
 pub use logical_pixel::{画素, 論理画素};
+pub use logical_rect::論理画素の矩形;
 pub(crate) use non_negative_pixel::負でない論理画素;
 pub use pair::{画素の組, 縦横の論理画素};
 pub use ratio::{割合, 割合の範囲外};
