@@ -13,15 +13,14 @@ mod ratio;
 mod ratio_difference;
 mod ratio_rect;
 mod ratio_rect_error;
+mod side_margin;
 mod zoom;
 
 pub(crate) use band_range::範囲との位置関係;
 pub use band_range::{帯の全体の範囲, 帯の全体の範囲の不正};
 pub use band_value::{帯の値, 帯の値の差};
 pub(crate) use dimensionless_ratio::次元の無い比;
-pub use integer_pixel::{
-    余白の画素, 余白画素, 整数画素の範囲外, 角丸の画素, 角丸画素
-};
+pub use integer_pixel::{余白の画素, 整数画素の範囲外, 角丸の画素, 角丸画素};
 pub use logical_pixel::{画素, 論理画素};
 pub use logical_rect::論理画素の矩形;
 pub(crate) use non_negative_pixel::負でない論理画素;
@@ -30,6 +29,7 @@ pub use ratio::{割合, 割合の範囲外};
 pub use ratio_difference::{割合の差, 縦横の割合の差};
 pub use ratio_rect::割合で表した矩形;
 pub use ratio_rect_error::割合で表した矩形の不正;
+pub use side_margin::{上下左右の余白, 余白画素};
 pub use zoom::{拡大率, 拡大率の範囲外};
 
 /// 倍精度の小数（f64）を、egui が使う単精度の小数（f32）の最も近い値へ丸める。単精度の範囲を超える値は無限大になる。

@@ -67,10 +67,10 @@ impl スタイル {
             枠 = 枠.fill(色);
         }
         if let Some(余白) = self.内余白 {
-            枠 = 枠.inner_margin(egui::Margin::same(余白.eguiへ渡す値()));
+            枠 = 枠.inner_margin(余白.eguiへ渡す値());
         }
         if let Some(余白) = self.外余白 {
-            枠 = 枠.outer_margin(egui::Margin::same(余白.eguiへ渡す値()));
+            枠 = 枠.outer_margin(余白.eguiへ渡す値());
         }
         if let Some(丸み) = self.角丸 {
             枠 = 枠.corner_radius(egui::CornerRadius::same(丸み.eguiへ渡す値()));
