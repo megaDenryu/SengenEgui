@@ -64,7 +64,9 @@ impl 一定時間で消える通知型 {
             return ui.response();
         };
         ui.ctx().request_repaint_after(最も短い残り);
-        let 枠 = self.装飾値.枠の指定を重ねる(egui::Frame::popup(ui.style()));
+        let 枠 = self
+            .装飾値
+            .枠の指定を重ねる(egui::Frame::popup(ui.style()), ui.visuals());
         egui::Area::new(egui::Id::new(("一定時間で消える通知", &self.識別子)))
             .anchor(
                 egui::Align2::CENTER_BOTTOM,

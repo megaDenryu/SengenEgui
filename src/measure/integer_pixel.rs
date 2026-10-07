@@ -17,7 +17,8 @@ pub enum 整数画素の範囲外 {
     },
 }
 
-/// 余白の画素とは、0 以上 127 以下の整数で表した余白の長さのことである（egui の `Margin` の範囲）。
+/// 余白の画素とは、0 以上 127 以下の整数で表した、枠の1辺に空ける余白の長さのことである（egui の `Margin` の範囲）。
+/// 4辺の組は `上下左右の余白` が持つ。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(transparent)]
 pub struct 余白の画素(i8);
@@ -76,11 +77,6 @@ impl 角丸の画素 {
     pub const fn eguiへ渡す値(self) -> u8 {
         self.0
     }
-}
-
-/// 余白の画素を短く書くための生成の口。`余白画素(8)` のように使う。
-pub const fn 余白画素(値: i8) -> 余白の画素 {
-    余白の画素::生成する(値)
 }
 
 /// 角丸の画素を短く書くための生成の口。`角丸画素(6)` のように使う。

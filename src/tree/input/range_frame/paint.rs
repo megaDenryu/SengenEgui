@@ -21,7 +21,9 @@ impl 範囲枠の描き方 {
     pub(super) fn 装飾と見た目から作る(
         装飾: スタイル, 見た目: &egui::Visuals
     ) -> Self {
-        let 色 = 装飾.枠線色.unwrap_or(見た目.selection.stroke.color);
+        let 色 = 装飾
+            .枠線の色を決める(見た目)
+            .unwrap_or(見た目.selection.stroke.color);
         let 太さ = 装飾.枠線太さ.unwrap_or(既定の枠線の太さ);
         Self {
             枠線: egui::Stroke::new(太さ.eguiへ渡す値(), 色),

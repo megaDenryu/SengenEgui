@@ -37,19 +37,36 @@ impl スタイル {
         })
     }
 
-    /// 枠系の指定があれば枠で包んで中身を描画し、無ければそのまま描画する。
+    /// 枠系の指定があれば枠で包んで中身を描画し、無ければそのまま描画する。部品の間隔の指定があれば、中身を描く内側の Ui だけの
+    /// 間隔を置き換える（枠が無いときは内側の領域を1つ作って置き換え、後に並ぶ部品へ漏らさない）。
     /// 中身が返した反応（枠が無いとき）か、枠の反応（枠があるとき）を返す。
     pub(crate) fn 枠で包んで描画する(
         &self,
         ui: &mut egui::Ui,
         中身: impl FnOnce(&mut egui::Ui) -> egui::Response,
     ) -> egui::Response {
-        if !self.枠が要る() {
-            return 中身(ui);
+        let 間隔を当てて描く = |内側: &mut egui::Ui| {
+            self.部品の間隔を当てる(内側);
+            中身(内側)
+        };
+        if self.枠が要る() {
+            return self
+                .枠の指定を重ねる(egui::Frame::new(), ui.visuals())
+                .show(ui, 間隔を当てて描く)
+                .response;
         }
-        self.枠の指定を重ねる(egui::Frame::new())
-            .show(ui, 中身)
-            .response
+        match self.部品の間隔 {
+            None => 間隔を当てて描く(ui),
+            Some(_) => ui.scope(間隔を当てて描く).inner,
+        }
+    }
+
+    /// 部品の間隔の指定があれば、渡された Ui の隣り合う部品の間隔を置き換える。渡す Ui は容器の内側の Ui にし、
+    /// 容器の外の並びへ漏らさない。
+    pub(crate) fn 部品の間隔を当てる(&self, ui: &mut egui::Ui) {
+        if let Some(間隔) = self.部品の間隔 {
+            ui.spacing_mut().item_spacing = 間隔.eguiへ渡す値();
+        }
     }
 
     fn 枠が要る(&self) -> bool {
@@ -61,21 +78,26 @@ impl スタイル {
     }
 
     /// 元の枠へ、枠系の指定のある項目だけを上書きした枠を返す。指定の無い項目は元の枠のまま残す。
-    pub(crate) fn 枠の指定を重ねる(&self, 元の枠: egui::Frame) -> egui::Frame {
+    /// 枠線の色をテーマから読む指定は、渡された egui の見た目から色を決める。
+    pub(crate) fn 枠の指定を重ねる(
+        &self,
+        元の枠: egui::Frame,
+        見た目: &egui::Visuals,
+    ) -> egui::Frame {
         let mut 枠 = 元の枠;
         if let Some(色) = self.背景色 {
             枠 = 枠.fill(色);
         }
         if let Some(余白) = self.内余白 {
-            枠 = 枠.inner_margin(egui::Margin::same(余白.eguiへ渡す値()));
+            枠 = 枠.inner_margin(余白.eguiへ渡す値());
         }
         if let Some(余白) = self.外余白 {
-            枠 = 枠.outer_margin(egui::Margin::same(余白.eguiへ渡す値()));
+            枠 = 枠.outer_margin(余白.eguiへ渡す値());
         }
         if let Some(丸み) = self.角丸 {
             枠 = 枠.corner_radius(egui::CornerRadius::same(丸み.eguiへ渡す値()));
         }
-        if let Some(色) = self.枠線色 {
+        if let Some(色) = self.枠線の色を決める(見た目) {
             let 太さ = self.枠線太さ.unwrap_or(画素(1.0));
             枠 = 枠.stroke(egui::Stroke::new(太さ.eguiへ渡す値(), 色));
         }
