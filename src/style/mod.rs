@@ -3,6 +3,8 @@
 //! 無いため持たない。
 
 mod apply;
+mod border_color;
 mod definition;
 
+pub use border_color::枠線の色;
 pub use definition::スタイル;

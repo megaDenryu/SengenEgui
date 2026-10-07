@@ -32,7 +32,9 @@ impl 区間の帯の描き方 {
         Self {
             背景色: 装飾.背景色.unwrap_or(見た目.extreme_bg_color),
             区間の色: 見た目.selection.bg_fill,
-            つまみの色: 装飾.枠線色.unwrap_or(見た目.strong_text_color()),
+            つまみの色: 装飾
+                .枠線の色を決める(見た目)
+                .unwrap_or(見た目.strong_text_color()),
             位置の印の色: 装飾.文字色.unwrap_or(見た目.strong_text_color()),
         }
     }

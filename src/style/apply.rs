@@ -51,7 +51,7 @@ impl スタイル {
         };
         if self.枠が要る() {
             return self
-                .枠の指定を重ねる(egui::Frame::new())
+                .枠の指定を重ねる(egui::Frame::new(), ui.visuals())
                 .show(ui, 間隔を当てて描く)
                 .response;
         }
@@ -78,7 +78,12 @@ impl スタイル {
     }
 
     /// 元の枠へ、枠系の指定のある項目だけを上書きした枠を返す。指定の無い項目は元の枠のまま残す。
-    pub(crate) fn 枠の指定を重ねる(&self, 元の枠: egui::Frame) -> egui::Frame {
+    /// 枠線の色をテーマから読む指定は、渡された egui の見た目から色を決める。
+    pub(crate) fn 枠の指定を重ねる(
+        &self,
+        元の枠: egui::Frame,
+        見た目: &egui::Visuals,
+    ) -> egui::Frame {
         let mut 枠 = 元の枠;
         if let Some(色) = self.背景色 {
             枠 = 枠.fill(色);
@@ -92,7 +97,7 @@ impl スタイル {
         if let Some(丸み) = self.角丸 {
             枠 = 枠.corner_radius(egui::CornerRadius::same(丸み.eguiへ渡す値()));
         }
-        if let Some(色) = self.枠線色 {
+        if let Some(色) = self.枠線の色を決める(見た目) {
             let 太さ = self.枠線太さ.unwrap_or(画素(1.0));
             枠 = 枠.stroke(egui::Stroke::new(太さ.eguiへ渡す値(), 色));
         }

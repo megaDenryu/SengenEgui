@@ -28,7 +28,9 @@ impl 時間の塊の描き方 {
         装飾: スタイル, 見た目: &egui::Visuals
     ) -> Self {
         let 選んでいる枠線の太さ = 装飾.枠線太さ.unwrap_or(選んでいる塊の既定の枠線の太さ);
-        let 選んでいる枠線の色 = 装飾.枠線色.unwrap_or(見た目.selection.stroke.color);
+        let 選んでいる枠線の色 = 装飾
+            .枠線の色を決める(見た目)
+            .unwrap_or(見た目.selection.stroke.color);
         let 区切りの色 = 見た目.strong_text_color().gamma_multiply(0.5);
         Self {
             塊の色: 見た目.widgets.inactive.bg_fill,
