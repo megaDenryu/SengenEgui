@@ -34,6 +34,7 @@ impl<M> ボタン型<M> {
     }
 
     /// 装飾を適用する。装飾は名前付き定数として構造の外で定義する（lib.rs 方針3）。
+    /// 使う項目は文字系・背景色（面の塗り）・ボタンの内余白である。
     pub fn 装飾(mut self, 指定: スタイル) -> Self {
         self.装飾値 = 指定;
         self
@@ -77,7 +78,9 @@ impl<M: Clone> ボタン型<M> {
         if self.小さい指定 {
             部品 = 部品.small();
         }
-        let 反応 = ui.add_enabled(self.有効指定, 部品);
+        let 反応 = self.装飾値.ボタンの内余白を当てて描く(ui, |内側| {
+            内側.add_enabled(self.有効指定, 部品)
+        });
         if 反応.clicked() {
             発行した応答.push(self.応答.clone());
         }
