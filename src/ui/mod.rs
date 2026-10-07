@@ -4,12 +4,14 @@
 //! 容器の族のうち、領域の矩形を基準に子を置くもの（使える大きさから組む・大きさを決めた領域・重ねる）は area.rs に置く。
 //! 入力の族のうち、ドラッグで範囲や位置を動かすもの（範囲枠付き画像・複数の範囲枠・区間の帯・時間の行の並び）は drag_range.rs に置く。
 //! 入力の族のうち、エンジンが絵を描く欄を空けるもの（シーンビューの欄）は scene_view.rs に置く。
+//! 入力の族のうち、図形を描きポインタの入力を知らせる2次元の欄（二次元の描画の欄）は drawing_area.rs に置く。
 
 mod area;
 mod attach;
 mod container;
 mod display;
 mod drag_range;
+mod drawing_area;
 mod input;
 mod invisible;
 mod scene_view;
@@ -30,6 +32,7 @@ pub use display::{
 pub use drag_range::{
     区間の帯, 時間の行, 時間の行の並び, 範囲枠付き画像, 複数の範囲枠
 };
+pub use drawing_area::二次元の描画の欄;
 pub use input::{
     スライダー, チェックボックス, ボタン, ラジオボタン, リンク, 一行テキスト入力, 数値入力, 色選択,
     複数行テキスト入力, 選択ボタン, 選択欄, 選択肢,

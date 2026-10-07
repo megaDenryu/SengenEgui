@@ -5,6 +5,8 @@
 
 pub mod accent;
 pub mod drag;
+pub mod drawing_area;
+pub mod drawing_area_shapes;
 pub mod font_measure;
 pub mod glyph;
 pub mod image;
