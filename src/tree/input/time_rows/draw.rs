@@ -6,7 +6,7 @@
 use super::drag::時間の行の並びのドラッグの読み取り手;
 use super::event::時間の行の並びで読み取った出来事;
 use super::hit::画面上の塊の並び;
-use super::layout::時間の行の並びの配置;
+use super::layout::{時間の行の並びの配置, 時間の軸の形};
 use super::paint::時間の行の並びの描き方;
 use super::press::時間の軸を押したときの扱い;
 use super::{時間の塊の鍵, 時間の行の並び型};
@@ -17,27 +17,29 @@ use crate::tree::ノード;
 impl<M: Clone, 鍵: 時間の塊の鍵> 時間の行の並び型<M, 鍵> {
     fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
         let 幅 = self.幅.占める幅(ui);
-        let 高さ = 時間の行の並びの配置::部品の高さ(self.行一覧.len()).eguiへ渡す値();
+        let 軸の形 = match self.目盛り {
+            Some(_) => 時間の軸の形::目盛りの文字の帯を足す,
+            None => 時間の軸の形::位置の印の頭だけ,
+        };
+        let 高さ = 時間の行の並びの配置::部品の高さ(self.行一覧.len(), 軸の形).eguiへ渡す値();
         let (矩形, 反応) = ui.allocate_exact_size(egui::vec2(幅, 高さ), egui::Sense::drag());
         let 配置 = 時間の行の並びの配置::確保した矩形を分ける(
             矩形,
             self.全体,
             self.行一覧.len(),
+            軸の形,
         );
         let 塊の並び = 画面上の塊の並び::行ごとの塊から作る(
             self.行一覧.iter().map(|行| 行.塊一覧.as_slice()),
             &配置,
         );
-        時間の行の並びの描き方::装飾と見た目から作る(
-            self.装飾値,
-            ui.visuals(),
-        )
-        .描く(
+        時間の行の並びの描き方::装飾と様式から作る(self.装飾値, ui.style()).描く(
             ui.painter(),
             &配置,
             &塊の並び,
             self.行一覧.iter().map(|行| 行.選択状態),
             self.位置の線の値,
+            self.目盛り.as_ref(),
         );
         let 読み取り手 = 時間の行の並びのドラッグの読み取り手 {
             反応: &反応,
