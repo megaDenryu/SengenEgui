@@ -47,6 +47,7 @@ pub use multiple_range_frames::{
 pub use number::数値入力型;
 pub use pressable_image::押せる画像型;
 pub use radio::ラジオボタン型;
+pub(crate) use range_band::区間の帯の操作の受け取り方;
 pub use range_band::{区間の帯の掴んだもの, 区間の帯の操作, 区間の帯型};
 pub use range_frame::{
     範囲枠の掴んだ部分, 範囲枠の操作, 範囲枠付き画像の周りの余白, 範囲枠付き画像型,

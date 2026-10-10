@@ -30,7 +30,7 @@ pub use display::{
     進捗バー,
 };
 pub use drag_range::{
-    区間の帯, 時間の行, 時間の行の並び, 範囲枠付き画像, 複数の範囲枠
+    区間の帯, 時間の行, 時間の行の並び, 範囲枠付き画像, 複数の範囲枠, 見せるだけの区間の帯,
 };
 pub use drawing_area::二次元の描画の欄;
 pub use input::{
