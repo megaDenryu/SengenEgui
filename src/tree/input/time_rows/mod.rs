@@ -28,13 +28,13 @@ mod paint_block;
 mod press;
 mod row;
 mod row_number;
-#[path = "塊の名前の描き方.rs"]
+#[path = "塊の名前の描き方def.rs"]
 mod 塊の名前の描き方;
 #[path = "時間の目盛りdef.rs"]
 mod 時間の目盛りdef;
 #[path = "時間の行に置く塊def.rs"]
 mod 時間の行に置く塊def;
-#[path = "目盛りの描き方.rs"]
+#[path = "目盛りの描き方def.rs"]
 mod 目盛りの描き方;
 
 pub use block::{時間の塊, 時間の塊の不正};

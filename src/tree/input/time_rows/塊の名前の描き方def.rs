@@ -17,7 +17,7 @@ pub(super) struct 塊の名前の描き方 {
 }
 
 impl 塊の名前の描き方 {
-    pub(super) fn 見た目から作る(見た目: &egui::Visuals, 字: egui::FontId) -> Self {
+    pub(super) fn from見た目(見た目: &egui::Visuals, 字: egui::FontId) -> Self {
         Self {
             文字色: 見た目.widgets.inactive.text_color(),
             選んでいる塊の文字色: 見た目.selection.stroke.color,

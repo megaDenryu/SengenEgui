@@ -20,27 +20,10 @@ fn 見せるだけの帯の木() -> ノード<区間の帯の操作> {
         .into()
 }
 
-fn 二回描いた出力(
-    木を組む: &dyn Fn() -> ノード<区間の帯の操作>
-) -> egui::FullOutput {
-    let eguiの本体 = egui::Context::default();
-    let _ = common::output::入力を指定して描画する(
-        &eguiの本体,
-        egui::RawInput::default(),
-        木を組む,
-    );
-    common::output::入力を指定して描画する(
-        &eguiの本体,
-        egui::RawInput::default(),
-        木を組む,
-    )
-    .1
-}
-
 #[test]
 fn 操作を受け付ける帯と同じ図形を描く() {
-    let 受け付ける帯 = 二回描いた出力(&|| 帯の木(20.0, 60.0, Some(80.0)));
-    let 見せるだけの帯 = 二回描いた出力(&見せるだけの帯の木);
+    let 受け付ける帯 = common::output::二回描いた出力(&|| 帯の木(20.0, 60.0, Some(80.0)));
+    let 見せるだけの帯 = common::output::二回描いた出力(&見せるだけの帯の木);
     let 図形一覧 = |出力: &egui::FullOutput| -> Vec<egui::Shape> {
         出力.shapes.iter().map(|図形| 図形.shape.clone()).collect()
     };

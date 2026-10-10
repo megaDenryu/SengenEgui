@@ -24,17 +24,7 @@ fn 一つの塊の木(
 fn 描いた文字(
     木を組む: &dyn Fn() -> ノード<試験の応答>
 ) -> Vec<egui::epaint::TextShape> {
-    let eguiの本体 = egui::Context::default();
-    let _ = common::output::入力を指定して描画する(
-        &eguiの本体,
-        egui::RawInput::default(),
-        木を組む,
-    );
-    let (_, 出力) = common::output::入力を指定して描画する(
-        &eguiの本体,
-        egui::RawInput::default(),
-        木を組む,
-    );
+    let 出力 = common::output::二回描いた出力(木を組む);
     文字の図形一覧(&出力)
 }
 

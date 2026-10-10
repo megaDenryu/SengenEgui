@@ -20,6 +20,15 @@ pub fn 入力を指定して描画する<M: Clone>(
     (集まり, 出力)
 }
 
+/// 新しい egui の本体で、何も入力せずに2フレーム描き、2フレーム目の出力を返す。最初のフレームは配置と大きさを決めるためだけに描く。
+pub fn 二回描いた出力<M: Clone>(
+    木を組む: &dyn Fn() -> ノード<M>
+) -> egui::FullOutput {
+    let eguiの本体 = egui::Context::default();
+    let _ = 入力を指定して描画する(&eguiの本体, egui::RawInput::default(), 木を組む);
+    入力を指定して描画する(&eguiの本体, egui::RawInput::default(), 木を組む).1
+}
+
 /// 時刻（起動からの秒）を指定して1フレーム描画し、egui の出力を返す。
 pub fn 時刻を指定して描画する<M: Clone>(
     eguiの本体: &egui::Context,

@@ -5,14 +5,15 @@ use super::glyph::文字の図形一覧;
 use super::time_rows::{空の部品, 試験の応答};
 use sengen_egui::{ノード, 帯の値の差, 時間の目盛り, 時間の行, 画素};
 
-pub fn 差(数: f64) -> 帯の値の差 {
+pub fn 帯の値の差を作る(数: f64) -> 帯の値の差 {
     帯の値の差::倍精度の小数から生成する(数)
 }
 
 pub fn 秒の目盛り(候補: &[f64]) -> 時間の目盛り {
-    match 時間の目盛り::生成する(候補.iter().map(|数| 差(*数)), |値| {
-        format!("{}秒", 値.倍精度の小数にする())
-    }) {
+    match 時間の目盛り::生成する(
+        候補.iter().map(|数| 帯の値の差を作る(*数)),
+        |値| format!("{}秒", 値.倍精度の小数にする()),
+    ) {
         Ok(目盛り) => 目盛り,
         Err(不正) => panic!("試験の刻みの候補は正しい（到達したらバグ）: {不正}"),
     }
@@ -35,17 +36,7 @@ pub fn 目盛りの木(
 pub fn 描いた文字(
     木を組む: &dyn Fn() -> ノード<試験の応答>
 ) -> Vec<(String, egui::Rect)> {
-    let eguiの本体 = egui::Context::default();
-    let _ = super::output::入力を指定して描画する(
-        &eguiの本体,
-        egui::RawInput::default(),
-        木を組む,
-    );
-    let (_, 出力) = super::output::入力を指定して描画する(
-        &eguiの本体,
-        egui::RawInput::default(),
-        木を組む,
-    );
+    let 出力 = super::output::二回描いた出力(木を組む);
     let mut 一覧: Vec<(String, egui::Rect)> = 文字の図形一覧(&出力)
         .into_iter()
         .map(|図形| (図形.galley.text().to_string(), 図形.visual_bounding_rect()))
@@ -91,6 +82,6 @@ pub fn 規則どおりの文字(刻みの並び: &[f64], 幅: f64) -> Vec<String
         .collect()
 }
 
-pub fn 文字列の並び(文字: &[(String, egui::Rect)]) -> Vec<String> {
+pub fn 文字列list(文字: &[(String, egui::Rect)]) -> Vec<String> {
     文字.iter().map(|(文字列, _)| 文字列.clone()).collect()
 }

@@ -15,6 +15,8 @@ mod ratio_rect;
 mod ratio_rect_error;
 mod side_margin;
 mod zoom;
+#[path = "帯の全体の範囲の刻み.rs"]
+mod 帯の全体の範囲の刻み;
 
 pub(crate) use band_range::範囲との位置関係;
 pub use band_range::{帯の全体の範囲, 帯の全体の範囲の不正};
