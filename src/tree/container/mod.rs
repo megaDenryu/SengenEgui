@@ -2,6 +2,8 @@
 
 mod available_size;
 mod collapsing;
+mod docking;
+pub(crate) mod erased;
 mod fixed_area;
 mod grid;
 mod layout;
@@ -24,6 +26,9 @@ mod window;
 
 pub use available_size::使える大きさから組む型;
 pub use collapsing::折り畳み見出し型;
+pub use docking::パネルを並べる型;
+pub(crate) use docking::描くウインドウ;
+pub use erased::型を消した容器型;
 pub use fixed_area::大きさを決めた領域型;
 pub use grid::格子型;
 pub use layout::積む向き;
@@ -74,6 +79,8 @@ pub enum 容器<M> {
     大きさを決めた領域(大きさを決めた領域型<M>),
     /// 子を容器の矩形に対する割合で表した矩形へ重ねて置く領域。
     割合の矩形へ置く(割合の矩形へ置く型<M>),
+    /// パネルの並べ方に従って枠とタブを描き、パネルを置き直せる領域（パネルを見分ける型は変換時に閉包へ閉じ込める）。
+    パネルを並べる(型を消した容器型<M>),
 }
 
 impl<M: Clone> 容器<M> {
@@ -98,6 +105,7 @@ impl<M: Clone> 容器<M> {
             Self::重ね(中身) => 中身.描画する(ui, 発行した応答),
             Self::大きさを決めた領域(中身) => 中身.描画する(ui, 発行した応答),
             Self::割合の矩形へ置く(中身) => 中身.描画する(ui, 発行した応答),
+            Self::パネルを並べる(中身) => 中身.描画する(ui, 発行した応答),
         }
     }
 }

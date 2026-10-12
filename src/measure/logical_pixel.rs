@@ -2,7 +2,11 @@
 //! 物理画素（画面の実際のドット）と混同しないために型で区別する。
 
 /// 論理画素とは、egui のレイアウト座標系で測った長さのことである。
-#[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
+/// 保存の形は、論理画素の数をそのまま書いた数である。
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
+#[serde(transparent)]
 #[repr(transparent)]
 pub struct 論理画素(f32);
 
