@@ -5,7 +5,9 @@
 
 use super::contents::パネルの中身List;
 use super::os_window::OSのウインドウの様子;
-use super::viewport_builder::ビューポートの設定の作り方;
+use super::viewport_builder::{
+    ビューポートの設定の作り方, メインでないウインドウの重なり
+};
 use super::window_area::{
     ウインドウの矩形の取り方, 一つのウインドウの描き方
 };
@@ -19,6 +21,7 @@ pub(super) struct メインでないウインドウの開き方<'描画, M, P> {
     pub(super) 並べ方: &'描画 パネルの並べ方<P>,
     pub(super) ウインドウ: &'描画 メインでないウインドウ<P>,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
+    pub(super) 重なり: メインでないウインドウの重なり,
 }
 
 impl<M: Clone, P: パネルの識別子> メインでないウインドウの開き方<'_, M, P> {
@@ -35,8 +38,9 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
             部品の識別子: self.部品の識別子,
             ウインドウ: self.ウインドウ,
             中身: self.中身,
+            重なり: self.重なり,
         };
-        let 設定 = 作り方.作る(eguiの本体, 識別子);
+        let 設定 = 作り方.作る(eguiの本体);
         eguiの本体.show_viewport_immediate(識別子, 設定, |中の本体, 種類| match 種類 {
             egui::ViewportClass::Embedded => self.重ねて描く(中の本体, 発行した応答),
             egui::ViewportClass::Root
