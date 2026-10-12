@@ -5,9 +5,9 @@
 use super::border::境のドラッグから操作を作る;
 use super::contents::パネルの中身List;
 use super::drag_drop::タブのドラッグの進め方;
-use super::drag_memory::今のビューポートの原点;
 use super::frame_memory::ウインドウの枠の記憶;
 use super::frame_view::枠の描き方;
+use super::screen_place::ビューポートの置き場所;
 use crate::panel_layout::placement::木の配置;
 use crate::panel_layout::{
     ウインドウの識別子, パネルの並べ方, パネルの識別子, 並べ方の操作
@@ -40,6 +40,7 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
     ) -> (egui::Response, Vec<並べ方の操作<P>>) {
         let 領域 = ui.available_rect_before_wrap();
         let 反応 = ui.allocate_rect(領域, egui::Sense::hover());
+        let 置き場所 = ビューポートの置き場所::from今のビューポート(ui.ctx());
         let mut 操作の並び = Vec::new();
         let mut 枠の並び = Vec::new();
         if let Some(木) = self.並べ方.ウインドウの木(self.ウインドウ) {
@@ -48,6 +49,7 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
                 let 描き方 = 枠の描き方 {
                     部品の識別子: self.部品の識別子,
                     ウインドウ: self.ウインドウ,
+                    置き場所,
                     置いた,
                     中身: self.中身,
                 };
@@ -69,8 +71,16 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
             }
             ウインドウの矩形の取り方::パネルを並べる領域 => 領域,
         };
+        let Some(置き場所) = 置き場所 else {
+            ウインドウの枠の記憶::<P>::一時記憶から消す(
+                ui.ctx(),
+                self.部品の識別子,
+                self.ウインドウ,
+            );
+            return (反応, 操作の並び);
+        };
         let 記憶 = ウインドウの枠の記憶 {
-            原点: 今のビューポートの原点(ui.ctx()),
+            置き場所,
             ウインドウの矩形,
             領域の矩形: 領域,
             枠の並び,
@@ -81,7 +91,7 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
             並べ方: self.並べ方,
             ウインドウ: self.ウインドウ,
         };
-        操作の並び.extend(進め方.進める(ui));
+        操作の並び.extend(進め方.進める(ui, 置き場所));
         (反応, 操作の並び)
     }
 }

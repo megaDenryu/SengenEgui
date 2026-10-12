@@ -5,6 +5,7 @@
 
 use super::contents::パネルの中身List;
 use super::os_window::OSのウインドウの様子;
+use super::viewport_builder::ビューポートの設定の作り方;
 use super::window_area::{
     ウインドウの矩形の取り方, 一つのウインドウの描き方
 };
@@ -30,11 +31,12 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
         let 番号 = self.ウインドウ.番号();
         let 識別子 =
             egui::ViewportId::from_hash_of((self.部品の識別子, 番号.ビューポートの識別子の材料()));
-        let 位置と大きさ = self.ウインドウ.位置と大きさ();
-        let 設定 = egui::ViewportBuilder::default()
-            .with_title(self.中身.最初の枠の題名(self.ウインドウ.木()))
-            .with_position(位置と大きさ.外側の左上().eguiの位置へ渡す値())
-            .with_inner_size(位置と大きさ.中の大きさ().eguiへ渡す値());
+        let 作り方 = ビューポートの設定の作り方 {
+            部品の識別子: self.部品の識別子,
+            ウインドウ: self.ウインドウ,
+            中身: self.中身,
+        };
+        let 設定 = 作り方.作る(eguiの本体, 識別子);
         eguiの本体.show_viewport_immediate(識別子, 設定, |中の本体, 種類| match 種類 {
             egui::ViewportClass::Embedded => self.重ねて描く(中の本体, 発行した応答),
             egui::ViewportClass::Root

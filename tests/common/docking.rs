@@ -18,6 +18,8 @@ pub type 試験の並べ方 = パネルの並べ方<試験のパネル>;
 /// メインのウインドウの画面の上の矩形。
 pub const メインの矩形: egui::Rect =
     egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(800.0, 600.0));
+/// メインのウインドウの中の左上の、画面の上の位置。画面の左上からずらし、原点を足し忘れる誤りを試験で捕まえる。
+pub const メインの中の左上: egui::Vec2 = egui::vec2(100.0, 50.0);
 
 /// 試験の画面とは、egui の本体と、利用する側が持つ並べ方と、これまでに受け取った並べ方の変更の組のことである。
 pub struct 試験の画面 {
@@ -39,8 +41,9 @@ impl 試験の画面 {
     /// 出来事を入れて1フレーム描き、発した並べ方の変更を受け取った順に並べ方へ置き換え、egui の出力を返す。
     pub fn 描く(&mut self, 出来事一覧: Vec<egui::Event>) -> egui::FullOutput {
         let メインの様子 = egui::ViewportInfo {
-            inner_rect: Some(メインの矩形),
-            outer_rect: Some(メインの矩形),
+            inner_rect: Some(メインの矩形.translate(メインの中の左上)),
+            outer_rect: Some(メインの矩形.translate(メインの中の左上)),
+            native_pixels_per_point: Some(1.0),
             ..Default::default()
         };
         let 入力 = egui::RawInput {

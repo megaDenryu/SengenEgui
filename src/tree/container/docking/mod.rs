@@ -12,33 +12,29 @@ mod contents;
 mod drag_drop;
 mod drag_memory;
 mod draw;
+mod erased;
 mod frame_memory;
 mod frame_view;
 mod os_window;
+mod screen_place;
 mod tab;
 mod tab_strip;
+mod viewport_builder;
 mod viewport_window;
 mod window_area;
 
+pub use erased::型を消した容器型;
+
 use contents::{パネルの中身, パネルの中身List, 中身の見せ方};
 
-use crate::panel_layout::{ウインドウの識別子, パネルの並べ方, 並べ方の変更};
+use crate::panel_layout::{パネルの並べ方, 並べ方の変更};
 use crate::tree::ノード;
-
-/// 描くウインドウとは、パネルを並べる容器が、並べ方のどのウインドウを描くかの区別のことである。
-pub(crate) enum 描くウインドウ {
-    /// 置いた区画へ、1つのウインドウの枠だけを描く。
-    一つ(ウインドウの識別子),
-    /// 置いた区画へメインのウインドウの枠を描き、メインでないウインドウごとに即時のビューポートを開いて描く。
-    メインと開いたウインドウ,
-}
 
 /// パネルを並べる型とは、パネルの並べ方と、パネルごとの中身と、並べ方の変更から応答を作る関数の記述のことである。
 /// 型引数 P は、利用する側がパネルを見分ける値の型である。
 pub struct パネルを並べる型<M, P> {
     識別子: String,
     並べ方: パネルの並べ方<P>,
-    描くウインドウ: 描くウインドウ,
     中身: パネルの中身List<M, P>,
     変更から応答を作る: Box<dyn Fn(並べ方の変更<P>) -> M>,
 }
@@ -47,13 +43,11 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
     pub(crate) fn 新規(
         識別子: String,
         並べ方: パネルの並べ方<P>,
-        描くウインドウ: 描くウインドウ,
         変更から応答を作る: Box<dyn Fn(並べ方の変更<P>) -> M>,
     ) -> Self {
         Self {
             識別子,
             並べ方,
-            描くウインドウ,
             中身: パネルの中身List::empty(),
             変更から応答を作る,
         }
