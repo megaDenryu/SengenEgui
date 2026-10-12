@@ -6,6 +6,8 @@ mod apply;
 #[cfg(test)]
 mod apply_tests;
 mod change;
+#[cfg(test)]
+mod change_tests;
 pub(crate) mod drop_spot;
 mod edge;
 mod error;
