@@ -4,6 +4,10 @@
 #![allow(dead_code)]
 
 pub mod accent;
+pub mod docking;
+pub mod docking_tree;
+pub mod docking_viewport;
+pub mod docking_viewport_input;
 pub mod drag;
 pub mod drawing_area;
 pub mod drawing_area_shapes;

@@ -4,6 +4,8 @@
 
 use crate::measure::割合の差;
 
+mod serde_form;
+
 /// 割合とは、0 以上 1 以下の実数で表した比率のことである。
 #[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
 #[repr(transparent)]

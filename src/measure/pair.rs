@@ -3,7 +3,7 @@
 use crate::measure::論理画素;
 
 /// 縦横の論理画素とは、横方向と縦方向の論理画素の組のことである。
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct 縦横の論理画素 {
     /// 横方向（幅・横の間隔・左からの位置）の長さ。
     pub 横: 論理画素,

@@ -5,11 +5,13 @@
 //! 入力の族のうち、ドラッグで範囲や位置を動かすもの（範囲枠付き画像・複数の範囲枠・区間の帯・時間の行の並び）は drag_range.rs に置く。
 //! 入力の族のうち、エンジンが絵を描く欄を空けるもの（シーンビューの欄）は scene_view.rs に置く。
 //! 入力の族のうち、図形を描きポインタの入力を知らせる2次元の欄（二次元の描画の欄）は drawing_area.rs に置く。
+//! 容器の族のうち、パネルの並べ方に従ってパネルを置き直せる容器（パネルを並べる）は docking.rs に置く。
 
 mod area;
 mod attach;
 mod container;
 mod display;
+mod docking;
 mod drag_range;
 mod drawing_area;
 mod input;
@@ -29,6 +31,7 @@ pub use display::{
     一定時間で消える通知, 一定時間で消える通知の並び, 外部リンク, 文字表示, 画像, 読み込み中表示,
     進捗バー,
 };
+pub use docking::パネルを並べる;
 pub use drag_range::{
     区間の帯, 時間の行, 時間の行の並び, 範囲枠付き画像, 複数の範囲枠, 見せるだけの区間の帯,
 };
