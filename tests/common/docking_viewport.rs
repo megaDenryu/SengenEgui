@@ -18,6 +18,7 @@ pub struct 開いたウインドウの様子 {
     pub 前の設定: Option<egui::ViewportBuilder>,
     pub 出た命令: Vec<egui::ViewportCommand>,
     pub 受け取った設定: Vec<egui::ViewportBuilder>,
+    pub 描いたビューポート: Vec<egui::ViewportId>,
 }
 
 thread_local! {
@@ -60,6 +61,11 @@ impl 試験の画面 {
         変え方: impl FnOnce(&mut 開いたウインドウの様子),
     ) {
         様子.with(|中| 変え方(&mut 中.borrow_mut()));
+    }
+
+    /// 描く役がこれまでに描いたビューポートの識別子を、描いた順に並べたもの。
+    pub fn 描いたビューポート(&self) -> Vec<egui::ViewportId> {
+        様子.with(|中| 中.borrow().描いたビューポート.clone())
     }
 
     /// 描く役がこれまでに開いたウインドウへ出した命令。

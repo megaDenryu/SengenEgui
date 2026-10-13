@@ -8,6 +8,7 @@
 //! 注意: タブをウインドウの間で移すには、OS がボタンを押したウインドウへ、ウインドウの外のポインタの移動と放したことを知らせる必要がある。
 
 mod border;
+mod component_id;
 mod contents;
 mod drag_drop;
 mod drag_memory;
@@ -23,6 +24,7 @@ mod viewport_builder;
 mod viewport_window;
 mod window_area;
 
+pub(crate) use component_id::容器の部品の識別子;
 pub use erased::型を消した容器型;
 
 use contents::{パネルの中身, パネルの中身List, 中身の見せ方};
