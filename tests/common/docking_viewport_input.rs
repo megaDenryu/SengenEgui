@@ -9,6 +9,7 @@ pub fn ビューポートの入力(
     設定: &egui::ViewportBuilder,
 ) -> egui::RawInput {
     中.受け取った設定.push(設定.clone());
+    中.描いたビューポート.push(識別子);
     match 中.前の設定.as_mut() {
         Some(前) => 中.出た命令.extend(前.patch(設定.clone()).0),
         None => 中.前の設定 = Some(設定.clone()),

@@ -28,6 +28,7 @@ mod window;
 
 pub use available_size::使える大きさから組む型;
 pub use collapsing::折り畳み見出し型;
+pub(crate) use docking::容器の部品の識別子;
 pub use docking::{パネルを並べる型, 型を消した容器型};
 pub use fixed_area::大きさを決めた領域型;
 pub use grid::格子型;
