@@ -10,8 +10,12 @@ impl<鍵: 時間の塊の鍵> 時間の行の並びのドラッグの読み取�
     // カーソルの形を、掴んでいる間は掴んだものに、それ以外はポインタが乗っている所に合わせる。
     pub(super) fn カーソルを変える(&self, ui: &egui::Ui) {
         let 掴んでいるものの形 = self.記憶の置き場().読む(ui).map(|記憶| match 記憶 {
-            時間の行の並びを掴んでいる間の記憶::塊(_) => {
-                egui::CursorIcon::Grabbing
+            時間の行の並びを掴んでいる間の記憶::塊(記憶) => {
+                if 記憶.端.is_some() {
+                    egui::CursorIcon::ResizeHorizontal
+                } else {
+                    egui::CursorIcon::Grabbing
+                }
             }
             時間の行の並びを掴んでいる間の記憶::位置の線(_) => {
                 egui::CursorIcon::ResizeHorizontal
@@ -21,7 +25,11 @@ impl<鍵: 時間の塊の鍵> 時間の行の並びのドラッグの読み取�
             self.反応
                 .hover_pos()
                 .and_then(|座標| match self.押した所を判定する(座標) {
-                    押した所::塊 { .. } => Some(egui::CursorIcon::Grab),
+                    押した所::塊 { 端, .. } => Some(if 端.is_some() {
+                        egui::CursorIcon::ResizeHorizontal
+                    } else {
+                        egui::CursorIcon::Grab
+                    }),
                     押した所::時間の軸 => Some(egui::CursorIcon::ResizeHorizontal),
                     押した所::何も無い所 { .. } => None,
                 });

@@ -48,3 +48,7 @@ mod 時間の行の並びdef;
 
 pub use crate::tree::input::component_key::部品が見分ける鍵 as 時間の塊の鍵;
 pub use 時間の行の並びdef::時間の行の並び型;
+
+#[path = "端.rs"]
+mod 端;
+pub use 端::時間の塊の端Kind;

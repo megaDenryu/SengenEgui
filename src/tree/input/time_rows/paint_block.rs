@@ -102,5 +102,8 @@ impl 時間の塊の描き方 {
             );
         }
         描き手.rect_stroke(矩形, 丸み, 枠線, egui::StrokeKind::Inside);
+        if 置いた塊.端を動かせるか {
+            super::端::両端のつまみを描く(描き手, 矩形);
+        }
     }
 }
