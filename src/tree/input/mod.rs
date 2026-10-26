@@ -12,7 +12,7 @@ mod combo;
 mod component_key;
 mod draw;
 pub(crate) mod drawing_area;
-mod erased;
+pub(crate) mod erased;
 mod horizontal_drag;
 #[cfg(test)]
 mod horizontal_drag_tests;
