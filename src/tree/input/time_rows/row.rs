@@ -17,6 +17,7 @@ pub(super) struct 置いた塊<鍵> {
     pub(super) 鍵: 鍵,
     pub(super) 塊: 時間の塊,
     pub(super) 名前: Option<String>,
+    pub(super) 端を動かせるか: bool,
     pub(super) 選択状態: 塊の選択状態,
 }
 
@@ -73,6 +74,7 @@ impl<鍵> 時間の行型<鍵> {
             鍵,
             塊: 置く塊.塊,
             名前: 置く塊.名前,
+            端を動かせるか: 置く塊.端を動かせるか,
             選択状態,
         });
         self

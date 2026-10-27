@@ -19,6 +19,7 @@ use crate::tree::input::pointer_drag::ドラッグの段階;
 #[derive(Clone)]
 pub(super) struct 塊を掴んでいる間の記憶<鍵> {
     pub(super) 鍵: 鍵,
+    pub(super) 端: Option<super::端::時間の塊の端Kind>,
     pub(super) 押した座標: egui::Pos2,
     pub(super) 掴み始めた回の目盛り: 帯の横の目盛り,
 }

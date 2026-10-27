@@ -9,11 +9,16 @@ use super::block::時間の塊;
 pub struct 時間の行に置く塊 {
     pub(super) 塊: 時間の塊,
     pub(super) 名前: Option<String>,
+    pub(super) 端を動かせるか: bool,
 }
 
 impl From<時間の塊> for 時間の行に置く塊 {
     fn from(塊: 時間の塊) -> Self {
-        Self { 塊, 名前: None }
+        Self {
+            塊,
+            名前: None,
+            端を動かせるか: false,
+        }
     }
 }
 
@@ -23,6 +28,15 @@ impl 時間の塊 {
         時間の行に置く塊 {
             塊: self,
             名前: Some(名前.into()),
+            端を動かせるか: false,
         }
+    }
+}
+
+impl 時間の行に置く塊 {
+    /// 左右の端でのドラッグを有効にする。端では横へ動かすカーソルとつまみを描き、端の操作を発する。中央は従来の移動である。
+    pub fn 端を動かせる(mut self) -> Self {
+        self.端を動かせるか = true;
+        self
     }
 }
