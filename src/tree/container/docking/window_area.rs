@@ -8,6 +8,7 @@ use super::drag_drop::タブのドラッグの進め方;
 use super::frame_memory::ウインドウの枠の記憶;
 use super::frame_view::枠の描き方;
 use super::screen_place::ビューポートの置き場所;
+use super::タブを足すメニュー::候補を作る関数;
 use crate::panel_layout::placement::木の配置;
 use crate::panel_layout::{
     ウインドウの識別子, パネルの並べ方, パネルの識別子, 並べ方の操作
@@ -28,6 +29,7 @@ pub(super) struct 一つのウインドウの描き方<'描画, M, P> {
     pub(super) 並べ方: &'描画 パネルの並べ方<P>,
     pub(super) ウインドウ: ウインドウの識別子,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
+    pub(super) 候補を作る: Option<&'描画 候補を作る関数<M, P>>,
     pub(super) 矩形の取り方: ウインドウの矩形の取り方,
 }
 
@@ -52,6 +54,7 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
                     置き場所,
                     置いた,
                     中身: self.中身,
+                    候補を作る: self.候補を作る,
                 };
                 操作の並び.extend(描き方.描く(ui, 発行した応答));
                 if let Some(前のパネル) = 置いた.枠.前のパネル() {
