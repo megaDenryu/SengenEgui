@@ -7,11 +7,15 @@ use crate::theme::選ばれた項目と範囲選択の色;
 
 /// 選択肢とは、選択欄やタブを足す候補の一覧に並ぶ1項目の、表示文字列と選んだときの応答の組のことである。
 pub struct 選択肢<M> {
-    pub(crate) 表示文字列: String,
-    pub(crate) 応答: M,
+    表示文字列: String,
+    応答: M,
 }
 
 impl<M> 選択肢<M> {
+    pub(crate) fn into表示文字列と応答(self) -> (String, M) {
+        (self.表示文字列, self.応答)
+    }
+
     pub(crate) fn 新規(表示文字列: String, 応答: M) -> Self {
         Self {
             表示文字列, 応答

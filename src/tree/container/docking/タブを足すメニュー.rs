@@ -1,8 +1,43 @@
 //! 枠のタブを足すボタンと候補の一覧。候補の応答を直接積み、並べ方の操作は作らない。
+//! 候補を作る関数は私有の部分型で保持し、容器には設定と描画時の参照だけを提供する。
 
+use super::パネルを並べる型;
 use crate::tree::input::選択肢;
 
 pub(super) type 候補を作る関数<M, P> = dyn Fn(&P) -> Vec<選択肢<M>>;
+
+pub(super) struct タブを足す候補<M, P> {
+    候補を作る: Option<Box<候補を作る関数<M, P>>>,
+}
+
+impl<M, P> タブを足す候補<M, P> {
+    pub(super) fn 新規() -> Self {
+        Self {
+            候補を作る: None
+        }
+    }
+
+    pub(super) fn 作る関数(&self) -> Option<&候補を作る関数<M, P>> {
+        self.候補を作る.as_deref()
+    }
+}
+
+impl<M, P: PartialEq> パネルを並べる型<M, P> {
+    /// 各枠のタブの帯の右端に「+」を出し、押すとタブを足す候補の一覧を開く。
+    /// 描画のたびに各枠の前に出ているパネルを関数へ渡す。候補は `選択肢(題名, 応答)` で作る。
+    /// 候補が空の枠では「+」を無効にする。タブが帯に入りきらなくても「+」の手前で切り取る。
+    /// 選ぶと候補の応答だけを発して一覧を閉じ、並べ方は変えない。応答には必要な枠の情報を利用する側で含める。
+    /// メインでないウインドウにも適用する。このメソッドを呼ばなければ「+」を描かない。
+    pub fn タブを足す候補を出す(
+        mut self,
+        候補を作る: impl Fn(&P) -> Vec<選択肢<M>> + 'static,
+    ) -> Self {
+        self.タブを足す候補 = タブを足す候補 {
+            候補を作る: Some(Box::new(候補を作る)),
+        };
+        self
+    }
+}
 
 pub(super) fn タブを足す一覧を描く<M>(
     ui: &mut egui::Ui,
@@ -20,8 +55,9 @@ pub(super) fn タブを足す一覧を描く<M>(
         .inner;
     egui::Popup::menu(&ボタン).show(|ui| {
         for 項目 in 候補 {
-            if ui.button(項目.表示文字列).clicked() {
-                発行した応答.push(項目.応答);
+            let (表示文字列, 応答) = 項目.into表示文字列と応答();
+            if ui.button(表示文字列).clicked() {
+                発行した応答.push(応答);
                 ui.close();
                 break;
             }

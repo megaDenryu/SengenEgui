@@ -10,6 +10,8 @@ use crate::panel_layout::{パネルの識別子, 枠};
 /// タブの帯の高さ。
 pub(super) const タブの帯の高さ: f32 = 24.0;
 
+const タブを足すボタンの幅: f32 = 24.0;
+
 /// タブの出来事とは、タブの帯の上で利用者がしたことの区別のことである。
 pub(super) enum タブの出来事<P> {
     前に出した(P),
@@ -40,7 +42,7 @@ impl<M, P: パネルの識別子> タブの帯<'_, M, P> {
         let mut タブの矩形 = self.矩形;
         if let (Some(候補を作る), Some(前のパネル)) = (self.候補を作る, self.枠.前のパネル())
         {
-            let ボタンの左端 = (self.矩形.right() - タブの帯の高さ).max(self.矩形.left());
+            let ボタンの左端 = (self.矩形.right() - タブを足すボタンの幅).max(self.矩形.left());
             タブの矩形.max.x = ボタンの左端;
             let ボタンの矩形 = egui::Rect::from_min_max(
                 egui::pos2(ボタンの左端, self.矩形.top()),
