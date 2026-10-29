@@ -12,6 +12,7 @@ use super::viewport_builder::{
 use super::window_area::{
     ウインドウの矩形の取り方, 一つのウインドウの描き方
 };
+use super::タブを足すメニュー::候補を作る関数;
 use crate::panel_layout::{
     ウインドウの識別子, パネルの並べ方, パネルの識別子, メインでないウインドウ, 並べ方の操作,
 };
@@ -22,6 +23,7 @@ pub(super) struct メインでないウインドウの開き方<'描画, M, P> {
     pub(super) 並べ方: &'描画 パネルの並べ方<P>,
     pub(super) ウインドウ: &'描画 メインでないウインドウ<P>,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
+    pub(super) 候補を作る: Option<&'描画 候補を作る関数<M, P>>,
     pub(super) 重なり: メインでないウインドウの重なり,
 }
 
@@ -63,6 +65,7 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
                 self.ウインドウ.番号(),
             ),
             中身: self.中身,
+            候補を作る: self.候補を作る,
             矩形の取り方,
         }
     }

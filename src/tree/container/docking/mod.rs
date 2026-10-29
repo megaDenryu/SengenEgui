@@ -23,12 +23,15 @@ mod tab_strip;
 mod viewport_builder;
 mod viewport_window;
 mod window_area;
+#[path = "タブを足すメニュー.rs"]
+mod タブを足すメニュー;
 
 pub(crate) use component_id::容器の部品の識別子;
 pub use erased::型を消した容器型;
 
 use contents::{パネルの中身, パネルの中身List, 中身の見せ方};
 use viewport_builder::メインでないウインドウの重なり;
+use タブを足すメニュー::タブを足す候補;
 
 use crate::panel_layout::{パネルの並べ方, 並べ方の変更};
 use crate::tree::ノード;
@@ -39,6 +42,7 @@ pub struct パネルを並べる型<M, P> {
     識別子: String,
     並べ方: パネルの並べ方<P>,
     中身: パネルの中身List<M, P>,
+    タブを足す候補: タブを足す候補<M, P>,
     重なり: メインでないウインドウの重なり,
     変更から応答を作る: Box<dyn Fn(並べ方の変更<P>) -> M>,
 }
@@ -53,6 +57,7 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
             識別子,
             並べ方,
             中身: パネルの中身List::empty(),
+            タブを足す候補: タブを足す候補::新規(),
             重なり: メインでないウインドウの重なり::OSに任せる,
             変更から応答を作る,
         }

@@ -19,6 +19,7 @@ pub struct 開いたウインドウの様子 {
     pub 出た命令: Vec<egui::ViewportCommand>,
     pub 受け取った設定: Vec<egui::ViewportBuilder>,
     pub 描いたビューポート: Vec<egui::ViewportId>,
+    pub 描いた出力: Option<egui::FullOutput>,
 }
 
 thread_local! {
@@ -50,7 +51,8 @@ impl 試験の画面 {
                 )
             });
             let mut 描く = ビューポート.viewport_ui_cb;
-            let _ = 本体.run(入力, |本体| 描く(本体));
+            let 出力 = 本体.run(入力, |本体| 描く(本体));
+            様子.with(|中| 中.borrow_mut().描いた出力 = Some(出力));
         });
         画面
     }
