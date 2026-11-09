@@ -2,6 +2,7 @@
 //! 候補を作る関数は私有の部分型で保持し、容器には設定と描画時の参照だけを提供する。
 
 use super::パネルを並べる型;
+use crate::theme::押せる部品の上のカーソル;
 use crate::tree::input::選択肢;
 
 pub(super) type 候補を作る関数<M, P> = dyn Fn(&P) -> Vec<選択肢<M>>;
@@ -53,10 +54,13 @@ pub(super) fn タブを足す一覧を描く<M>(
             ui.put(矩形, egui::Button::new("+"))
         })
         .inner;
+    押せる部品の上のカーソル::当てる(&内側, &ボタン);
     egui::Popup::menu(&ボタン).show(|ui| {
         for 項目 in 候補 {
             let (表示文字列, 応答) = 項目.into表示文字列と応答();
-            if ui.button(表示文字列).clicked() {
+            let 候補の反応 = ui.button(表示文字列);
+            押せる部品の上のカーソル::当てる(ui, &候補の反応);
+            if 候補の反応.clicked() {
                 発行した応答.push(応答);
                 ui.close();
                 break;

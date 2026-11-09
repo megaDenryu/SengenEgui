@@ -6,6 +6,7 @@
 
 use std::rc::Rc;
 
+use crate::theme::押せる部品の上のカーソル;
 use crate::tree::ノード;
 
 /// 押せる領域型とは、子と、子の範囲が押されたときの応答の組の記述のことである。
@@ -30,6 +31,7 @@ impl<M: Clone> 押せる領域型<M> {
         let 反応 = ui
             .scope_builder(作り, |内側| self.子.描画する(内側, 発行した応答))
             .response;
+        押せる部品の上のカーソル::当てる(ui, &反応);
         if 反応.clicked() {
             発行した応答.push(self.応答.clone());
         }

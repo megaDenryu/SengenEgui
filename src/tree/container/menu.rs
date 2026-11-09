@@ -4,6 +4,7 @@
 
 use std::rc::Rc;
 
+use crate::theme::押せる部品の上のカーソル;
 use crate::tree::{ノード, 子を順に描画する};
 
 /// メニューバー型とは、メニューを横に並べる帯の記述のことである。
@@ -62,14 +63,17 @@ impl<M: Clone> メニュー型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        ui.menu_button(self.表示文字列.clone(), |内側| {
-            let 開く前の件数 = 発行した応答.len();
-            子を順に描画する(&self.子一覧, 内側, 発行した応答);
-            if 発行した応答.len() > 開く前の件数 {
-                内側.close();
-            }
-        })
-        .response
+        let 見出しの反応 = ui
+            .menu_button(self.表示文字列.clone(), |内側| {
+                let 開く前の件数 = 発行した応答.len();
+                子を順に描画する(&self.子一覧, 内側, 発行した応答);
+                if 発行した応答.len() > 開く前の件数 {
+                    内側.close();
+                }
+            })
+            .response;
+        押せる部品の上のカーソル::当てる(ui, &見出しの反応);
+        見出しの反応
     }
 }
 
