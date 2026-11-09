@@ -3,7 +3,7 @@
 
 use super::tab_strip::{タブの出来事, タブの帯の高さ};
 use crate::panel_layout::パネルの識別子;
-use crate::theme::選ばれた項目と範囲選択の色;
+use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と範囲選択の色};
 
 const 題名の左右の空き: f32 = 8.0;
 const 閉じるボタンの幅: f32 = 18.0;
@@ -45,6 +45,7 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
             self.部品の識別子.with(("閉じる", self.パネル)),
             egui::Sense::click(),
         );
+        押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &閉じるの反応);
         let 閉じるの色 = if 閉じるの反応.hovered() {
             ui.visuals().strong_text_color()
         } else {
