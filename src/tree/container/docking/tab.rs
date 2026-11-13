@@ -1,18 +1,21 @@
 //! 1つのタブ。パネルの題名を描き、前に出ているタブを選択の色で塗り、題名の右に閉じるボタン「×」を描いて、押したことと、
 //! ドラッグし始めたことと、「×」を押したことをタブの出来事にする。入力は帯の矩形の中だけで受け、帯から外れた部分は押せない。
 
+use super::tab_icon;
 use super::tab_strip::{タブの出来事, タブの帯の高さ};
+use crate::icon::アイコン;
 use crate::panel_layout::パネルの識別子;
 use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と範囲選択の色};
 
 const 題名の左右の空き: f32 = 8.0;
 const 閉じるボタンの幅: f32 = 18.0;
 
-/// 一つのタブとは、1つのタブを描くための、部品の識別子と、パネルと、題名と、前に出ているかと、タブの左端と、タブを並べる帯の矩形の組のことである。
+/// 一つのタブとは、1つのタブを描くための、部品の識別子と、パネルと、題名と、題名の前のアイコンと、前に出ているかと、タブの左端と、タブを並べる帯の矩形の組のことである。
 pub(super) struct 一つのタブ<'描画, P> {
     pub(super) 部品の識別子: egui::Id,
     pub(super) パネル: &'描画 P,
     pub(super) 題名: &'描画 str,
+    pub(super) アイコン: Option<アイコン>,
     pub(super) 前に出ている: bool,
     pub(super) 左端: f32,
     pub(super) 帯の矩形: egui::Rect,
@@ -45,6 +48,7 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
             self.部品の識別子.with(("閉じる", self.パネル)),
             egui::Sense::click(),
         );
+        self.アイコンを描く(ui, 描き手, &タブの反応);
         押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &閉じるの反応);
         let 閉じるの色 = if self.前に出ている {
             self.前に出ているタブの文字の色(ui)
@@ -79,6 +83,33 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
         (出来事の並び, 閉じる矩形.right())
     }
 
+    /// 題名の前のアイコンを、題名の文字と同じ色で描く。前に出ているタブは強調色の上の文字色、そうでなければ弱い文字色で、ポインタが乗れば強い文字色にする。
+    fn アイコンを描く(
+        &self,
+        ui: &egui::Ui,
+        描き手: &egui::Painter,
+        タブの反応: &egui::Response,
+    ) {
+        let Some(アイコン) = self.アイコン else {
+            return;
+        };
+        let 色 = if self.前に出ている {
+            self.前に出ているタブの文字の色(ui)
+        } else if タブの反応.hovered() {
+            ui.visuals().strong_text_color()
+        } else {
+            ui.visuals().weak_text_color()
+        };
+        tab_icon::描く(
+            ui,
+            描き手,
+            アイコン,
+            self.左端 + 題名の左右の空き,
+            self.帯の矩形.center().y,
+            色,
+        );
+    }
+
     /// 前に出ているタブは地が強調色で塗られるため、題名と「×」はテーマの強調色の上の文字の色で描く。テーマが決めていなければ強い文字色にする。
     fn 前に出ているタブの文字の色(&self, ui: &egui::Ui) -> egui::Color32 {
         選ばれた項目と範囲選択の色::一時記憶から読む(ui)
@@ -95,7 +126,8 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
         };
         let 字 = egui::TextStyle::Body.resolve(ui.style());
         let 題名 = 描き手.layout_no_wrap(self.題名.to_owned(), 字, 文字の色);
-        let 幅 = 題名.size().x + 題名の左右の空き * 2.0;
+        let アイコンの幅 = tab_icon::占める幅(ui, self.アイコン);
+        let 幅 = アイコンの幅 + 題名.size().x + 題名の左右の空き * 2.0;
         if self.前に出ている {
             let タブの矩形 = egui::Rect::from_min_size(
                 egui::pos2(self.左端, self.帯の矩形.top()),
@@ -104,7 +136,7 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
             描き手.rect_filled(タブの矩形, 0.0, ui.visuals().selection.bg_fill);
         }
         let 題名の左上 = egui::pos2(
-            self.左端 + 題名の左右の空き,
+            self.左端 + 題名の左右の空き + アイコンの幅,
             self.帯の矩形.center().y - 題名.size().y / 2.0,
         );
         描き手.galley(題名の左上, 題名, 文字の色);

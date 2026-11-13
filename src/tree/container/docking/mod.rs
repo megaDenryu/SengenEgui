@@ -19,6 +19,7 @@ mod frame_view;
 mod os_window;
 mod screen_place;
 mod tab;
+mod tab_icon;
 mod tab_strip;
 mod viewport_builder;
 mod viewport_window;
@@ -33,6 +34,7 @@ use contents::{パネルの中身, パネルの中身List, 中身の見せ方};
 use viewport_builder::メインでないウインドウの重なり;
 use タブを足すメニュー::タブを足す候補;
 
+use crate::icon::アイコン;
 use crate::panel_layout::{パネルの並べ方, 並べ方の変更};
 use crate::tree::ノード;
 
@@ -103,6 +105,16 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
             中身.into(),
             中身の見せ方::地を塗らずスクロールしない,
         )
+    }
+
+    /// パネルのタブの題名の前に置くアイコンを決める。パネルの中身を置く前でも後でも呼べる。同じパネルへ2回決めたら、後に決めたものを使う。
+    /// アイコンの色は題名の文字と同じ色で、前に出ているタブは強調色の上の文字色、そうでないタブは弱い文字色、ポインタを乗せると強い文字色になる。
+    /// 大きさは本文の文字の大きさで、タブの幅はアイコンの幅の分だけ広がる。別のウインドウへ出したタブにも出る。
+    pub fn タブのアイコンを置く(self, パネル: P, アイコン: &アイコン) -> Self {
+        Self {
+            中身: self.中身.withアイコンを置く(パネル, *アイコン),
+            ..self
+        }
     }
 
     fn 中身を足す(
