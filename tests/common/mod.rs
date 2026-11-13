@@ -13,6 +13,7 @@ pub mod drawing_area;
 pub mod drawing_area_shapes;
 pub mod font_measure;
 pub mod glyph;
+pub mod icon;
 pub mod image;
 pub mod multiple_range_frames;
 pub mod output;

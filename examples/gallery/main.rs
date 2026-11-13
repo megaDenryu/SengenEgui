@@ -8,6 +8,7 @@
 mod attach_page;
 mod container_page;
 mod display_page;
+mod icon_section;
 mod input_page;
 mod panel_section;
 mod player_clip;
@@ -19,6 +20,7 @@ mod ratio_place_section;
 mod response;
 mod sample_clip;
 mod sample_frame;
+mod sample_icon;
 mod sample_player;
 mod sample_range_frame;
 mod sample_range_frames;
