@@ -7,7 +7,7 @@ use sengen_egui::{
 };
 
 use crate::state::{応答, 状態};
-use crate::{style_section, styles};
+use crate::{icon_section, style_section, styles};
 
 pub fn ページ(状態: &状態) -> ノード<応答> {
     縦積み(子![
@@ -72,6 +72,7 @@ pub fn ページ(状態: &状態) -> ノード<応答> {
              右は枠の部分だけを描く部分に指定し、縦横比を保たずに 256×144 へ引き伸ばした押せる画像"
         )
         .装飾(styles::補足),
+        icon_section::アイコンの節(),
         style_section::装飾の節(),
     ])
     .装飾(styles::カード)

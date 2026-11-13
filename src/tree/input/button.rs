@@ -1,7 +1,9 @@
 //! ボタン。押されたら応答の値を発行する。処理そのものは持たない（lib.rs 方針2）。
 
+use crate::icon::{アイコン, アイコンの不正};
 use crate::measure::論理画素;
 use crate::style::スタイル;
+use crate::tree::display::icon::{アイコンの色, 一辺の大きさ, 画像を組む};
 
 /// ボタン型とは、押されると応答を発する部品の記述のことである。
 pub struct ボタン型<M> {
@@ -13,6 +15,8 @@ pub struct ボタン型<M> {
     小さい指定: bool,
     枠なし指定: bool,
     写す文字列: Option<String>,
+    前のアイコン: Option<アイコン>,
+    強調色の上: bool,
 }
 
 impl<M> ボタン型<M> {
@@ -26,6 +30,8 @@ impl<M> ボタン型<M> {
             小さい指定: false,
             枠なし指定: false,
             写す文字列: None,
+            前のアイコン: None,
+            強調色の上: false,
         }
     }
 
@@ -63,6 +69,20 @@ impl<M> ボタン型<M> {
         self
     }
 
+    /// 文字の前にアイコンを置く。文字が空なら、アイコンだけのボタンになる。アイコンの大きさはスタイルの文字サイズ（既定は本文の文字の大きさ）で、
+    /// 色は、装飾の文字色があればそれ、無ければボタンの文字の色（ホバー・押下で変わる）である。
+    pub fn 前にアイコン(mut self, アイコン: &アイコン) -> Self {
+        self.前のアイコン = Some(*アイコン);
+        self
+    }
+
+    /// 強調色の地の上に置くボタンにする。文字とアイコンの色が、テーマが決めた強調色の上の文字色になる（決まっていなければ強い文字色）。
+    /// 地の色（`背景色`）は装飾で指定する。装飾の文字色を指定していれば、そちらが優先される。
+    pub fn 強調色の上に置く(mut self) -> Self {
+        self.強調色の上 = true;
+        self
+    }
+
     /// 面の塗りと枠線を消し、文字だけのボタンにする。
     pub fn 枠なし(mut self) -> Self {
         self.枠なし指定 = true;
@@ -76,10 +96,8 @@ impl<M: Clone> ボタン型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        let 文字 = self
-            .装飾値
-            .文字へ適用する(egui::RichText::new(self.表示文字列.clone()));
-        let mut 部品 = egui::Button::new(文字).frame(!self.枠なし指定);
+        let (mut 部品, アイコンの不正) = self.部品を組む(ui);
+        部品 = 部品.frame(!self.枠なし指定);
         if let Some(色) = self.装飾値.ボタンの直接の背景色() {
             部品 = 部品.fill(色);
         }
@@ -89,9 +107,12 @@ impl<M: Clone> ボタン型<M> {
         if self.小さい指定 {
             部品 = 部品.small();
         }
-        let 反応 = self
+        let mut 反応 = self
             .装飾値
             .ボタンの様式を当てて描く(ui, |内側| 内側.add_enabled(self.有効指定, 部品));
+        if let Some(不正) = アイコンの不正 {
+            反応 = 反応.on_hover_text(不正.to_string());
+        }
         if 反応.clicked() {
             if let Some(文字列) = &self.写す文字列 {
                 ui.ctx().copy_text(文字列.clone());
@@ -99,6 +120,56 @@ impl<M: Clone> ボタン型<M> {
             発行した応答.push(self.応答.clone());
         }
         反応
+    }
+
+    /// 文字とアイコンを組んだ egui のボタンを返す。アイコンを描けなかったときは、アイコン無しのボタンと、ホバーで見せる理由を返す。
+    /// アイコンを描けず文字も空のボタンは、押す場所が見えなくならないよう「?」を出す。
+    fn 部品を組む(
+        &self,
+        ui: &egui::Ui,
+    ) -> (egui::Button<'static>, Option<アイコンの不正>) {
+        let 文字色 = self.文字の色指定(ui);
+        let 装飾 = match 文字色 {
+            Some(色) => スタイル {
+                文字色: Some(色),
+                ..self.装飾値
+            },
+            None => self.装飾値,
+        };
+        let 文字 = 装飾.文字へ適用する(egui::RichText::new(self.表示文字列.clone()));
+        let Some(アイコン) = self.前のアイコン else {
+            return (egui::Button::new(文字), None);
+        };
+        let 大きさ = 一辺の大きさ(ui, &self.装飾値);
+        let (画像, 不正) = match アイコン.テクスチャを得る(ui.ctx(), 大きさ) {
+            Ok(参照) => {
+                let 画像 = 画像を組む(参照.into(), 大きさ);
+                (
+                    Some(match 文字色 {
+                        Some(色) => 画像.tint(色),
+                        None => 画像,
+                    }),
+                    None,
+                )
+            }
+            Err(不正) => (None, Some(不正)),
+        };
+        let 文字の有無 = (!self.表示文字列.is_empty() || 画像.is_none()).then(|| {
+            if self.表示文字列.is_empty() {
+                装飾.文字へ適用する(egui::RichText::new("?")).into()
+            } else {
+                文字.into()
+            }
+        });
+        let 部品 = egui::Button::opt_image_and_text(画像, 文字の有無)
+            .image_tint_follows_text_color(文字色.is_none());
+        (部品, 不正)
+    }
+
+    /// 文字とアイコンを固定の色で塗る指定。装飾の文字色か、強調色の上に置く指定から決まる。どちらも無ければ None（状態に応じた既定の色）。
+    fn 文字の色指定(&self, ui: &egui::Ui) -> Option<egui::Color32> {
+        (self.装飾値.文字色.is_some() || self.強調色の上)
+            .then(|| アイコンの色(ui, &self.装飾値, self.強調色の上))
     }
 }
 
@@ -114,6 +185,8 @@ impl<M> ボタン型<M> {
             小さい指定: self.小さい指定,
             枠なし指定: self.枠なし指定,
             写す文字列: self.写す文字列,
+            前のアイコン: self.前のアイコン,
+            強調色の上: self.強調色の上,
         }
     }
 }
