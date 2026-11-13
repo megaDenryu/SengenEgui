@@ -1,6 +1,7 @@
 //! パネルの中身。利用する側がパネルごとに組んだノードと、タブに出す題名と、枠の中での見せ方の組である。
 //! 部品は並べ方のどの枠にどのパネルがあるかを知っており、中身はパネルの識別子で探す。
 
+use crate::icon::アイコン;
 use crate::panel_layout::枠の木;
 use crate::tree::ノード;
 
@@ -52,11 +53,15 @@ impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
 /// パネルの中身Listとは、利用する側が置いたパネルの中身を、置いた順に並べたもののことである。
 pub(super) struct パネルの中身List<M, P> {
     並び: Vec<パネルの中身<M, P>>,
+    アイコンの並び: Vec<(P, アイコン)>,
 }
 
 impl<M, P: PartialEq> パネルの中身List<M, P> {
     pub(super) fn empty() -> Self {
-        Self { 並び: Vec::new() }
+        Self {
+            並び: Vec::new(),
+            アイコンの並び: Vec::new(),
+        }
     }
 
     /// 中身を足した並び。同じパネルの中身を2回置いたら、後に置いた中身で置き換える。
@@ -64,6 +69,23 @@ impl<M, P: PartialEq> パネルの中身List<M, P> {
         self.並び.retain(|置いた| 置いた.パネル != 中身.パネル);
         self.並び.push(中身);
         self
+    }
+
+    /// タブの題名の前に置くアイコンを決めた並び。同じパネルへ2回決めたら、後に決めたもので置き換える。中身の有無とは別に覚える。
+    pub(super) fn withアイコンを置く(
+        mut self, パネル: P, アイコン: アイコン
+    ) -> Self {
+        self.アイコンの並び.retain(|(置いた, _)| *置いた != パネル);
+        self.アイコンの並び.push((パネル, アイコン));
+        self
+    }
+
+    /// パネルのタブの題名の前のアイコン。決めていなければ無い。
+    pub(super) fn アイコン(&self, パネル: &P) -> Option<アイコン> {
+        self.アイコンの並び
+            .iter()
+            .find(|(置いた, _)| 置いた == パネル)
+            .map(|(_, アイコン)| *アイコン)
     }
 
     pub(super) fn find(&self, パネル: &P) -> Option<&パネルの中身<M, P>> {

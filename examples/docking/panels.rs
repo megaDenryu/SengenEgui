@@ -1,7 +1,7 @@
 //! 見本のパネル。パネルの種類と題名と、初めて起動したときの並べ方を持つ。
 //! パネルの種類を足すときは、ここへ選択肢を1つ足し、screen.rs の中身を組む関数へ中身を1つ足すだけで済む。並べ方を置き直す部品は種類を知らない。
 
-use sengen_egui::{パネルの並べ方, 分割の向き, 割合, 枠の木};
+use sengen_egui::{アイコン, パネルの並べ方, 分割の向き, 割合, 枠の木};
 
 /// 見本のパネルとは、見本の画面に置けるパネルの種類のことである。どの種類も1つずつしか開かない。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -20,6 +20,22 @@ impl 見本のパネル {
         Self::インスペクター,
         Self::棚,
     ];
+
+    /// タブの題名の前に出すアイコン。
+    pub fn アイコン(self) -> アイコン {
+        match self {
+            Self::シーンビュー => {
+                アイコン::svgの本文から作る(include_str!("icons/シーンビュー.svg"))
+            }
+            Self::見下ろし図 => {
+                アイコン::svgの本文から作る(include_str!("icons/見下ろし図.svg"))
+            }
+            Self::インスペクター => {
+                アイコン::svgの本文から作る(include_str!("icons/インスペクター.svg"))
+            }
+            Self::棚 => アイコン::svgの本文から作る(include_str!("icons/棚.svg")),
+        }
+    }
 
     /// タブとメニューに出す題名。
     pub fn 題名(self) -> &'static str {
