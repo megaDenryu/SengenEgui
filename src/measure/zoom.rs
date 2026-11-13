@@ -38,7 +38,7 @@ impl 拡大率 {
         }
     }
 
-    /// egui の API へ渡すための生の値。この口以外で f32 へ戻さない。
+    /// egui の API へ渡すための生の値。この API 以外で f32 へ戻さない。
     pub const fn eguiへ渡す値(self) -> f32 {
         self.0
     }

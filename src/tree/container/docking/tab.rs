@@ -46,7 +46,9 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
             egui::Sense::click(),
         );
         押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &閉じるの反応);
-        let 閉じるの色 = if 閉じるの反応.hovered() {
+        let 閉じるの色 = if self.前に出ている {
+            self.前に出ているタブの文字の色(ui)
+        } else if 閉じるの反応.hovered() {
             ui.visuals().strong_text_color()
         } else {
             ui.visuals().weak_text_color()
@@ -77,14 +79,19 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
         (出来事の並び, 閉じる矩形.right())
     }
 
+    /// 前に出ているタブは地が強調色で塗られるため、題名と「×」はテーマの強調色の上の文字の色で描く。テーマが決めていなければ強い文字色にする。
+    fn 前に出ているタブの文字の色(&self, ui: &egui::Ui) -> egui::Color32 {
+        選ばれた項目と範囲選択の色::一時記憶から読む(ui)
+            .選ばれた項目の文字色()
+            .unwrap_or_else(|| ui.visuals().strong_text_color())
+    }
+
     /// タブの地と題名を描き、閉じるボタンを除いたタブの幅を返す。前に出ているタブは選択の色で塗る。
     fn 題名を描く(&self, ui: &egui::Ui, 描き手: &egui::Painter) -> f32 {
-        let 選択の色 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui);
-        let 文字の色 = match (self.前に出ている, 選択の色.選ばれた項目の文字色())
-        {
-            (true, Some(色)) => 色,
-            (true, None) => ui.visuals().strong_text_color(),
-            (false, _) => ui.visuals().text_color(),
+        let 文字の色 = if self.前に出ている {
+            self.前に出ているタブの文字の色(ui)
+        } else {
+            ui.visuals().text_color()
         };
         let 字 = egui::TextStyle::Body.resolve(ui.style());
         let 題名 = 描き手.layout_no_wrap(self.題名.to_owned(), 字, 文字の色);

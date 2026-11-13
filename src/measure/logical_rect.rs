@@ -41,7 +41,7 @@ impl 論理画素の矩形 {
         )
     }
 
-    /// egui の矩形へ変換する。この口以外で生の値へ戻さない。
+    /// egui の矩形へ変換する。この API 以外で生の値へ戻さない。
     pub fn eguiへ渡す値(self) -> egui::Rect {
         egui::Rect::from_min_size(self.左上.eguiの位置へ渡す値(), self.大きさ.eguiへ渡す値())
     }
