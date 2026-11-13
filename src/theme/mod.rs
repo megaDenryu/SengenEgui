@@ -8,14 +8,16 @@
 
 mod assign;
 mod contrast;
+mod input_surface;
 mod mix;
 mod palette;
 mod pressable_cursor;
 mod selection_colors;
 mod tone;
 
-use crate::measure::{拡大率, 縦横の論理画素, 角丸の画素};
+use crate::measure::{拡大率, 縦横の論理画素, 角丸の画素, 論理画素};
 use crate::カーソルの形;
+pub(crate) use input_surface::入力欄の面;
 use palette::配色;
 pub(crate) use pressable_cursor::押せる部品の上のカーソル;
 pub(crate) use selection_colors::選ばれた項目と範囲選択の色;
@@ -38,6 +40,11 @@ pub struct テーマ {
     /// 強調色の地の上に載せる文字の色。選択ボタンと選択欄の一覧の選ばれた項目の文字に使う。未指定なら、地の色と文字色のうち
     /// 強調色と見分けやすい方を使う（強調色・地の色・文字色のどれかが未指定なら egui の既定の選択の縁の色のまま）。
     pub 強調色の上の文字色: Option<egui::Color32>,
+    /// 入力欄の面の色。一行・複数行のテキスト入力の地と、選択欄の閉じた欄の面に使う。未指定なら、地の色から導いた窪んだ色のままである。
+    pub 入力欄の面の色: Option<egui::Color32>,
+    /// 文字の基準の大きさ。装飾で大きさを指定していない本文・ボタン・等幅の文字の大きさになる。未指定なら egui の既定の大きさである。
+    /// 見出しと小さい文字の大きさは変えない。
+    pub 文字の基準サイズ: Option<論理画素>,
     /// 画面全体の拡大率。未指定なら等倍。
     pub 表示倍率: Option<拡大率>,
     /// 隣り合う部品の間に空ける横と縦の距離。
@@ -65,6 +72,8 @@ impl テーマ {
             文字色: None,
             部品の面の色: None,
             強調色の上の文字色: None,
+            入力欄の面の色: None,
+            文字の基準サイズ: None,
             表示倍率: None,
             部品の間隔: None,
             ボタンの内余白: None,
@@ -84,6 +93,11 @@ impl テーマ {
         };
         let 色の組 = self.配色();
         色の組.見た目へ割り当てる(&mut 見た目);
+        let 入力欄の面 = 入力欄の面 {
+            色: self.入力欄の面の色,
+        };
+        入力欄の面.見た目へ書く(&mut 見た目);
+        入力欄の面.一時記憶へ置く(eguiの本体);
         色の組
             .選ばれた項目と範囲選択の色()
             .一時記憶へ置く(eguiの本体);
@@ -137,6 +151,9 @@ impl テーマ {
         }
         if let Some(余白) = self.ボタンの内余白 {
             様式.spacing.button_padding = 余白.eguiへ渡す値();
+        }
+        if let Some(基準) = self.文字の基準サイズ {
+            input_surface::文字の基準サイズを様式へ書く(基準, 様式);
         }
     }
 }

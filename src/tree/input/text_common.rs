@@ -13,6 +13,7 @@ mod width;
 use std::rc::Rc;
 
 use crate::measure::論理画素;
+use crate::style::スタイル;
 use crate::theme::選ばれた項目と範囲選択の色;
 use crate::tree::typing_parts::文字を打つ部品の集まり;
 use draft::下書きの置き場;
@@ -24,6 +25,7 @@ pub(super) struct テキスト入力の共通<M> {
     幅: 入力欄の幅,
     案内文指定: Option<String>,
     確定時識別子: Option<String>,
+    装飾値: スタイル,
 }
 
 impl<M> テキスト入力の共通<M> {
@@ -36,7 +38,12 @@ impl<M> テキスト入力の共通<M> {
             幅: 入力欄の幅::default(),
             案内文指定: None,
             確定時識別子: None,
+            装飾値: スタイル::無指定,
         }
+    }
+
+    pub(super) fn 装飾を指定する(&mut self, 装飾: スタイル) {
+        self.装飾値 = 装飾;
     }
 
     pub(super) fn 幅を指定する(&mut self, 幅: 論理画素) {
@@ -61,7 +68,7 @@ impl<M> テキスト入力の共通<M> {
 
     /// 幅と案内文を egui の部品へ写す。一行・複数行それぞれの固有の指定は呼び出し側が先に写す。
     fn 共通の指定を適用する<'a>(&self, 部品: egui::TextEdit<'a>) -> egui::TextEdit<'a> {
-        let mut 部品 = self.幅.部品へ写す(部品);
+        let mut 部品 = self.装飾値.テキスト入力へ重ねる(self.幅.部品へ写す(部品));
         if let Some(案内) = &self.案内文指定 {
             部品 = 部品.hint_text(案内.clone());
         }
@@ -122,6 +129,7 @@ impl<M: 'static> テキスト入力の共通<M> {
             幅: self.幅,
             案内文指定: self.案内文指定,
             確定時識別子: self.確定時識別子,
+            装飾値: self.装飾値,
         }
     }
 }

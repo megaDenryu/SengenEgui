@@ -5,21 +5,46 @@ use crate::measure::画素;
 use crate::style::スタイル;
 
 impl スタイル {
-    /// ボタンの内余白の指定があれば、その余白を当てた内側の領域で描き、無ければそのまま描く。
-    /// 内側の領域だけの設定を置き換えるため、後に並ぶ部品の余白へは漏れない。
-    pub(crate) fn ボタンの内余白を当てて描く(
+    /// ボタンの内余白かホバーの背景色の指定があれば、それを当てた内側の領域で描き、無ければそのまま描く。
+    /// 内側の領域だけの設定を置き換えるため、後に並ぶ部品の余白と色へは漏れない。
+    /// ホバーの背景色があるときは、egui がボタンの状態ごとの面の色を見た目から読むことを使い、触っていないときの面を背景色に、
+    /// マウスを乗せたときと押したときの面をホバーの背景色にする。
+    pub(crate) fn ボタンの様式を当てて描く(
         &self,
         ui: &mut egui::Ui,
         描く: impl FnOnce(&mut egui::Ui) -> egui::Response,
     ) -> egui::Response {
-        let Some(余白) = self.ボタンの内余白 else {
+        if self.ボタンの内余白.is_none() && self.ホバーの背景色.is_none() {
             return 描く(ui);
-        };
+        }
         ui.scope(|内側| {
-            内側.spacing_mut().button_padding = 余白.eguiへ渡す値();
+            if let Some(余白) = self.ボタンの内余白 {
+                内側.spacing_mut().button_padding = 余白.eguiへ渡す値();
+            }
+            self.ホバーの面を見た目へ書く(内側.visuals_mut());
             描く(内側)
         })
         .inner
+    }
+
+    fn ホバーの面を見た目へ書く(&self, 見た目: &mut egui::Visuals) {
+        let Some(ホバーの色) = self.ホバーの背景色 else {
+            return;
+        };
+        if let Some(色) = self.背景色 {
+            見た目.widgets.inactive.weak_bg_fill = 色;
+        }
+        for 状態 in [&mut 見た目.widgets.hovered, &mut 見た目.widgets.active] {
+            状態.weak_bg_fill = ホバーの色;
+        }
+    }
+
+    /// ボタンの面へ直接塗る背景色。ホバーの背景色があるときは、状態ごとの面の色（`ボタンの様式を当てて描く`）で塗るため None を返す。
+    pub(crate) fn ボタンの直接の背景色(&self) -> Option<egui::Color32> {
+        match self.ホバーの背景色 {
+            Some(_) => None,
+            None => self.背景色,
+        }
     }
 
     /// 背景色・枠線色と枠線太さ・角丸の指定を、egui のボタンの面の塗り・枠線・角丸へ写す。指定の無い項目は egui の既定のまま残す。
@@ -29,7 +54,7 @@ impl スタイル {
         見た目: &egui::Visuals,
     ) -> egui::Button<'文字> {
         let mut ボタン = 元のボタン;
-        if let Some(色) = self.背景色 {
+        if let Some(色) = self.ボタンの直接の背景色() {
             ボタン = ボタン.fill(色);
         }
         if let Some(色) = self.枠線の色を決める(見た目) {

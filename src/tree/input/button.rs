@@ -12,6 +12,7 @@ pub struct ボタン型<M> {
     最小幅指定: Option<論理画素>,
     小さい指定: bool,
     枠なし指定: bool,
+    写す文字列: Option<String>,
 }
 
 impl<M> ボタン型<M> {
@@ -24,6 +25,7 @@ impl<M> ボタン型<M> {
             最小幅指定: None,
             小さい指定: false,
             枠なし指定: false,
+            写す文字列: None,
         }
     }
 
@@ -52,6 +54,15 @@ impl<M> ボタン型<M> {
         self
     }
 
+    /// 押されたときに、指定の文字列をクリップボードへ写す。応答も通常どおり発する（写したことの通知などに使う）。
+    /// 写す先への書き込みは描画の中で egui の出力へ積まれるだけで、利用する側の状態は書き換えない。
+    pub fn 押したらクリップボードへ写す(
+        mut self, 文字列: impl Into<String>
+    ) -> Self {
+        self.写す文字列 = Some(文字列.into());
+        self
+    }
+
     /// 面の塗りと枠線を消し、文字だけのボタンにする。
     pub fn 枠なし(mut self) -> Self {
         self.枠なし指定 = true;
@@ -69,7 +80,7 @@ impl<M: Clone> ボタン型<M> {
             .装飾値
             .文字へ適用する(egui::RichText::new(self.表示文字列.clone()));
         let mut 部品 = egui::Button::new(文字).frame(!self.枠なし指定);
-        if let Some(色) = self.装飾値.背景色 {
+        if let Some(色) = self.装飾値.ボタンの直接の背景色() {
             部品 = 部品.fill(色);
         }
         if let Some(幅) = self.最小幅指定 {
@@ -78,10 +89,13 @@ impl<M: Clone> ボタン型<M> {
         if self.小さい指定 {
             部品 = 部品.small();
         }
-        let 反応 = self.装飾値.ボタンの内余白を当てて描く(ui, |内側| {
-            内側.add_enabled(self.有効指定, 部品)
-        });
+        let 反応 = self
+            .装飾値
+            .ボタンの様式を当てて描く(ui, |内側| 内側.add_enabled(self.有効指定, 部品));
         if 反応.clicked() {
+            if let Some(文字列) = &self.写す文字列 {
+                ui.ctx().copy_text(文字列.clone());
+            }
             発行した応答.push(self.応答.clone());
         }
         反応
@@ -99,6 +113,7 @@ impl<M> ボタン型<M> {
             最小幅指定: self.最小幅指定,
             小さい指定: self.小さい指定,
             枠なし指定: self.枠なし指定,
+            写す文字列: self.写す文字列,
         }
     }
 }
