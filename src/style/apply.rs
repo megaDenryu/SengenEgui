@@ -1,7 +1,7 @@
 //! スタイルの egui への適用。文字の装飾と、背景・余白・枠線を持つ枠での包み込みの2系統。
 
 use crate::measure::画素;
-use crate::style::スタイル;
+use crate::style::{スタイル, 枠線の線種};
 
 type 文字を飾る手続き = fn(egui::RichText) -> egui::RichText;
 
@@ -37,30 +37,6 @@ impl スタイル {
         })
     }
 
-    /// 枠系の指定があれば枠で包んで中身を描画し、無ければそのまま描画する。部品の間隔の指定があれば、中身を描く内側の Ui だけの
-    /// 間隔を置き換える（枠が無いときは内側の領域を1つ作って置き換え、後に並ぶ部品へ漏らさない）。
-    /// 中身が返した反応（枠が無いとき）か、枠の反応（枠があるとき）を返す。
-    pub(crate) fn 枠で包んで描画する(
-        &self,
-        ui: &mut egui::Ui,
-        中身: impl FnOnce(&mut egui::Ui) -> egui::Response,
-    ) -> egui::Response {
-        let 間隔を当てて描く = |内側: &mut egui::Ui| {
-            self.部品の間隔を当てる(内側);
-            中身(内側)
-        };
-        if self.枠が要る() {
-            return self
-                .枠の指定を重ねる(egui::Frame::new(), ui.visuals())
-                .show(ui, 間隔を当てて描く)
-                .response;
-        }
-        match self.部品の間隔 {
-            None => 間隔を当てて描く(ui),
-            Some(_) => ui.scope(間隔を当てて描く).inner,
-        }
-    }
-
     /// 部品の間隔の指定があれば、渡された Ui の隣り合う部品の間隔を置き換える。渡す Ui は容器の内側の Ui にし、
     /// 容器の外の並びへ漏らさない。
     pub(crate) fn 部品の間隔を当てる(&self, ui: &mut egui::Ui) {
@@ -69,12 +45,15 @@ impl スタイル {
         }
     }
 
-    fn 枠が要る(&self) -> bool {
+    pub(super) fn 枠が要る(&self) -> bool {
         self.背景色.is_some()
             || self.内余白.is_some()
             || self.外余白.is_some()
             || self.角丸.is_some()
             || self.枠線色.is_some()
+            || self.辺の枠線.is_some()
+            || self.影.is_some()
+            || self.ホバーの背景色.is_some()
     }
 
     /// 元の枠へ、枠系の指定のある項目だけを上書きした枠を返す。指定の無い項目は元の枠のまま残す。
@@ -97,7 +76,11 @@ impl スタイル {
         if let Some(丸み) = self.角丸 {
             枠 = 枠.corner_radius(egui::CornerRadius::same(丸み.eguiへ渡す値()));
         }
-        if let Some(色) = self.枠線の色を決める(見た目) {
+        if let Some(影) = self.影 {
+            枠 = 枠.shadow(影.eguiへ渡す値());
+        }
+        let 実線か = self.枠線の線種 != Some(枠線の線種::破線);
+        if let (true, Some(色)) = (実線か, self.枠線の色を決める(見た目)) {
             let 太さ = self.枠線太さ.unwrap_or(画素(1.0));
             枠 = 枠.stroke(egui::Stroke::new(太さ.eguiへ渡す値(), 色));
         }

@@ -80,7 +80,7 @@ impl<M: Clone> ボタン型<M> {
             .装飾値
             .文字へ適用する(egui::RichText::new(self.表示文字列.clone()));
         let mut 部品 = egui::Button::new(文字).frame(!self.枠なし指定);
-        if let Some(色) = self.装飾値.背景色 {
+        if let Some(色) = self.装飾値.ボタンの直接の背景色() {
             部品 = 部品.fill(色);
         }
         if let Some(幅) = self.最小幅指定 {
@@ -89,9 +89,9 @@ impl<M: Clone> ボタン型<M> {
         if self.小さい指定 {
             部品 = 部品.small();
         }
-        let 反応 = self.装飾値.ボタンの内余白を当てて描く(ui, |内側| {
-            内側.add_enabled(self.有効指定, 部品)
-        });
+        let 反応 = self
+            .装飾値
+            .ボタンの様式を当てて描く(ui, |内側| 内側.add_enabled(self.有効指定, 部品));
         if 反応.clicked() {
             if let Some(文字列) = &self.写す文字列 {
                 ui.ctx().copy_text(文字列.clone());

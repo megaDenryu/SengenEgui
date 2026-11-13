@@ -80,7 +80,7 @@ impl<M: Clone> 選択ボタン型<M> {
             egui::Button::selectable(self.選ばれている, 装飾.文字へ適用する(文字)),
             ui.visuals(),
         );
-        let 反応 = 装飾.ボタンの内余白を当てて描く(ui, |内側| 内側.add(部品));
+        let 反応 = 装飾.ボタンの様式を当てて描く(ui, |内側| 内側.add(部品));
         if 反応.clicked() {
             発行した応答.push(self.応答.clone());
         }

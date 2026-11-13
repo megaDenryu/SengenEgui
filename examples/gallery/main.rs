@@ -28,6 +28,7 @@ mod sample_time_block;
 mod sample_time_rows;
 mod screen;
 mod state;
+mod style_section;
 mod styles;
 mod time_rows_section;
 #[path = "見本の時間の行.rs"]

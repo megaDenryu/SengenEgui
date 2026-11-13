@@ -22,6 +22,7 @@ pub mod range_band;
 pub mod range_frame;
 pub mod ratio_place;
 pub mod scene_view;
+pub mod shapes;
 pub mod time_rows;
 pub mod time_rows_point;
 #[path = "タブを足すtest準備.rs"]

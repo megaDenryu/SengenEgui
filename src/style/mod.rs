@@ -6,6 +6,12 @@ mod apply;
 mod border_color;
 mod button_apply;
 mod definition;
+mod frame_draw;
+mod input_apply;
+mod shadow;
+mod side_border;
 
 pub use border_color::枠線の色;
 pub use definition::スタイル;
+pub use shadow::影の指定;
+pub use side_border::{枠線の線種, 辺ごとの枠線, 辺の枠線};
