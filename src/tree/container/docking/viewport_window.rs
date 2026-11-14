@@ -6,6 +6,7 @@
 use super::component_id::容器の部品の識別子;
 use super::contents::パネルの中身List;
 use super::os_window::OSのウインドウの様子;
+use super::place_after_open::{置き直しの様子, 開いた後の置き直し};
 use super::viewport_builder::{
     ビューポートの設定の作り方, メインでないウインドウの重なり
 };
@@ -83,8 +84,16 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
                     .1
             })
             .inner;
-        操作の並び
-            .extend(OSのウインドウの様子::from今のビューポート(eguiの本体).to操作(self.ウインドウ));
+        let 置き直し = 開いた後の置き直し::済ませる(
+            eguiの本体,
+            self.部品.eguiの識別子(),
+            self.ウインドウ.番号(),
+        );
+        if 置き直し == 置き直しの様子::無い {
+            操作の並び.extend(
+                OSのウインドウの様子::from今のビューポート(eguiの本体).to操作(self.ウインドウ),
+            );
+        }
         操作の並び
     }
 

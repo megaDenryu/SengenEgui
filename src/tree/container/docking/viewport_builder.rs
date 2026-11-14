@@ -5,6 +5,7 @@
 //! 忘れないと、差し替えの後に同じ番号で開いたウインドウへ位置と大きさが渡らず、OS の既定の位置で開く。
 
 use super::contents::パネルの中身List;
+use super::place_after_open::開いた後の置き直し;
 use crate::panel_layout::placement::最小の大きさ;
 use crate::panel_layout::{
     ウインドウの番号, パネルの並べ方, パネルの識別子, メインでないウインドウ,
@@ -73,7 +74,8 @@ pub(super) struct ビューポートの設定の作り方<'描画, M, P> {
 }
 
 impl<M, P: パネルの識別子> ビューポートの設定の作り方<'_, M, P> {
-    /// このフレームの設定。最初に開くフレームだけ、並べ方の位置と大きさを含める。
+    /// このフレームの設定。最初に開くフレームだけ、並べ方の位置と大きさを含め、開いた後の置き直しを覚える。
+    /// 置き直しは物理画素の位置と最大化を、OS のウインドウを作った後に渡す（place_after_open.rs）。
     pub(super) fn 作る(&self, eguiの本体: &egui::Context) -> egui::ViewportBuilder {
         let mut 設定 = egui::ViewportBuilder::default()
             .with_title(self.中身.最初の枠の題名(self.ウインドウ.木()))
@@ -89,6 +91,13 @@ impl<M, P: パネルの識別子> ビューポートの設定の作り方<'_, M,
             return 設定;
         }
         let 位置と大きさ = self.ウインドウ.位置と大きさ();
+        let 置き直し = 開いた後の置き直し::new(
+            位置と大きさ.外側の左上の物理画素(),
+            位置と大きさ.出し方(),
+        );
+        if !置き直し.置き直すことが無い() {
+            置き直し.覚える(eguiの本体, self.部品の識別子, self.ウインドウ.番号());
+        }
         設定
             .with_position(位置と大きさ.外側の左上().eguiの位置へ渡す値())
             .with_inner_size(位置と大きさ.中の大きさ().eguiへ渡す値())
