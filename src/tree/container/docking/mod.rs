@@ -17,6 +17,7 @@ mod erased;
 mod frame_memory;
 mod frame_view;
 mod os_window;
+mod place_after_open;
 mod screen_place;
 mod tab;
 mod tab_icon;
