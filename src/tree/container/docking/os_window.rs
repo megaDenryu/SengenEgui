@@ -22,11 +22,10 @@ pub(super) struct OSのウインドウの様子 {
 impl OSのウインドウの様子 {
     /// 今描いているビューポートの様子を読む。
     pub(super) fn from今のビューポート(eguiの本体: &egui::Context) -> Self {
+        let 拡大率 = eguiの本体.zoom_factor();
         eguiの本体.input(|入力| {
             let 様子 = 入力.viewport();
-            let 倍率 = 様子
-                .native_pixels_per_point
-                .map(|倍率| 倍率 * eguiの本体.zoom_factor());
+            let 倍率 = 様子.native_pixels_per_point.map(|倍率| 倍率 * 拡大率);
             let 位置と大きさ = 様子.outer_rect.zip(様子.inner_rect).map(|(外側, 中)| {
                 let 位置と大きさ = ウインドウの位置と大きさ::new(
                     縦横の論理画素::eguiの大きさから作る(外側.min.to_vec2()),
