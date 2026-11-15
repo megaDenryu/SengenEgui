@@ -33,6 +33,8 @@ pub struct 試験の画面 {
     pub 変更の並び: Vec<並べ方の変更<試験のパネル>>,
     /// 甲のタブの題名の前に置くアイコン。
     pub 甲のアイコン: Option<アイコン>,
+    /// タブの帯にメインのウインドウの題の帯を兼ねさせるか。
+    pub 題の帯を兼ねる: bool,
 }
 
 impl 試験の画面 {
@@ -43,6 +45,7 @@ impl 試験の画面 {
             並べ方,
             変更の並び: Vec::new(),
             甲のアイコン: None,
+            題の帯を兼ねる: false,
         }
     }
 
@@ -65,7 +68,8 @@ impl 試験の画面 {
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE)
                 .show(本体, |ui| {
-                    受け取った = 木を組む(&self.並べ方, self.甲のアイコン).描画して集める(ui)
+                    受け取った = 木を組む(&self.並べ方, self.甲のアイコン, self.題の帯を兼ねる)
+                        .描画して集める(ui)
                 });
         });
         for 変更 in 受け取った {
@@ -88,10 +92,48 @@ impl 試験の画面 {
 
     /// 位置を左ボタンで押して放す全フレームを描く。
     pub fn 左クリックする(&mut self, 位置: egui::Pos2) {
-        let _ = self.描く(vec![]);
-        let _ = self.描く(vec![egui::Event::PointerMoved(位置), 左ボタン(位置, true)]);
-        let _ = self.描く(vec![左ボタン(位置, false)]);
+        let _ = self.左クリックしてメインへの命令を集める(位置);
     }
+
+    /// 位置を左ボタンで押して放す全フレームを描き、メインのウインドウへ送った命令を集めて返す。
+    pub fn 左クリックしてメインへの命令を集める(
+        &mut self,
+        位置: egui::Pos2,
+    ) -> Vec<egui::ViewportCommand> {
+        [
+            self.描く(vec![]),
+            self.描く(vec![egui::Event::PointerMoved(位置), 左ボタン(位置, true)]),
+            self.描く(vec![左ボタン(位置, false)]),
+        ]
+        .into_iter()
+        .flat_map(メインへの命令)
+        .collect()
+    }
+
+    /// 左ボタンで始点から終点までドラッグする全フレームを描き、メインのウインドウへ送った命令を集めて返す。
+    pub fn 左ドラッグしてメインへの命令を集める(
+        &mut self,
+        始点: egui::Pos2,
+        終点: egui::Pos2,
+    ) -> Vec<egui::ViewportCommand> {
+        let mut 出力の並び = vec![
+            self.描く(vec![]),
+            self.描く(vec![egui::Event::PointerMoved(始点), 左ボタン(始点, true)]),
+        ];
+        for 位置 in [始点.lerp(終点, 0.5), 終点] {
+            出力の並び.push(self.描く(vec![egui::Event::PointerMoved(位置)]));
+        }
+        出力の並び.push(self.描く(vec![左ボタン(終点, false)]));
+        出力の並び.into_iter().flat_map(メインへの命令).collect()
+    }
+}
+
+fn メインへの命令(出力: egui::FullOutput) -> Vec<egui::ViewportCommand> {
+    出力
+        .viewport_output
+        .get(&egui::ViewportId::ROOT)
+        .map(|出力| 出力.commands.clone())
+        .unwrap_or_default()
 }
 
 fn 左ボタン(位置: egui::Pos2, 押した: bool) -> egui::Event {
@@ -107,8 +149,14 @@ fn 左ボタン(位置: egui::Pos2, 押した: bool) -> egui::Event {
 fn 木を組む(
     並べ方: &試験の並べ方,
     甲のアイコン: Option<アイコン>,
+    題の帯を兼ねる: bool,
 ) -> sengen_egui::ノード<並べ方の変更<試験のパネル>> {
     let 容器 = パネルを並べる(試験の容器の識別子, 並べ方, |変更| 変更);
+    let 容器 = if 題の帯を兼ねる {
+        容器.タブの帯をメインのウインドウの題の帯にする()
+    } else {
+        容器
+    };
     let 容器 = match 甲のアイコン {
         Some(アイコン) => 容器.タブのアイコンを置く(試験のパネル::甲, &アイコン),
         None => 容器,

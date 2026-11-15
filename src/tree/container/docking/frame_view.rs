@@ -5,6 +5,7 @@ use super::contents::パネルの中身List;
 use super::drag_memory::タブのドラッグ;
 use super::screen_place::ビューポートの置き場所;
 use super::tab_strip::{タブの出来事, タブの帯, タブの帯の高さ};
+use super::title_bar::題の帯の役;
 use super::タブを足すメニュー::候補を作る関数;
 use crate::panel_layout::placement::置いた枠;
 use crate::panel_layout::{ウインドウの識別子, パネルの識別子, 並べ方の操作};
@@ -18,6 +19,7 @@ pub(super) struct 枠の描き方<'描画, M, P> {
     pub(super) 置いた: &'描画 置いた枠<'描画, P>,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
     pub(super) 候補を作る: Option<&'描画 候補を作る関数<M, P>>,
+    pub(super) 題の帯の役: 題の帯の役,
 }
 
 impl<M: Clone, P: パネルの識別子> 枠の描き方<'_, M, P> {
@@ -44,6 +46,7 @@ impl<M: Clone, P: パネルの識別子> 枠の描き方<'_, M, P> {
             矩形: 帯の矩形,
             中身: self.中身,
             候補を作る: self.候補を作る,
+            題の帯の役: self.題の帯の役,
         };
         let 出来事の並び = 帯.描く(ui, 発行した応答);
         let 縁の線 = ui.visuals().widgets.noninteractive.bg_stroke;
