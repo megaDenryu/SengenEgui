@@ -23,6 +23,8 @@ mod 物理画素def;
 mod 物理画素の位置def;
 #[path = "物理画素の大きさdef.rs"]
 mod 物理画素の大きさdef;
+#[path = "物理画素の矩形def.rs"]
+mod 物理画素の矩形def;
 
 pub(crate) use band_range::範囲との位置関係;
 pub use band_range::{帯の全体の範囲, 帯の全体の範囲の不正};
@@ -42,6 +44,7 @@ pub use zoom::{拡大率, 拡大率の範囲外};
 pub use 物理画素def::物理画素;
 pub use 物理画素の位置def::物理画素の位置;
 pub use 物理画素の大きさdef::物理画素の大きさ;
+pub use 物理画素の矩形def::物理画素の矩形;
 
 /// 倍精度の小数（f64）を、egui が使う単精度の小数（f32）の最も近い値へ丸める。単精度の範囲を超える値は無限大になる。
 /// lint が `as` による変換を禁じているため、egui の数の変換を使う。
