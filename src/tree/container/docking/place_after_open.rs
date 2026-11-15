@@ -1,38 +1,47 @@
-//! 開いた後の置き直し。メインでないウインドウを初めて開いたとき、覚えた位置を物理画素で置き直し、出し方が最大化なら最大化する。
-//! egui は新しいウインドウの位置を論理画素で渡し、OS のウインドウを作る層は、作った直後のウインドウがいるモニターの倍率で物理画素へ直す。
-//! 位置を測ったウインドウと倍率の違うモニターでは、この直し方が位置を倍率の比だけずらし、別のモニターや画面の外へ出す。
-//! そこで、開いた後に OS がウインドウの倍率を知らせた最初のフレームで、物理画素の位置を渡し直す。最大化は置き直した後に行い、
-//! 置いたモニターいっぱいに広げる。置き直しを待つあいだは、OS が知らせる位置と大きさを並べ方の操作にしない。
+//! 開く際の置き直し。最大化する前に最小の枠を目的の点へ中心合わせし、OS が最大化を知らせるまで並べ方を保つ。
+//! 位置と大きさの命令は、OS が最大化していないと知らせたときだけ送る。倍率や最大化の知らせを待つ上限は120フレームである。
+//! 待ちと命令の順は1つの遷移であり、分けると同じ状態を複数のファイルから変えるため、ここにまとめる。
 
+use crate::measure::{物理画素の位置, 縦横の論理画素};
 use crate::panel_layout::{ウインドウの出し方, ウインドウの番号};
 
-/// 開いた後の置き直しとは、初めて開いたメインでないウインドウ1つについて、置き直す物理画素の左上と、置いた後の出し方の組のことである。
 #[derive(Clone, Copy)]
-pub(super) struct 開いた後の置き直し {
-    物理画素の左上: Option<egui::Pos2>,
-    出し方: ウインドウの出し方,
+enum 置き直しの段階 {
+    倍率を待つ,
+    最大化を待つ,
 }
 
-/// 置き直しの様子とは、今描いているウインドウが、置き直しを待っているか、置き直しを持たないかの区別のことである。
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy)]
+pub(super) struct 開いた後の置き直し {
+    物理画素の左上: Option<物理画素の位置>,
+    出し方: ウインドウの出し方,
+    小さい枠: 縦横の論理画素,
+    段階: 置き直しの段階,
+    待ったフレーム数: u8,
+}
+
 pub(super) enum 置き直しの様子 {
     待っている,
+    最大化を確認した(縦横の論理画素),
     無い,
 }
 
 impl 開いた後の置き直し {
-    /// 物理画素の左上（分からなければ無い）と、置いた後の出し方から作る。
     pub(super) fn new(
-        物理画素の左上: Option<egui::Pos2>, 出し方: ウインドウの出し方
+        物理画素の左上: Option<物理画素の位置>,
+        出し方: ウインドウの出し方,
+        最小の大きさ: egui::Vec2,
     ) -> Self {
         Self {
             物理画素の左上,
             出し方,
+            小さい枠: 縦横の論理画素::eguiの大きさから作る(最小の大きさ),
+            段階: 置き直しの段階::倍率を待つ,
+            待ったフレーム数: 0,
         }
     }
 
-    /// 置き直すことが無いか。物理画素の位置が分からず、最大化もしないなら、egui へ渡した位置と大きさのとおりで済む。
-    pub(super) fn 置き直すことが無い(self) -> bool {
+    fn 置き直すことが無い(self) -> bool {
         self.物理画素の左上.is_none()
             && self.出し方 == ウインドウの出し方::位置と大きさのとおり
     }
@@ -43,46 +52,94 @@ impl 開いた後の置き直し {
         部品の識別子.with(("開いた後の置き直し", 番号))
     }
 
-    /// 番号のウインドウを開いた後に置き直すことを、egui の一時記憶へ覚える。
     pub(super) fn 覚える(
         self,
         eguiの本体: &egui::Context,
         部品の識別子: egui::Id,
         番号: ウインドウの番号,
     ) {
-        eguiの本体
-            .data_mut(|記憶域| 記憶域.insert_temp(Self::記憶の識別子(部品の識別子, 番号), self));
+        eguiの本体.data_mut(|記憶域| {
+            let 識別 = Self::記憶の識別子(部品の識別子, 番号);
+            if self.置き直すことが無い() {
+                記憶域.remove::<Self>(識別);
+            } else {
+                記憶域.insert_temp(識別, self);
+            }
+        });
     }
 
-    /// 今描いているビューポートが番号のウインドウなら、覚えた置き直しを、OS が倍率と位置を知らせていれば行って忘れる。
-    /// 知らせていなければ次のフレームへ持ち越す。
     pub(super) fn 済ませる(
         eguiの本体: &egui::Context,
         部品の識別子: egui::Id,
         番号: ウインドウの番号,
     ) -> 置き直しの様子 {
         let 識別 = Self::記憶の識別子(部品の識別子, 番号);
-        let Some(置き直し) = eguiの本体.data(|記憶域| 記憶域.get_temp::<Self>(識別))
+        let Some(mut 置き直し) = eguiの本体.data(|記憶域| 記憶域.get_temp::<Self>(識別))
         else {
             return 置き直しの様子::無い;
         };
-        let 倍率 = eguiの本体.input(|入力| {
-            let 様子 = 入力.viewport();
-            様子.outer_rect.and(様子.native_pixels_per_point)
-        });
-        let Some(表示倍率) = 倍率 else {
-            return 置き直しの様子::待っている;
-        };
-        if let Some(左上) = 置き直し.物理画素の左上 {
-            let 倍率 = 表示倍率 * eguiの本体.zoom_factor();
-            eguiの本体.send_viewport_cmd(egui::ViewportCommand::OuterPosition(
-                (左上.to_vec2() / 倍率).to_pos2(),
-            ));
-        }
-        if 置き直し.出し方 == ウインドウの出し方::最大化 {
-            eguiの本体.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
-        }
         eguiの本体.data_mut(|記憶域| 記憶域.remove::<Self>(識別));
+        let 様子 = eguiの本体.input(|入力| 入力.viewport().clone());
+        if matches!(置き直し.段階, 置き直しの段階::最大化を待つ) && 様子.maximized == Some(true)
+        {
+            return 置き直しの様子::最大化を確認した(置き直し.小さい枠);
+        }
+        if 置き直し.待ったフレーム数 >= 120 {
+            return 置き直しの様子::無い;
+        }
+        置き直し.待ったフレーム数 += 1;
+        if 置き直し.位置を渡して置き直しを終えたか(eguiの本体, &様子) {
+            return 置き直しの様子::待っている;
+        }
+        置き直し.覚える(eguiの本体, 部品の識別子, 番号);
+        eguiの本体.request_repaint();
         置き直しの様子::待っている
+    }
+
+    fn 位置を渡して置き直しを終えたか(
+        &mut self,
+        eguiの本体: &egui::Context,
+        様子: &egui::ViewportInfo,
+    ) -> bool {
+        if matches!(self.段階, 置き直しの段階::倍率を待つ)
+            && 様子.maximized == Some(false)
+            && 様子.minimized != Some(true)
+            && let Some(倍率) = 様子
+                .native_pixels_per_point
+                .filter(|倍率| 倍率.is_finite() && *倍率 > 0.0)
+            && let Some((外側, 中)) = 様子.outer_rect.zip(様子.inner_rect)
+        {
+            self.位置を渡す(eguiの本体, 外側, 中, 倍率 * eguiの本体.zoom_factor());
+            eguiの本体.request_repaint();
+            if self.出し方 == ウインドウの出し方::位置と大きさのとおり {
+                return true;
+            }
+            self.段階 = 置き直しの段階::最大化を待つ;
+        }
+        false
+    }
+
+    fn 位置を渡す(
+        self,
+        eguiの本体: &egui::Context,
+        外側: egui::Rect,
+        中: egui::Rect,
+        倍率: f32,
+    ) {
+        let 左上 = self
+            .物理画素の左上
+            .map(|位置| (位置.eguiへ渡す値().to_vec2() / 倍率).to_pos2());
+        if self.出し方 == ウインドウの出し方::最大化 {
+            let 小さい枠 = self.小さい枠.eguiへ渡す値();
+            let 枠の余白 = (外側.size() - 中.size()).max(egui::Vec2::ZERO);
+            let 中心 = 左上.unwrap_or(外側.min);
+            eguiの本体.send_viewport_cmd(egui::ViewportCommand::InnerSize(小さい枠));
+            eguiの本体.send_viewport_cmd(egui::ViewportCommand::OuterPosition(
+                中心 - (小さい枠 + 枠の余白) * 0.5,
+            ));
+            eguiの本体.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+        } else if let Some(左上) = 左上 {
+            eguiの本体.send_viewport_cmd(egui::ViewportCommand::OuterPosition(左上));
+        }
     }
 }

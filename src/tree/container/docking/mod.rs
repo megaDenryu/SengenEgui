@@ -27,6 +27,8 @@ mod viewport_window;
 mod window_area;
 #[path = "タブを足すメニュー.rs"]
 mod タブを足すメニュー;
+#[path = "最大化の確認def.rs"]
+mod 最大化の確認def;
 
 pub(crate) use component_id::容器の部品の識別子;
 pub use erased::型を消した容器型;

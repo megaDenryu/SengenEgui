@@ -5,8 +5,9 @@
 use super::error::{並べ方の生成Error, 操作の適用Error};
 use super::other_window::メインでないウインドウ;
 use super::tree::枠の木;
-use super::window::{
-    ウインドウの位置と大きさ, ウインドウの番号, ウインドウの識別子
+use super::window::ウインドウの位置と大きさ;
+use super::ウインドウの識別子def::{
+    ウインドウの番号, ウインドウの識別子
 };
 
 /// メインでないウインドウListとは、メインでないウインドウを開いた順に並べたものと、次に開くウインドウへ配る番号の組のことである。

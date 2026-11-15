@@ -2,7 +2,8 @@
 //! パネルが1つも無いメインでないウインドウは存在しないため、木は Option でなく必ず1つ持つ。
 
 use super::tree::枠の木;
-use super::window::{ウインドウの位置と大きさ, ウインドウの番号};
+use super::window::ウインドウの位置と大きさ;
+use super::ウインドウの識別子def::ウインドウの番号;
 
 /// メインでないウインドウとは、番号と、OS のウインドウの位置と大きさと、その中の枠の木の組のことである。
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]

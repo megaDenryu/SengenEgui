@@ -6,7 +6,9 @@ use super::layout::パネルの並べ方;
 use super::operation::並べ方の操作;
 use super::other_window::メインでないウインドウ;
 use super::tree::枠の書き換え;
-use super::window::{ウインドウの番号, ウインドウの識別子};
+use super::ウインドウの識別子def::{
+    ウインドウの番号, ウインドウの識別子
+};
 
 impl<P: PartialEq + Clone> パネルの並べ方<P> {
     /// 操作を当てた新しい並べ方を返す。操作が指すパネルやウインドウが無いなど、当てられないときは理由を返す。

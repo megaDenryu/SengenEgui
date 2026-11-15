@@ -7,7 +7,7 @@ use super::layout::パネルの並べ方;
 use super::other_window::メインでないウインドウ;
 use super::other_window_list::メインでないウインドウList;
 use super::tree::枠の木;
-use super::window::ウインドウの番号;
+use super::ウインドウの識別子def::ウインドウの番号;
 
 /// 並べ方の保存の形とは、保存したパネルの並べ方を読むときに、並べ方の決まりを確かめる前に受け取る形のことである。
 #[derive(serde::Deserialize)]

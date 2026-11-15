@@ -3,8 +3,9 @@
 
 use super::place::パネルの置き先;
 use super::split::分割の側;
-use super::window::{
-    ウインドウの位置と大きさ, ウインドウの番号, ウインドウの識別子
+use super::window::ウインドウの位置と大きさ;
+use super::ウインドウの識別子def::{
+    ウインドウの番号, ウインドウの識別子
 };
 use crate::measure::割合;
 
