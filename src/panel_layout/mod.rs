@@ -33,6 +33,8 @@ mod window;
 mod window_display;
 #[cfg(test)]
 mod window_tests;
+#[path = "ウインドウの識別子def.rs"]
+mod ウインドウの識別子def;
 
 pub use change::並べ方の変更;
 pub use edge::枠の縁;
@@ -44,10 +46,9 @@ pub use other_window::メインでないウインドウ;
 pub use place::パネルの置き先;
 pub use split::{分割の向き, 枠の分割};
 pub use tree::枠の木;
-pub use window::{
-    ウインドウの位置と大きさ, ウインドウの番号, ウインドウの識別子
-};
+pub use window::ウインドウの位置と大きさ;
 pub use window_display::ウインドウの出し方;
+pub use ウインドウの識別子def::{ウインドウの番号, ウインドウの識別子};
 
 /// パネルの識別子とは、利用する側がパネルを見分けるための値の型が満たす条件のことである。
 /// 部品はドラッグの間の記憶を egui の一時記憶へ置き、スクロールの位置をパネルごとに分けるため、複製でき、ハッシュを取れ、

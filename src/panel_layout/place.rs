@@ -6,7 +6,8 @@ use super::error::操作の適用Error;
 use super::frame::枠;
 use super::layout::パネルの並べ方;
 use super::tree::{枠の書き換え, 枠の木};
-use super::window::{ウインドウの位置と大きさ, ウインドウの識別子};
+use super::window::ウインドウの位置と大きさ;
+use super::ウインドウの識別子def::ウインドウの識別子;
 
 /// パネルの置き先とは、パネルを足すか移す先の区別のことである。
 #[derive(Clone, Debug, PartialEq)]
