@@ -20,6 +20,7 @@ mod os_window;
 mod place_after_open;
 mod screen_place;
 mod tab;
+mod tab_color;
 mod tab_icon;
 mod tab_strip;
 mod title_bar;
