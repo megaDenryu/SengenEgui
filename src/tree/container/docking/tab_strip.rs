@@ -4,6 +4,8 @@
 
 use super::contents::パネルの中身List;
 use super::tab::一つのタブ;
+use super::title_bar::{空きでウインドウを動かす, 題の帯の役};
+use super::window_buttons::ウインドウのボタンを描く;
 use super::タブを足すメニュー::{タブを足す一覧を描く, 候補を作る関数};
 use crate::panel_layout::{パネルの識別子, 枠};
 
@@ -26,6 +28,7 @@ pub(super) struct タブの帯<'描画, M, P> {
     pub(super) 矩形: egui::Rect,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
     pub(super) 候補を作る: Option<&'描画 候補を作る関数<M, P>>,
+    pub(super) 題の帯の役: 題の帯の役,
 }
 
 impl<M, P: パネルの識別子> タブの帯<'_, M, P> {
@@ -40,14 +43,25 @@ impl<M, P: パネルの識別子> タブの帯<'_, M, P> {
             .with_clip_rect(self.矩形.intersect(ui.clip_rect()));
         描き手.rect_filled(self.矩形, 0.0, ui.visuals().faint_bg_color);
         let mut タブの矩形 = self.矩形;
+        let ボタンの幅 = self.題の帯の役.ボタンの幅();
+        if ボタンの幅 > 0.0 {
+            タブの矩形.max.x = (self.矩形.right() - ボタンの幅).max(self.矩形.left());
+            let ボタンの矩形 =
+                egui::Rect::from_min_max(タブの矩形.right_top(), self.矩形.right_bottom());
+            ウインドウのボタンを描く(
+                ui,
+                self.部品の識別子.with("ウインドウのボタン"),
+                ボタンの矩形,
+            );
+        }
         if let (Some(候補を作る), Some(前のパネル)) = (self.候補を作る, self.枠.前のパネル())
         {
-            let ボタンの左端 = (self.矩形.right() - タブを足すボタンの幅).max(self.矩形.left());
-            タブの矩形.max.x = ボタンの左端;
+            let ボタンの左端 = (タブの矩形.right() - タブを足すボタンの幅).max(self.矩形.left());
             let ボタンの矩形 = egui::Rect::from_min_max(
                 egui::pos2(ボタンの左端, self.矩形.top()),
-                self.矩形.right_bottom(),
+                タブの矩形.right_bottom(),
             );
+            タブの矩形.max.x = ボタンの左端;
             タブを足す一覧を描く(
                 ui,
                 self.部品の識別子.with(("タブを足す", 前のパネル)),
@@ -72,6 +86,18 @@ impl<M, P: パネルの識別子> タブの帯<'_, M, P> {
             let (出来事, 右端) = タブ.描く(ui, &描き手);
             出来事の並び.extend(出来事);
             左端 = 右端;
+        }
+        if self.題の帯の役 != 題の帯の役::無い {
+            let 空き = egui::Rect::from_min_max(
+                egui::pos2(左端, タブの矩形.top()),
+                タブの矩形.right_bottom(),
+            );
+            空きでウインドウを動かす(
+                ui,
+                self.部品の識別子
+                    .with(("題の帯の空き", self.枠.前のパネル())),
+                空き,
+            );
         }
         出来事の並び
     }
