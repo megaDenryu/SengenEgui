@@ -17,6 +17,10 @@ impl 物理画素の大きさ {
         Self { 幅, 高さ }
     }
 
+    pub(crate) fn from_egui(値: egui::Vec2) -> Self {
+        Self::new(物理画素::from画素(値.x), 物理画素::from画素(値.y))
+    }
+
     pub(crate) fn eguiへ渡す値(self) -> egui::Vec2 {
         egui::vec2(self.幅.osへ渡す値(), self.高さ.osへ渡す値())
     }
