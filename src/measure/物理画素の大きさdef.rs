@@ -17,11 +17,15 @@ impl 物理画素の大きさ {
         Self { 幅, 高さ }
     }
 
-    pub(crate) fn from_egui(値: egui::Vec2) -> Self {
+    pub(crate) fn eguiの大きさから作る(値: egui::Vec2) -> Self {
         Self::new(物理画素::from画素(値.x), 物理画素::from画素(値.y))
     }
 
     pub(crate) fn eguiへ渡す値(self) -> egui::Vec2 {
         egui::vec2(self.幅.osへ渡す値(), self.高さ.osへ渡す値())
+    }
+
+    pub(crate) fn 丸めた画素数が同じか(self, 相手: Self) -> bool {
+        self.eguiへ渡す値().round() == 相手.eguiへ渡す値().round()
     }
 }

@@ -6,7 +6,7 @@
 
 use super::contents::パネルの中身List;
 use super::place_after_open::開いた後の置き直し;
-use super::最大化の確認def::最大化の確認;
+use crate::measure::縦横の論理画素;
 use crate::panel_layout::placement::最小の大きさ;
 use crate::panel_layout::{
     ウインドウの番号, パネルの並べ方, パネルの識別子, メインでないウインドウ,
@@ -92,16 +92,9 @@ impl<M, P: パネルの識別子> ビューポートの設定の作り方<'_, M,
             return 設定;
         }
         let 位置と大きさ = self.ウインドウ.位置と大きさ();
-        eguiの本体.data_mut(|記憶域| {
-            記憶域.remove::<最大化の確認>(最大化の確認::記憶の識別子(
-                self.部品の識別子,
-                self.ウインドウ.番号(),
-            ));
-        });
         let 置き直し = 開いた後の置き直し::new(
-            位置と大きさ.外側の左上の物理画素(),
-            位置と大きさ.出し方(),
-            最小の大きさ(self.ウインドウ.木()),
+            位置と大きさ,
+            縦横の論理画素::eguiの大きさから作る(最小の大きさ(self.ウインドウ.木())),
         );
         置き直し.覚える(eguiの本体, self.部品の識別子, self.ウインドウ.番号());
         設定

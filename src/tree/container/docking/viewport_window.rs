@@ -1,13 +1,13 @@
 //! メインでないウインドウを開く工程。並べ方のメインでないウインドウ1つにつき egui の即時のビューポートを開き、その中で枠を描く。
 //! 即時のビューポートは呼んだその場で中身を組むため、エディターの状態を借りて毎フレーム画面を組む SengenEgui の作りに合う。
 //! egui の本体がビューポートを埋め込む設定のとき（OS のウインドウを開けない環境や試験）は、メインのウインドウの中へ浮いたウインドウとして重ねて描く。
-//! OS の知らせから作った操作と解除時に当てる大きさを受け取り、大きさの命令はこの描画の境界から送る（os_window.rs）。
+//! 開いた後の置き直しから設定と復元寸法を受け取り、結果に従って命令を送る。OS の様子からの変換は並べ方の操作だけを返す。
 //! OS のウインドウと埋め込んだウインドウは同じ開き方の入力を共有するため、開く方法の選択と描画をここにまとめる。
 
 use super::component_id::容器の部品の識別子;
 use super::contents::パネルの中身List;
 use super::os_window::OSのウインドウの様子;
-use super::place_after_open::{置き直しの様子, 開いた後の置き直し};
+use super::place_after_open::{置き直しの結果, 開いた後の置き直し};
 use super::viewport_builder::{
     ビューポートの設定の作り方, メインでないウインドウの重なり
 };
@@ -15,7 +15,6 @@ use super::window_area::{
     ウインドウの矩形の取り方, 一つのウインドウの描き方
 };
 use super::タブを足すメニュー::候補を作る関数;
-use super::最大化の確認def::最大化の確認;
 use crate::panel_layout::{
     ウインドウの識別子, パネルの並べ方, パネルの識別子, メインでないウインドウ, 並べ方の操作,
 };
@@ -78,7 +77,7 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
         eguiの本体: &egui::Context,
         発行した応答: &mut Vec<M>,
     ) -> Vec<並べ方の操作<P>> {
-        let mut 操作の並び = egui::CentralPanel::default()
+        let mut 操作list = egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(eguiの本体, |ui| {
                 self.描き方(ウインドウの矩形の取り方::ビューポートの全体)
@@ -86,39 +85,31 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
                     .1
             })
             .inner;
-        let 置き直し = 開いた後の置き直し::済ませる(
+        let 様子 = OSのウインドウの様子::from今のビューポート(eguiの本体);
+        let 置き直し = 開いた後の置き直し::進める(
             eguiの本体,
             self.部品.eguiの識別子(),
             self.ウインドウ.番号(),
-        );
-        let 確認の識別子 = 最大化の確認::記憶の識別子(
-            self.部品.eguiの識別子(),
-            self.ウインドウ.番号(),
+            &様子,
+            self.ウインドウ.位置と大きさ().中の大きさ(),
         );
         match 置き直し {
-            置き直しの様子::待っている => {}
-            置き直しの様子::最大化を確認した(小さい枠) => {
-                eguiの本体.data_mut(|記憶域| {
-                    記憶域.insert_temp(確認の識別子, 最大化の確認::from小さい枠(小さい枠))
-                });
+            置き直しの結果::待機 => eguiの本体.request_repaint(),
+            置き直しの結果::設定(命令) => {
+                命令.送る(eguiの本体);
                 eguiの本体.request_repaint();
             }
-            置き直しの様子::無い => {
-                let 様子 = OSのウインドウの様子::from今のビューポート(eguiの本体);
-                let 変更 = eguiの本体.data_mut(|記憶域| {
-                    様子.to操作(
-                        self.ウインドウ,
-                        記憶域.get_temp_mut_or_default::<最大化の確認>(確認の識別子),
-                    )
-                });
-                if let Some(大きさ) = 変更.当てる大きさ {
+            置き直しの結果::通常の反映 {
+                osのウインドウへ戻す中の大きさ,
+            } => {
+                if let Some(大きさ) = osのウインドウへ戻す中の大きさ {
                     eguiの本体
                         .send_viewport_cmd(egui::ViewportCommand::InnerSize(大きさ.eguiへ渡す値()));
                 }
-                操作の並び.extend(変更.操作);
+                操作list.extend(様子.to操作(self.ウインドウ, osのウインドウへ戻す中の大きさ));
             }
         }
-        操作の並び
+        操作list
     }
 
     fn 重ねて描く(
@@ -128,21 +119,21 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
     ) -> Vec<並べ方の操作<P>> {
         let 番号 = self.ウインドウ.番号();
         let 位置と大きさ = self.ウインドウ.位置と大きさ();
-        let mut 開いている = true;
+        let mut 開いているか = true;
         let 描いた = egui::Window::new(self.中身.最初の枠の題名(self.ウインドウ.木()))
             .id(self.部品.eguiの識別子().with(("重ねたウインドウ", 番号)))
             .default_pos(位置と大きさ.外側の左上().eguiの位置へ渡す値())
             .default_size(位置と大きさ.中の大きさ().eguiへ渡す値())
-            .open(&mut 開いている)
+            .open(&mut 開いているか)
             .show(eguiの本体, |ui| {
                 self.描き方(ウインドウの矩形の取り方::パネルを並べる領域)
                     .描く(ui, 発行した応答)
                     .1
             });
-        let mut 操作の並び = 描いた.and_then(|描いた| 描いた.inner).unwrap_or_default();
-        if !開いている {
-            操作の並び.push(並べ方の操作::ウインドウを閉じる(番号));
+        let mut 操作list = 描いた.and_then(|描いた| 描いた.inner).unwrap_or_default();
+        if !開いているか {
+            操作list.push(並べ方の操作::ウインドウを閉じる(番号));
         }
-        操作の並び
+        操作list
     }
 }
