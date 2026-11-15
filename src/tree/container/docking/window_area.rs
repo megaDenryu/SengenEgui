@@ -8,6 +8,8 @@ use super::drag_drop::タブのドラッグの進め方;
 use super::frame_memory::ウインドウの枠の記憶;
 use super::frame_view::枠の描き方;
 use super::screen_place::ビューポートの置き場所;
+use super::title_bar::{メインのウインドウの題の帯, 題の帯の役};
+use super::window_edge::縁で大きさを変える;
 use super::タブを足すメニュー::候補を作る関数;
 use crate::panel_layout::placement::木の配置;
 use crate::panel_layout::{
@@ -31,6 +33,7 @@ pub(super) struct 一つのウインドウの描き方<'描画, M, P> {
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
     pub(super) 候補を作る: Option<&'描画 候補を作る関数<M, P>>,
     pub(super) 矩形の取り方: ウインドウの矩形の取り方,
+    pub(super) 題の帯: メインのウインドウの題の帯,
 }
 
 impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_, M, P> {
@@ -55,6 +58,12 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
                     置いた,
                     中身: self.中身,
                     候補を作る: self.候補を作る,
+                    題の帯の役: 題の帯の役::from枠の矩形(
+                        self.題の帯,
+                        self.ウインドウ,
+                        置いた.矩形,
+                        ui.ctx().screen_rect(),
+                    ),
                 };
                 操作の並び.extend(描き方.描く(ui, 発行した応答));
                 if let Some(前のパネル) = 置いた.枠.前のパネル() {
@@ -67,6 +76,15 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
                 self.ウインドウ,
                 &配置.境の並び,
             ));
+        }
+        if self.題の帯 == メインのウインドウの題の帯::タブの帯が兼ねる
+            && self.ウインドウ == ウインドウの識別子::メイン
+        {
+            縁で大きさを変える(
+                ui,
+                self.部品の識別子.with("メインのウインドウの縁"),
+                ui.ctx().screen_rect(),
+            );
         }
         let ウインドウの矩形 = match self.矩形の取り方 {
             ウインドウの矩形の取り方::ビューポートの全体 => {

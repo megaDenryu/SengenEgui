@@ -1,11 +1,14 @@
-//! 1つのタブ。パネルの題名を描き、前に出ているタブを選択の色で塗り、題名の右に閉じるボタン「×」を描いて、押したことと、
+//! 1つのタブ。パネルの題名を描き、前に出ているタブを選択の色で、ポインタが乗った前に出ていないタブをポインタが乗った部品の色で塗り、題名の右に閉じるボタン「×」を描いて、押したことと、
 //! ドラッグし始めたことと、「×」を押したことをタブの出来事にする。入力は帯の矩形の中だけで受け、帯から外れた部分は押せない。
 
+use super::tab_color::{
+    乗ったタブの塗り, 前に出ているタブの文字の色, 印の色
+};
 use super::tab_icon;
 use super::tab_strip::{タブの出来事, タブの帯の高さ};
 use crate::icon::アイコン;
 use crate::panel_layout::パネルの識別子;
-use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と範囲選択の色};
+use crate::theme::押せる部品の上のカーソル;
 
 const 題名の左右の空き: f32 = 8.0;
 const 閉じるボタンの幅: f32 = 18.0;
@@ -28,7 +31,7 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
         ui: &egui::Ui,
         描き手: &egui::Painter,
     ) -> (Vec<タブの出来事<P>>, f32) {
-        let 題名の幅 = self.題名を描く(ui, 描き手);
+        let (題名の幅, 地の場所) = self.題名を描く(ui, 描き手);
         let 題名の矩形 = egui::Rect::from_min_size(
             egui::pos2(self.左端, self.帯の矩形.top()),
             egui::vec2(題名の幅, タブの帯の高さ),
@@ -49,14 +52,20 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
             egui::Sense::click(),
         );
         self.アイコンを描く(ui, 描き手, &タブの反応);
-        押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &閉じるの反応);
-        let 閉じるの色 = if self.前に出ている {
-            self.前に出ているタブの文字の色(ui)
-        } else if 閉じるの反応.hovered() {
-            ui.visuals().strong_text_color()
-        } else {
-            ui.visuals().weak_text_color()
+        let 塗り = 乗ったタブの塗り {
+            地の場所,
+            帯の矩形: self.帯の矩形,
+            前に出ている: self.前に出ている,
         };
+        塗り.塗る(
+            ui,
+            描き手,
+            題名の矩形.union(閉じる矩形),
+            タブの反応.hovered() || 閉じるの反応.hovered(),
+        );
+        塗り.閉じるの地を塗る(ui, 描き手, 閉じる矩形, 閉じるの反応.hovered());
+        押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &閉じるの反応);
+        let 閉じるの色 = 印の色(ui, self.前に出ている, 閉じるの反応.hovered());
         let 字 = egui::TextStyle::Body.resolve(ui.style());
         描き手.text(
             閉じる矩形.center(),
@@ -93,13 +102,7 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
         let Some(アイコン) = self.アイコン else {
             return;
         };
-        let 色 = if self.前に出ている {
-            self.前に出ているタブの文字の色(ui)
-        } else if タブの反応.hovered() {
-            ui.visuals().strong_text_color()
-        } else {
-            ui.visuals().weak_text_color()
-        };
+        let 色 = 印の色(ui, self.前に出ている, タブの反応.hovered());
         tab_icon::描く(
             ui,
             描き手,
@@ -110,17 +113,15 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
         );
     }
 
-    /// 前に出ているタブは地が強調色で塗られるため、題名と「×」はテーマの強調色の上の文字の色で描く。テーマが決めていなければ強い文字色にする。
-    fn 前に出ているタブの文字の色(&self, ui: &egui::Ui) -> egui::Color32 {
-        選ばれた項目と範囲選択の色::一時記憶から読む(ui)
-            .選ばれた項目の文字色()
-            .unwrap_or_else(|| ui.visuals().strong_text_color())
-    }
-
-    /// タブの地と題名を描き、閉じるボタンを除いたタブの幅を返す。前に出ているタブは選択の色で塗る。
-    fn 題名を描く(&self, ui: &egui::Ui, 描き手: &egui::Painter) -> f32 {
+    /// タブの地と題名を描き、閉じるボタンを除いたタブの幅と、地の図形の場所を返す。前に出ているタブは選択の色で塗る。
+    /// 前に出ていないタブの地は、ポインタが乗ったと分かった後で塗れるように、題名より下に場所だけを取っておく。
+    fn 題名を描く(
+        &self,
+        ui: &egui::Ui,
+        描き手: &egui::Painter,
+    ) -> (f32, egui::layers::ShapeIdx) {
         let 文字の色 = if self.前に出ている {
-            self.前に出ているタブの文字の色(ui)
+            前に出ているタブの文字の色(ui)
         } else {
             ui.visuals().text_color()
         };
@@ -128,18 +129,22 @@ impl<P: パネルの識別子> 一つのタブ<'_, P> {
         let 題名 = 描き手.layout_no_wrap(self.題名.to_owned(), 字, 文字の色);
         let アイコンの幅 = tab_icon::占める幅(ui, self.アイコン);
         let 幅 = アイコンの幅 + 題名.size().x + 題名の左右の空き * 2.0;
+        let 地の場所 = 描き手.add(egui::Shape::Noop);
         if self.前に出ている {
             let タブの矩形 = egui::Rect::from_min_size(
                 egui::pos2(self.左端, self.帯の矩形.top()),
                 egui::vec2(幅 + 閉じるボタンの幅, タブの帯の高さ),
             );
-            描き手.rect_filled(タブの矩形, 0.0, ui.visuals().selection.bg_fill);
+            描き手.set(
+                地の場所,
+                egui::epaint::RectShape::filled(タブの矩形, 0.0, ui.visuals().selection.bg_fill),
+            );
         }
         let 題名の左上 = egui::pos2(
             self.左端 + 題名の左右の空き + アイコンの幅,
             self.帯の矩形.center().y - 題名.size().y / 2.0,
         );
         描き手.galley(題名の左上, 題名, 文字の色);
-        幅
+        (幅, 地の場所)
     }
 }

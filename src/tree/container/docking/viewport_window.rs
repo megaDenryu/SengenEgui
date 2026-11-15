@@ -8,6 +8,7 @@ use super::component_id::容器の部品の識別子;
 use super::contents::パネルの中身List;
 use super::os_window::OSのウインドウの様子;
 use super::place_after_open::{置き直しの結果, 開いた後の置き直し};
+use super::title_bar::メインのウインドウの題の帯;
 use super::viewport_builder::{
     ビューポートの設定の作り方, メインでないウインドウの重なり
 };
@@ -69,6 +70,7 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
             中身: self.中身,
             候補を作る: self.候補を作る,
             矩形の取り方,
+            題の帯: メインのウインドウの題の帯::OSに任せる,
         }
     }
 
