@@ -57,7 +57,7 @@ pub use scene_view::{
     シーンビューの欄とポインタの関係, シーンビューの欄の様子, シーンビューの欄型,
 };
 pub use selectable::選択ボタン型;
-pub use slider::スライダー型;
+pub use slider::{スライダーの向き, スライダー型};
 pub use text_field::一行テキスト入力型;
 pub use time_rows::{
     位置の線の操作, 時間の塊, 時間の塊の不正, 時間の塊の操作, 時間の塊の移動量, 時間の塊の端Kind,

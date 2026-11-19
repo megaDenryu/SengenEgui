@@ -1,0 +1,87 @@
+//! 結び付いた浮き窓。子の部品のすぐ上（上に入らなければ下）に、画面の最前面の層へ重ねて出す浮き窓である。
+//! 親の容器の矩形で切り取られず、開いている間も、ほかの部品とキーの入力を止めない（モーダルではない）。
+//! 開け閉めは利用側の状態で決め、外を押しても閉じない。egui の `Popup` を使わないのは、
+//! `Popup` を開くと、同じ層の部品のツールチップを egui が出さなくなるためである。
+
+use std::rc::Rc;
+
+use super::anchored_popup_place::置き場所を決める;
+use crate::tree::{ノード, 子を順に描画する};
+
+/// 結び付いた浮き窓型とは、子の部品と、その部品のすぐ上に重ねて出す浮き窓の子一覧の組の記述のことである。
+pub struct 結び付いた浮き窓型<M> {
+    子: ノード<M>,
+    識別子: String,
+    開いている: bool,
+    浮き窓の子一覧: Vec<ノード<M>>,
+}
+
+impl<M> 結び付いた浮き窓型<M> {
+    pub(crate) fn 新規(
+        子: ノード<M>,
+        識別子: String,
+        開いている: bool,
+        浮き窓の子一覧: Vec<ノード<M>>,
+    ) -> Self {
+        Self {
+            子,
+            識別子,
+            開いている,
+            浮き窓の子一覧,
+        }
+    }
+}
+
+impl<M: Clone> 結び付いた浮き窓型<M> {
+    pub(crate) fn 描画する(
+        &self,
+        ui: &mut egui::Ui,
+        発行した応答: &mut Vec<M>,
+    ) -> egui::Response {
+        let 子の反応 = self.子.描画する(ui, 発行した応答);
+        if self.開いている {
+            self.浮き窓を描く(ui.ctx(), 子の反応.rect, 発行した応答);
+        }
+        子の反応
+    }
+
+    fn 浮き窓を描く(
+        &self,
+        eguiの本体: &egui::Context,
+        基準: egui::Rect,
+        発行した応答: &mut Vec<M>,
+    ) {
+        let 面 = egui::Id::new(&self.識別子);
+        let 前の回の大きさ = eguiの本体
+            .memory(|記憶| 記憶.area_rect(面))
+            .map(|矩形| 矩形.size());
+        let 置き場所 = 置き場所を決める(基準, eguiの本体.screen_rect(), 前の回の大きさ);
+        egui::Area::new(面)
+            .order(egui::Order::Foreground)
+            .pivot(置き場所.軸足)
+            .fixed_pos(置き場所.点)
+            .constrain(true)
+            .show(eguiの本体, |内側| {
+                egui::Frame::popup(内側.style()).show(内側, |枠の中| {
+                    子を順に描画する(&self.浮き窓の子一覧, 枠の中, 発行した応答)
+                });
+            });
+    }
+}
+
+impl<M: 'static> 結び付いた浮き窓型<M> {
+    pub(crate) fn 写す<N: 'static>(
+        self,
+        応答を変換する: Rc<dyn Fn(M) -> N>,
+    ) -> 結び付いた浮き窓型<N> {
+        結び付いた浮き窓型 {
+            子: self.子.rcで写す(Rc::clone(&応答を変換する)),
+            識別子: self.識別子,
+            開いている: self.開いている,
+            浮き窓の子一覧: crate::tree::map::子一覧を写す(
+                self.浮き窓の子一覧,
+                &応答を変換する,
+            ),
+        }
+    }
+}

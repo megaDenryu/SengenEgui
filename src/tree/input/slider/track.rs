@@ -56,3 +56,10 @@ impl 軌道の横に並ぶもの<'_> {
         数値の欄 + 文字
     }
 }
+
+/// 縦に置いたスライダーの軌道の高さを egui の間隔の設定へ書く。egui は縦のときも `slider_width` を軌道の長さに使う。指定が無ければ何も書かない。
+pub(super) fn 縦の軌道の高さを書く(ui: &mut egui::Ui, 高さ: Option<論理画素>) {
+    if let Some(高さ) = 高さ {
+        ui.spacing_mut().slider_width = 高さ.eguiへ渡す値().max(0.0);
+    }
+}
