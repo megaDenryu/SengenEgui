@@ -5,12 +5,16 @@
 //! 状態へ適用する段）で行う。描画の中では、保持したテクスチャを `画像(&テクスチャ)` のように部品へ渡すだけである。
 //! 借りられない場所（所有した値だけを持ち込める閉包）へは、`登録したテクスチャの参照` を複製して持ち込む。
 
+mod pixel_position;
 mod pixel_size;
 mod pixels;
 mod registered_reference;
 mod replaceable;
 
+pub use pixel_position::画素の位置;
 pub use pixel_size::画素数の寸法;
 pub use pixels::{画素の並び, 画素の並びの不正};
 pub use registered_reference::登録したテクスチャの参照;
-pub use replaceable::{差し替えられるテクスチャ, 拡大縮小の仕方};
+pub use replaceable::{
+    一部の差し替えの不正, 差し替えられるテクスチャ, 拡大縮小の仕方
+};
