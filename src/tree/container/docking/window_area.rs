@@ -11,6 +11,7 @@ use super::screen_place::ビューポートの置き場所;
 use super::title_bar::{メインのウインドウの題の帯, 題の帯の役};
 use super::window_edge::縁で大きさを変える;
 use super::タブを足すメニュー::候補を作る関数;
+use super::枠の描き手def::枠の描き手;
 use crate::panel_layout::placement::木の配置;
 use crate::panel_layout::{
     ウインドウの識別子, パネルの並べ方, パネルの識別子, 並べ方の操作
@@ -34,6 +35,7 @@ pub(super) struct 一つのウインドウの描き方<'描画, M, P> {
     pub(super) 候補を作る: Option<&'描画 候補を作る関数<M, P>>,
     pub(super) 矩形の取り方: ウインドウの矩形の取り方,
     pub(super) 題の帯: メインのウインドウの題の帯,
+    pub(super) 描き手: &'描画 dyn 枠の描き手<P>,
 }
 
 impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_, M, P> {
@@ -64,6 +66,7 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
                         置いた.矩形,
                         ui.ctx().screen_rect(),
                     ),
+                    描き手: self.描き手,
                 };
                 操作の並び.extend(描き方.描く(ui, 発行した応答));
                 if let Some(前のパネル) = 置いた.枠.前のパネル() {
