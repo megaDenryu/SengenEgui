@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 mod contents;
+mod frame_painter;
 mod panels;
 mod screen;
 
