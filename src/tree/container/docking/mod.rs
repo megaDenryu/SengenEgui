@@ -29,6 +29,8 @@ mod viewport_window;
 mod window_area;
 mod window_buttons;
 mod window_edge;
+#[path = "タブの色を決める材料def.rs"]
+mod タブの色を決める材料def;
 #[path = "タブを足すメニュー.rs"]
 mod タブを足すメニュー;
 #[path = "枠の寸法def.rs"]
@@ -46,6 +48,7 @@ mod 開く際の配置def;
 
 pub(crate) use component_id::容器の部品の識別子;
 pub use erased::型を消した容器型;
+pub use タブの色を決める材料def::タブの色を決める材料;
 pub use 枠の寸法def::枠の寸法;
 pub use 枠の描き手def::枠の描き手;
 pub use 枠を描く材料def::枠を描く材料;
@@ -105,7 +108,7 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
     }
 
     /// 枠の地と輪郭を描く枠の描き手を差し替える。指定しなければ `矩形の枠の描き手` が描く。
-    /// メインでないウインドウの枠にも同じ描き手を使う。描き手は枠の寸法（中身の余白・タブバーの高さ・題名の左右の空き）も決める。
+    /// メインでないウインドウの枠にも同じ描き手を使う。描き手は枠の寸法（中身の余白・タブバーの高さ・題名の左の空きと右の空き・タブの間隔）と、タブの題名と印の色も決める。
     pub fn 枠の描き手を差し替える(self, 描き手: Arc<dyn 枠の描き手<P>>) -> Self {
         Self {
             枠の描き手: 描き手,

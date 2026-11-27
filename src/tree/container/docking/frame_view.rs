@@ -5,9 +5,10 @@
 use super::contents::{パネルの中身List, 中身の見せ方};
 use super::drag_memory::タブのドラッグ;
 use super::screen_place::ビューポートの置き場所;
-use super::tab_strip::{タブの出来事, タブの帯};
+use super::tab_strip::{タブの出来事, タブの帯, タブバーの描画結果};
 use super::title_bar::題の帯の役;
 use super::タブを足すメニュー::候補を作る関数;
+use super::枠の寸法def::枠の寸法;
 use super::枠の描き手def::枠の描き手;
 use super::枠を描く材料def::枠を描く材料;
 use crate::measure::拡大率;
@@ -27,7 +28,7 @@ pub(super) struct 枠の描き方<'描画, M, P> {
     pub(super) 描き手: &'描画 dyn 枠の描き手<P>,
 }
 
-impl<M: Clone, P: パネルの識別子> 枠の描き方<'_, M, P> {
+impl<'描画, M: Clone, P: パネルの識別子> 枠の描き方<'描画, M, P> {
     /// 枠を描き、タブの操作から作った並べ方の操作を返す。中身が発した応答は引数へ積む。
     pub(super) fn 描く(
         &self,
@@ -37,36 +38,27 @@ impl<M: Clone, P: パネルの識別子> 枠の描き方<'_, M, P> {
         let 寸法 = self.描き手.枠の寸法();
         let 枠の矩形 = self.置いた.矩形;
         let (帯の矩形, 中身の矩形) = 寸法.calcタブバーと中身の矩形(枠の矩形);
-        let 前の中身 = self
+        let 前のパネルの中身 = self
             .置いた
             .枠
             .前のパネル()
             .and_then(|パネル| self.中身.find(パネル));
-        let 枠の描く先 = ui
+        let 枠を描く先 = ui
             .painter()
             .with_clip_rect(枠の矩形.intersect(ui.clip_rect()));
-        let 下の場所 = 枠の描く先.add(egui::Shape::Noop);
-        if let Some(中身) = 前の中身 {
+        let 下の図形の場所 = 枠を描く先.add(egui::Shape::Noop);
+        if let Some(中身) = 前のパネルの中身 {
             中身.描く(ui, 中身の矩形, 発行した応答);
         }
-        let 帯 = タブの帯 {
-            部品の識別子: self.部品の識別子,
-            寸法,
-            枠: self.置いた.枠,
-            矩形: 帯の矩形,
-            中身: self.中身,
-            候補を作る: self.候補を作る,
-            題の帯の役: self.題の帯の役,
-        };
-        let 描いたタブバー = 帯.描く(ui, 発行した応答);
+        let タブバーの描画結果 = self.タブバーを描く(ui, 寸法, 帯の矩形, 発行した応答);
         let 材料 = 枠を描く材料 {
             枠の矩形,
             タブバーの矩形: 帯の矩形,
-            前のタブ: 描いたタブバー.前のタブ,
-            奥のタブ: 描いたタブバー.奥のタブ,
+            前のタブ: タブバーの描画結果.前のタブ,
+            奥のタブlist: タブバーの描画結果.奥のタブlist,
             前のパネル: self.置いた.枠.前のパネル(),
             中身の矩形,
-            中身の地を塗るか: 前の中身.is_some_and(|中身| {
+            中身の地を塗るか: 前のパネルの中身.is_some_and(|中身| {
                 中身.見せ方 == 中身の見せ方::地を塗ってスクロールする
             }),
             見た目: ui.visuals(),
@@ -74,17 +66,48 @@ impl<M: Clone, P: パネルの識別子> 枠の描き方<'_, M, P> {
                 ui.ctx().pixels_per_point(),
             ),
         };
-        let mut 下の図形 = Vec::new();
-        self.描き手.中身の下に描く(&材料, &mut 下の図形);
-        枠の描く先.set(下の場所, egui::Shape::Vec(下の図形));
-        let mut 上の図形 = Vec::new();
-        self.描き手.中身の上に描く(&材料, &mut 上の図形);
-        枠の描く先.extend(上の図形);
-        描いたタブバー
-            .出来事の並び
+        self.描き手の図形を足す(&枠を描く先, 下の図形の場所, &材料);
+        タブバーの描画結果
+            .出来事list
             .into_iter()
             .filter_map(|出来事| self.出来事を操作にする(ui.ctx(), 出来事))
             .collect()
+    }
+
+    /// タブの帯を描き、タブバーの描画結果を返す。
+    fn タブバーを描く(
+        &self,
+        ui: &mut egui::Ui,
+        寸法: 枠の寸法,
+        帯の矩形: egui::Rect,
+        発行した応答: &mut Vec<M>,
+    ) -> タブバーの描画結果<'描画, P> {
+        let 帯 = タブの帯 {
+            部品の識別子: self.部品の識別子,
+            寸法,
+            枠の描き手: self.描き手,
+            枠: self.置いた.枠,
+            矩形: 帯の矩形,
+            中身: self.中身,
+            候補を作る: self.候補を作る,
+            題の帯の役: self.題の帯の役,
+        };
+        帯.描く(ui, 発行した応答)
+    }
+
+    /// 枠の描き手の図形を、中身より下の場所へ入れ、中身より上へ足す。
+    fn 描き手の図形を足す(
+        &self,
+        枠を描く先: &egui::Painter,
+        下の図形の場所: egui::layers::ShapeIdx,
+        材料: &枠を描く材料<'_, P>,
+    ) {
+        let mut 下のeguiの図形list = Vec::new();
+        self.描き手.中身の下に描く(材料, &mut 下のeguiの図形list);
+        枠を描く先.set(下の図形の場所, egui::Shape::Vec(下のeguiの図形list));
+        let mut 上のeguiの図形list = Vec::new();
+        self.描き手.中身の上に描く(材料, &mut 上のeguiの図形list);
+        枠を描く先.extend(上のeguiの図形list);
     }
 
     /// タブの出来事を並べ方の操作にする。ドラッグを始めたことは操作にせず、記憶へ置く。
@@ -103,7 +126,7 @@ impl<M: Clone, P: パネルの識別子> 枠の描き方<'_, M, P> {
         }
     }
 
-    /// タブのドラッグを始めたことを、押した点の画面の点と、元の枠の大きさとともに記憶へ置く。
+    /// タブのドラッグを始めたことを、押した位置と、元の枠の大きさとともに記憶へ置く。
     fn ドラッグを始める(
         &self, eguiの本体: &egui::Context, パネル: P, 位置: egui::Pos2
     ) {
