@@ -6,6 +6,9 @@ use std::rc::Rc;
 
 use crate::measure::縦横の論理画素;
 use crate::tree::{ノード, 子を順に描画する};
+use crate::部品の描き手の差し替え::{
+    取った場所, 指定された面, 枠の塗りと線と影を消す, 適用中の描き手, 部品の状態, 部品の種類,
+};
 
 /// ウィンドウ型とは、画面の上に浮かぶドラッグ可能なウィンドウの記述のことである。
 pub struct ウィンドウ型<M> {
@@ -67,6 +70,9 @@ impl<M> ウィンドウ型<M> {
 }
 
 impl<M: Clone> ウィンドウ型<M> {
+    /// ウィンドウを描く。部品の描き手が当たっていれば、egui のウィンドウの枠の塗りと線と影を消して中身を描き、
+    /// 描き手の図形を枠の全体の矩形へ入れる。描き手の図形は、表題と中身より先に描かれる。
+    /// 折り畳んで中身を描かないフレームは、描き手の図形を描かない。
     pub(crate) fn 描画する(
         &self,
         ui: &mut egui::Ui,
@@ -79,6 +85,11 @@ impl<M: Clone> ウィンドウ型<M> {
         let mut ウィンドウ = egui::Window::new(self.表題.clone())
             .resizable(self.大きさを変えられる指定)
             .collapsible(self.折り畳める指定);
+        if 適用中の描き手::読む(ui.ctx()).is_some() {
+            ウィンドウ = ウィンドウ.frame(枠の塗りと線と影を消す(
+                egui::Frame::window(ui.style()),
+            ));
+        }
         if self.閉じたら指定.is_some() {
             ウィンドウ = ウィンドウ.open(&mut 開いたまま);
         }
@@ -89,12 +100,25 @@ impl<M: Clone> ウィンドウ型<M> {
             ウィンドウ = ウィンドウ.default_pos(位置.eguiの位置へ渡す値());
         }
         let 表示結果 = ウィンドウ.show(ui.ctx(), |内側| {
-            子を順に描画する(&self.子一覧, 内側, 発行した応答)
+            let 場所 = 取った場所::画面の全体の切り抜きで取る(内側);
+            子を順に描画する(&self.子一覧, 内側, 発行した応答);
+            場所
         });
         if !開いたまま && let Some(応答) = &self.閉じたら指定 {
             発行した応答.push(応答.clone());
         }
-        表示結果.map_or_else(|| ui.response(), |結果| 結果.response)
+        let Some(結果) = 表示結果 else {
+            return ui.response();
+        };
+        if let Some(場所) = 結果.inner.flatten() {
+            場所.図形を入れる(
+                部品の種類::ダイアログ,
+                結果.response.rect,
+                部品の状態::default(),
+                指定された面::無し,
+            );
+        }
+        結果.response
     }
 }
 

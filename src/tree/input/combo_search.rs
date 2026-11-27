@@ -5,6 +5,9 @@
 use crate::measure::論理画素;
 use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と範囲選択の色};
 use crate::tree::input::combo::選択肢;
+use crate::部品の描き手の差し替え::{
+    取った場所, 指定された面, 見た目を変えて描く, 部品の状態, 部品の種類, 部品の面を消す,
+};
 
 const 既定の案内文: &str = "絞り込み";
 /// 一覧の高さの既定。項目がこれを超えるとスクロールする。
@@ -82,11 +85,34 @@ fn 絞り込みに合うか(表示文字列: &str, 絞り込み: &str) -> bool {
 }
 
 impl<M: Clone> 検索つき選択欄型<M> {
+    /// 検索つき選択欄を描く。部品の描き手が当たっていれば、egui の閉じた欄の地と枠の代わりに、描き手の図形を閉じた欄の矩形へ描く。
+    /// 開いた一覧は描き手を呼ばず、egui が描く。
     pub(crate) fn 描画する(
         &self,
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
+        let 場所 = 取った場所::取る(ui);
+        let 反応 = if 場所.is_some() {
+            見た目を変えて描く(ui, 部品の面を消す, |内側| {
+                self.欄を描く(内側, 発行した応答)
+            })
+        } else {
+            self.欄を描く(ui, 発行した応答)
+        };
+        if let Some(場所) = 場所 {
+            場所.図形を入れる(
+                部品の種類::選択の欄,
+                反応.rect,
+                部品の状態::from反応(&反応, false),
+                指定された面::無し,
+            );
+        }
+        反応
+    }
+
+    /// 閉じた欄と、開いたときの絞り込みつきの一覧を描く。
+    fn 欄を描く(&self, ui: &mut egui::Ui, 発行した応答: &mut Vec<M>) -> egui::Response {
         let 絞り込みの記憶 = egui::Id::new((&self.識別子, "検索つき選択欄の絞り込み"));
         let 焦点の記憶 = egui::Id::new((&self.識別子, "検索つき選択欄の焦点"));
         let mut 欄 = egui::ComboBox::from_id_salt(self.識別子.clone())

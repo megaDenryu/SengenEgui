@@ -24,10 +24,12 @@ pub(crate) fn 選ばれている間の面を消す(見た目: &mut egui::Visuals
 }
 
 /// 枠の塗りと線と影を消した枠を作る。モーダルとウィンドウが、egui の既定の枠を元にして、描き手を呼ぶときに使う。
-/// 内側の余白は変えないため、中身の位置は今と同じである。
+/// 内側の余白は変えない。線は、太さを残して透明にする。egui は枠の外形を、内側の余白に線の太さを足して決めるため、
+/// 太さを0にすると中身の位置が線の太さの分だけずれる。
 pub(crate) fn 枠の塗りと線と影を消す(枠: egui::Frame) -> egui::Frame {
+    let 線の太さ = 枠.stroke.width;
     枠.fill(egui::Color32::TRANSPARENT)
-        .stroke(egui::Stroke::NONE)
+        .stroke(egui::Stroke::new(線の太さ, egui::Color32::TRANSPARENT))
         .shadow(egui::Shadow::NONE)
 }
 
