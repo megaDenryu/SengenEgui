@@ -23,6 +23,14 @@ pub(crate) fn 選ばれている間の面を消す(見た目: &mut egui::Visuals
     見た目.selection.bg_fill = egui::Color32::TRANSPARENT;
 }
 
+/// 枠の塗りと線と影を消した枠を作る。モーダルとウィンドウが、egui の既定の枠を元にして、描き手を呼ぶときに使う。
+/// 内側の余白は変えないため、中身の位置は今と同じである。
+pub(crate) fn 枠の塗りと線と影を消す(枠: egui::Frame) -> egui::Frame {
+    枠.fill(egui::Color32::TRANSPARENT)
+        .stroke(egui::Stroke::NONE)
+        .shadow(egui::Shadow::NONE)
+}
+
 /// 見た目を変えて描き、描き終えたら元の見た目へ戻す。変えるのはその部品を描くあいだだけで、後に並ぶ部品へ漏れない。
 /// 子の領域を作らないため、egui が部品を置く位置は、変えないときと同じである。
 pub(crate) fn 見た目を変えて描く<R>(

@@ -8,7 +8,7 @@ use std::rc::Rc;
 use crate::measure::論理画素;
 use crate::tree::{ノード, 子を順に描画する};
 use crate::部品の描き手の差し替え::{
-    取った場所, 指定された面, 適用中の描き手, 部品の状態, 部品の種類,
+    取った場所, 指定された面, 枠の塗りと線と影を消す, 適用中の描き手, 部品の状態, 部品の種類,
 };
 
 /// モーダル型とは、画面を覆って操作を独占する区画の記述のことである。
@@ -59,7 +59,8 @@ impl<M: Clone> モーダル型<M> {
             return ui.response();
         }
         let 描き手が当たっている = 適用中の描き手::読む(ui.ctx()).is_some();
-        let 枠 = 描き手が当たっている.then(|| 透明な枠(ui.style()));
+        let 枠 = 描き手が当たっている
+            .then(|| 枠の塗りと線と影を消す(egui::Frame::popup(ui.style())));
         let mut モーダル = egui::Modal::new(egui::Id::new(&self.識別子));
         if let Some(枠) = 枠 {
             モーダル = モーダル.frame(枠);
@@ -131,12 +132,4 @@ impl<M: 'static> モーダル型<M> {
             子一覧: crate::tree::map::子一覧を写す(self.子一覧, &応答を変換する),
         }
     }
-}
-
-// 描き手を呼ぶモーダルの枠。egui の既定の枠（ポップアップの枠）の塗りと線と影を消し、内側の余白は変えない。
-fn 透明な枠(様式: &egui::Style) -> egui::Frame {
-    egui::Frame::popup(様式)
-        .fill(egui::Color32::TRANSPARENT)
-        .stroke(egui::Stroke::NONE)
-        .shadow(egui::Shadow::NONE)
 }
