@@ -2,7 +2,9 @@
 //! ウインドウの上端に触れる枠のタブの帯の空きでウインドウを動かし、右上の角に触れる枠のタブの帯の右端にウインドウのボタンを置く。
 //! ボタンの描き方は window_buttons.rs、縁で大きさを変える工程は window_edge.rs にある。
 
-use super::window_buttons::ウインドウのボタンの並びの幅;
+use super::window_buttons::{
+    ウインドウのボタンの並びの幅, ウインドウのボタンを描く
+};
 use super::パネルを並べる型;
 use crate::panel_layout::ウインドウの識別子;
 
@@ -45,13 +47,50 @@ impl 題の帯の役 {
     }
 
     /// タブの帯の右端でウインドウのボタンが占める幅。ボタンを置かない役では0である。
-    pub(super) fn ボタンの幅(self) -> f32 {
+    fn ボタンの幅(self) -> f32 {
         match self {
             Self::ウインドウを動かしてボタンを置く => {
                 ウインドウのボタンの並びの幅
             }
             Self::無い | Self::ウインドウを動かす => 0.0,
         }
+    }
+
+    /// OS のタイトルバーを兼ねるときのウインドウのボタンを、帯の右端に描き、ボタンを除いたタブを並べる範囲を返す。
+    /// ボタンを置かない役では、帯の矩形をそのまま返す。
+    pub(super) fn ウインドウのボタンを描いてタブを並べる範囲を返す(
+        self,
+        ui: &mut egui::Ui,
+        ボタンの識別子: egui::Id,
+        帯の矩形: egui::Rect,
+    ) -> egui::Rect {
+        let mut タブの矩形 = 帯の矩形;
+        let ボタンの幅 = self.ボタンの幅();
+        if ボタンの幅 > 0.0 {
+            タブの矩形.max.x = (帯の矩形.right() - ボタンの幅).max(帯の矩形.left());
+            let ボタンの矩形 =
+                egui::Rect::from_min_max(タブの矩形.right_top(), 帯の矩形.right_bottom());
+            ウインドウのボタンを描く(ui, ボタンの識別子, ボタンの矩形);
+        }
+        タブの矩形
+    }
+
+    /// OS のタイトルバーを兼ねるときは、最後のタブの右からウインドウのボタンの左までの空きを、ウインドウを動かす場所にする。
+    pub(super) fn 最後のタブの右の空きでウインドウを動かす(
+        self,
+        ui: &egui::Ui,
+        空きの識別子: egui::Id,
+        帯の矩形: egui::Rect,
+        最後のタブの右端: f32,
+    ) {
+        if self == Self::無い {
+            return;
+        }
+        let 空き = egui::Rect::from_min_max(
+            egui::pos2(最後のタブの右端, 帯の矩形.top()),
+            egui::pos2(帯の矩形.right() - self.ボタンの幅(), 帯の矩形.bottom()),
+        );
+        空きでウインドウを動かす(ui, 空きの識別子, 空き);
     }
 }
 
@@ -69,11 +108,7 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
 }
 
 /// 帯の空きを、ウインドウを動かす所にする。掴んで動かすと OS にウインドウを動かさせ、2回押すと最大化と元の大きさを切り替える。
-pub(super) fn 空きでウインドウを動かす(
-    ui: &egui::Ui,
-    識別子: egui::Id,
-    空き: egui::Rect,
-) {
+fn 空きでウインドウを動かす(ui: &egui::Ui, 識別子: egui::Id, 空き: egui::Rect) {
     if 空き.width() <= 0.0 {
         return;
     }

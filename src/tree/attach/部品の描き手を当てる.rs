@@ -28,7 +28,8 @@ impl<M: Clone> 部品の描き手を当てる型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        let _置き換え = 描き手の置き換え::from置き換える描き手(ui.ctx(), self.描き手.clone());
+        let _置き換え =
+            描き手の置き換え::from置き換える描き手(ui.ctx(), self.描き手.clone());
         self.子.描画する(ui, 発行した応答)
     }
 }

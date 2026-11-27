@@ -16,7 +16,9 @@ impl 適用中の描き手 {
     }
 
     /// 当たっている描き手を読む。当てていなければ None を返す。一時記憶を1回読むだけである。
-    pub(crate) fn read描き手(eguiの本体: &egui::Context) -> Option<Arc<dyn 部品の描き手>> {
+    pub(crate) fn read描き手(
+        eguiの本体: &egui::Context
+    ) -> Option<Arc<dyn 部品の描き手>> {
         eguiの本体
             .data(|記憶域| 記憶域.get_temp::<Self>(Self::識別子()))
             .and_then(|適用中| 適用中.0)

@@ -56,8 +56,10 @@ impl<M: Clone> モーダル型<M> {
         if !self.開いている {
             return ui.response();
         }
-        let ダイアログ = ダイアログの描き手::読む(ui, egui::Frame::popup(&ui.ctx().style()));
-        let モーダル = ダイアログ.モーダルへ当てる(egui::Modal::new(egui::Id::new(&self.識別子)));
+        let ダイアログ =
+            ダイアログの描き手::読む(ui, egui::Frame::popup(&ui.ctx().style()));
+        let モーダル =
+            ダイアログ.モーダルへ当てる(egui::Modal::new(egui::Id::new(&self.識別子)));
         let 結果 = モーダル.show(ui.ctx(), |内側| {
             let 場所 = ダイアログ.場所を取る(内側);
             self.中身を描く(内側, 発行した応答);
