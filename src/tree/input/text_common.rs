@@ -17,7 +17,7 @@ use crate::style::スタイル;
 use crate::theme::選ばれた項目と範囲選択の色;
 use crate::tree::typing_parts::文字を打つ部品の集まり;
 use crate::部品の描き手の差し替え::{
-    取った場所, 指定された面, 部品の状態, 部品の種類
+    取った場所, 指定された面, 部品の種類
 };
 use draft::下書きの置き場;
 use width::入力欄の幅;
@@ -74,18 +74,15 @@ impl<M> テキスト入力の共通<M> {
     fn 共通の指定を適用する<'a>(
         &self,
         部品: egui::TextEdit<'a>,
-        描き手に任せる: bool,
+        描き手に任せるか: bool,
     ) -> egui::TextEdit<'a> {
-        let 装飾 = if 描き手に任せる {
-            スタイル {
-                背景色: None,
-                ..self.装飾値
-            }
+        let 装飾 = if 描き手に任せるか {
+            self.装飾値.with背景色なし()
         } else {
             self.装飾値
         };
         let mut 部品 = 装飾.テキスト入力へ重ねる(self.幅.部品へ写す(部品));
-        if 描き手に任せる {
+        if 描き手に任せるか {
             部品 = 部品.frame(false);
         }
         if let Some(案内) = &self.案内文指定 {
@@ -103,15 +100,13 @@ impl<M> テキスト入力の共通<M> {
         部品を組む: impl for<'a> Fn(&'a mut String) -> egui::TextEdit<'a>,
     ) -> egui::Response {
         let 場所 = 取った場所::取る(ui);
-        let 反応 = self.部品を置く(ui, 発行した応答, 部品を組む, 場所.is_some());
-        if let Some(場所) = 場所 {
-            場所.図形を入れる(
-                部品の種類::入力欄,
-                反応.rect,
-                部品の状態::from反応(&反応, false),
-                指定された面::スタイルから作る(&self.装飾値, ui.visuals()),
-            );
-        }
+        let 反応 = self.部品を置く(ui, 発行した応答, 部品を組む, 場所.任せるか());
+        場所.反応から入れる(
+            部品の種類::入力欄,
+            &反応,
+            false,
+            指定された面::スタイルから作る(&self.装飾値, ui.visuals()),
+        );
         反応
     }
 
@@ -121,11 +116,11 @@ impl<M> テキスト入力の共通<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
         部品を組む: impl for<'a> Fn(&'a mut String) -> egui::TextEdit<'a>,
-        描き手に任せる: bool,
+        描き手に任せるか: bool,
     ) -> egui::Response {
         let Some(識別子) = &self.確定時識別子 else {
             let mut 値 = self.値.clone();
-            let 部品 = self.共通の指定を適用する(部品を組む(&mut 値), 描き手に任せる);
+            let 部品 = self.共通の指定を適用する(部品を組む(&mut 値), 描き手に任せるか);
             let 反応 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui)
                 .範囲選択の地を差し替えて描く(ui, 部品);
             文字を打つ部品の集まり::知らせる(ui.ctx(), &反応);
@@ -137,7 +132,7 @@ impl<M> テキスト入力の共通<M> {
         let 置き場 = 下書きの置き場::新規(ui, 識別子);
         let 取り出した = 置き場.取り出す(ui, &self.値);
         let mut 下書き = 取り出した.本文;
-        let 部品 = self.共通の指定を適用する(部品を組む(&mut 下書き), 描き手に任せる);
+        let 部品 = self.共通の指定を適用する(部品を組む(&mut 下書き), 描き手に任せるか);
         let 反応 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui)
             .範囲選択の地を差し替えて描く(ui, 部品);
         文字を打つ部品の集まり::知らせる(ui.ctx(), &反応);

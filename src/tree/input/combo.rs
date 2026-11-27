@@ -8,7 +8,7 @@ use crate::theme::{
     入力欄の面, 押せる部品の上のカーソル, 選ばれた項目と範囲選択の色
 };
 use crate::部品の描き手の差し替え::{
-    取った場所, 指定された面, 見た目を変えて描く, 部品の状態, 部品の種類, 部品の面を消す,
+    取った場所, 指定された面, 見た目を変えて描く, 部品の種類, 部品の面を消す,
 };
 
 /// 選択肢とは、選択欄やタブを足す候補の一覧に並ぶ1項目の、表示文字列と選んだときの応答の組のことである。
@@ -91,25 +91,24 @@ impl<M: Clone> 選択欄型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let 場所 = 取った場所::取る(ui);
-        let 反応 = self.欄を置く(ui, 発行した応答, 場所.is_some());
-        if let Some(場所) = 場所 {
-            場所.図形を入れる(
-                部品の種類::選択の欄,
-                反応.rect,
-                部品の状態::from反応(&反応, false),
-                指定された面::スタイルから作る(&self.装飾値, ui.visuals()),
-            );
-        }
-        反応
+        let 結果 = self.欄を置く(ui, 発行した応答, 場所.任せるか());
+        場所.反応から入れる(
+            部品の種類::選択欄,
+            &結果.response,
+            結果.inner.is_some(),
+            指定された面::スタイルから作る(&self.装飾値, ui.visuals()),
+        );
+        結果.response
     }
 
-    /// egui の選択欄を置く。`描き手に任せる` が真なら、閉じた欄の地と枠を消し、スタイルの背景色とテーマの入力欄の面の色は egui へ渡さない。
+    /// egui の選択欄を置く。`描き手に任せるか` が真なら、閉じた欄の地と枠を消し、スタイルの背景色とテーマの入力欄の面の色は egui へ渡さない。
+    /// 返す値の `inner` は、一覧が開いているときだけ Some になる。
     fn 欄を置く(
         &self,
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
-        描き手に任せる: bool,
-    ) -> egui::Response {
+        描き手に任せるか: bool,
+    ) -> egui::InnerResponse<Option<()>> {
         let mut 欄 = egui::ComboBox::from_id_salt(self.識別子.clone()).selected_text(
             self.装飾値
                 .文字へ適用する(egui::RichText::new(self.現在の表示文字列.clone())),
@@ -117,7 +116,7 @@ impl<M: Clone> 選択欄型<M> {
         if let Some(幅) = self.幅指定 {
             欄 = 欄.width(幅.eguiへ渡す値());
         }
-        if 描き手に任せる {
+        if 描き手に任せるか {
             return 見た目を変えて描く(ui, 部品の面を消す, |内側| {
                 self.一覧つきで描く(内側, 欄, 発行した応答)
             });
@@ -137,7 +136,7 @@ impl<M: Clone> 選択欄型<M> {
         ui: &mut egui::Ui,
         欄: egui::ComboBox,
         発行した応答: &mut Vec<M>,
-    ) -> egui::Response {
+    ) -> egui::InnerResponse<Option<()>> {
         let 選択の色 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui);
         欄.show_ui(ui, |内側| {
             for 項目 in &self.選択肢一覧 {
@@ -150,6 +149,5 @@ impl<M: Clone> 選択欄型<M> {
                 }
             }
         })
-        .response
     }
 }

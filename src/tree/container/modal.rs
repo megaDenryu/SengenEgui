@@ -7,9 +7,7 @@ use std::rc::Rc;
 
 use crate::measure::論理画素;
 use crate::tree::{ノード, 子を順に描画する};
-use crate::部品の描き手の差し替え::{
-    取った場所, 指定された面, 枠の塗りと線と影を消す, 適用中の描き手, 部品の状態, 部品の種類,
-};
+use crate::部品の描き手の差し替え::ダイアログの描き手;
 
 /// モーダル型とは、画面を覆って操作を独占する区画の記述のことである。
 pub struct モーダル型<M> {
@@ -58,29 +56,17 @@ impl<M: Clone> モーダル型<M> {
         if !self.開いている {
             return ui.response();
         }
-        let 描き手が当たっている = 適用中の描き手::読む(ui.ctx()).is_some();
-        let 枠 = 描き手が当たっている
-            .then(|| 枠の塗りと線と影を消す(egui::Frame::popup(ui.style())));
-        let mut モーダル = egui::Modal::new(egui::Id::new(&self.識別子));
-        if let Some(枠) = 枠 {
-            モーダル = モーダル.frame(枠);
-        }
+        let ダイアログ = ダイアログの描き手::読む(ui, egui::Frame::popup(&ui.ctx().style()));
+        let モーダル = ダイアログ.モーダルへ当てる(egui::Modal::new(egui::Id::new(&self.識別子)));
         let 結果 = モーダル.show(ui.ctx(), |内側| {
-            let 場所 = 取った場所::画面の全体の切り抜きで取る(内側);
+            let 場所 = ダイアログ.場所を取る(内側);
             self.中身を描く(内側, 発行した応答);
             (場所, 内側.min_rect())
         });
-        let 閉じようとした = 結果.should_close();
+        let 閉じようとしたか = 結果.should_close();
         let (場所, 中身の矩形) = 結果.inner;
-        if let (Some(場所), Some(枠)) = (場所, 枠) {
-            場所.図形を入れる(
-                部品の種類::ダイアログ,
-                枠.widget_rect(中身の矩形),
-                部品の状態::default(),
-                指定された面::無し,
-            );
-        }
-        if 閉じようとした && let Some(応答) = &self.閉じたら指定 {
+        ダイアログ.モーダルの図形を入れる(場所, 中身の矩形);
+        if 閉じようとしたか && let Some(応答) = &self.閉じたら指定 {
             発行した応答.push(応答.clone());
         }
         結果.response

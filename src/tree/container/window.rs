@@ -7,7 +7,7 @@ use std::rc::Rc;
 use crate::measure::縦横の論理画素;
 use crate::tree::{ノード, 子を順に描画する};
 use crate::部品の描き手の差し替え::{
-    取った場所, 指定された面, 枠の塗りと線と影を消す, 適用中の描き手, 部品の状態, 部品の種類,
+    ダイアログの描き手, 指定された面, 部品の状態, 部品の種類,
 };
 
 /// ウィンドウ型とは、画面の上に浮かぶドラッグ可能なウィンドウの記述のことである。
@@ -82,14 +82,13 @@ impl<M: Clone> ウィンドウ型<M> {
             return ui.response();
         }
         let mut 開いたまま = true;
-        let mut ウィンドウ = egui::Window::new(self.表題.clone())
-            .resizable(self.大きさを変えられる指定)
-            .collapsible(self.折り畳める指定);
-        if 適用中の描き手::読む(ui.ctx()).is_some() {
-            ウィンドウ = ウィンドウ.frame(枠の塗りと線と影を消す(
-                egui::Frame::window(ui.style()),
-            ));
-        }
+        let ダイアログ =
+            ダイアログの描き手::読む(ui, egui::Frame::window(&ui.ctx().style()));
+        let mut ウィンドウ = ダイアログ.ウィンドウへ当てる(
+            egui::Window::new(self.表題.clone())
+                .resizable(self.大きさを変えられる指定)
+                .collapsible(self.折り畳める指定),
+        );
         if self.閉じたら指定.is_some() {
             ウィンドウ = ウィンドウ.open(&mut 開いたまま);
         }
@@ -100,7 +99,7 @@ impl<M: Clone> ウィンドウ型<M> {
             ウィンドウ = ウィンドウ.default_pos(位置.eguiの位置へ渡す値());
         }
         let 表示結果 = ウィンドウ.show(ui.ctx(), |内側| {
-            let 場所 = 取った場所::画面の全体の切り抜きで取る(内側);
+            let 場所 = ダイアログ.場所を取る(内側);
             子を順に描画する(&self.子一覧, 内側, 発行した応答);
             場所
         });
@@ -110,7 +109,7 @@ impl<M: Clone> ウィンドウ型<M> {
         let Some(結果) = 表示結果 else {
             return ui.response();
         };
-        if let Some(場所) = 結果.inner.flatten() {
+        if let Some(場所) = 結果.inner {
             場所.図形を入れる(
                 部品の種類::ダイアログ,
                 結果.response.rect,

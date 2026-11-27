@@ -47,21 +47,19 @@ impl<M> チェックボックス型<M> {
         let 文字 = self
             .装飾値
             .文字へ適用する(egui::RichText::new(self.表示文字列.clone()));
-        let 反応 = if 場所.is_some() {
+        let 反応 = if 場所.任せるか() {
             見た目を変えて描く(ui, 部品の面を消す, |内側| {
                 内側.checkbox(&mut 値, 文字)
             })
         } else {
             ui.checkbox(&mut 値, 文字)
         };
-        if let Some(場所) = 場所 {
-            場所.図形を入れる(
-                部品の種類::チェックの箱,
-                箱の矩形(ui, 反応.rect),
-                部品の状態::from反応(&反応, 値),
-                指定された面::スタイルから作る(&self.装飾値, ui.visuals()),
-            );
-        }
+        場所.図形を入れる(
+            部品の種類::チェックの箱,
+            箱の矩形(ui, 反応.rect),
+            部品の状態::from反応(&反応, 値),
+            指定された面::スタイルから作る(&self.装飾値, ui.visuals()),
+        );
         if 反応.changed() {
             発行した応答.push((self.新しい値から応答を作る)(値));
         }
