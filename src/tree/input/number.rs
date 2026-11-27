@@ -8,6 +8,9 @@ use crate::tree::input::erased::{型を消した入力型, 描画の結果};
 use crate::tree::input::入力の部品;
 use crate::tree::typing_parts::文字を打つ部品の集まり;
 use crate::tree::ノード;
+use crate::部品の描き手の差し替え::{
+    取った場所, 指定された面, 見た目を変えて描く, 部品の種類, 部品の面を消す,
+};
 
 /// 数値入力型とは、範囲内の数をドラッグと直接入力で編集する部品の記述のことである。
 pub struct 数値入力型<M, 数: egui::emath::Numeric> {
@@ -75,7 +78,18 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         self
     }
 
+    /// 数値入力を描く。部品の描き手が当たっていれば、egui の地と枠の代わりに描き手の図形を、数値入力の矩形へ描く。
     fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
+        let 場所 = 取った場所::取る(ui);
+        let 結果 = self.部品を置く(ui, 場所.任せるか());
+        場所.反応から入れる(部品の種類::入力欄, &結果.反応, false, 指定された面::無し);
+        結果
+    }
+
+    /// egui の数値入力を置き、変わった値から応答を作る。`描き手に任せるか` が真なら、egui の地と枠を消して置く。
+    fn 部品を置く(
+        &self, ui: &mut egui::Ui, 描き手に任せるか: bool
+    ) -> 描画の結果<M> {
         let mut 値 = self.値;
         let mut 部品 = egui::DragValue::new(&mut 値).range(self.範囲.clone());
         if let Some(刻み) = self.刻み指定 {
@@ -93,8 +107,14 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         if self.操作を終えた値から応答を作る.is_some() {
             部品 = 部品.update_while_editing(false);
         }
-        let 反応 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui)
-            .範囲選択の地を差し替えて描く(ui, 部品);
+        let 選択の色 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui);
+        let 反応 = if 描き手に任せるか {
+            見た目を変えて描く(ui, 数値入力の地と枠を消す, |内側| {
+                選択の色.範囲選択の地を差し替えて描く(内側, 部品)
+            })
+        } else {
+            選択の色.範囲選択の地を差し替えて描く(ui, 部品)
+        };
         // 数値入力はフォーカスを持つ間、直接入力の欄になるため、文字を打つ部品として知らせる。
         文字を打つ部品の集まり::知らせる(ui.ctx(), &反応);
         // 直接入力の編集中は、値が変わらなくても文字の変更で egui が変更の印を付けるため、値そのものも比べる。
@@ -112,6 +132,15 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
             発行する応答, 反応
         }
     }
+}
+
+/// 数値入力の地と枠を消した見た目を作る。普段はボタンの見た目で描かれ、直接入力の編集中は入力欄の地と焦点の枠線で描かれるため、
+/// どちらも消す。範囲選択の地（`selection.bg_fill`）は消さない。
+fn 数値入力の地と枠を消す(見た目: &mut egui::Visuals) {
+    部品の面を消す(見た目);
+    見た目.extreme_bg_color = egui::Color32::TRANSPARENT;
+    見た目.text_edit_bg_color = Some(egui::Color32::TRANSPARENT);
+    見た目.selection.stroke = egui::Stroke::NONE;
 }
 
 impl<M: 'static, 数: egui::emath::Numeric> From<数値入力型<M, 数>> for ノード<M> {

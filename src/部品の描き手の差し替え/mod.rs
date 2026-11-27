@@ -1,0 +1,44 @@
+//! 部品の描き手の差し替え。部品の地と輪郭を、利用する側が差し替えた描き手に描かせる。
+//! 描き手を当てていない部品は、egui が今までどおりに描く。
+//! 描き手のトレイト（型が持つべきメソッドの取り決め）と、描き手へ渡す材料の型と、描き手を当てる関数は公開する。
+//! 描き手を当てる手順（場所を取る・図形を入れる・地と枠を消す）は、部品がクレートの中で使う。
+
+#[path = "ダイアログの描き手def.rs"]
+mod ダイアログの描き手def;
+#[path = "取った場所def.rs"]
+mod 取った場所def;
+#[path = "図形の場所def.rs"]
+mod 図形の場所def;
+#[path = "指定された面def.rs"]
+mod 指定された面def;
+#[path = "群の項目def.rs"]
+mod 群の項目def;
+#[path = "適用中の描き手def.rs"]
+mod 適用中の描き手def;
+#[path = "部品の描き手def.rs"]
+mod 部品の描き手def;
+#[path = "部品の状態def.rs"]
+mod 部品の状態def;
+#[path = "部品の種類def.rs"]
+mod 部品の種類def;
+#[path = "部品を描く材料def.rs"]
+mod 部品を描く材料def;
+#[path = "面を消す.rs"]
+mod 面を消す;
+
+pub(crate) use ダイアログの描き手def::ダイアログの描き手;
+pub(crate) use 取った場所def::取った場所;
+pub(crate) use 図形の場所def::図形の場所;
+pub use 指定された面def::指定された面;
+pub use 群の項目def::群の項目;
+pub(crate) use 適用中の描き手def::描き手の置き換え;
+pub use 適用中の描き手def::{
+    部品の描き手を外す, 部品の描き手を適用する
+};
+pub use 部品の描き手def::部品の描き手;
+pub use 部品の状態def::部品の状態;
+pub use 部品の種類def::部品の種類;
+pub use 部品を描く材料def::部品を描く材料;
+pub(crate) use 面を消す::{
+    見た目を変えて描く, 選ばれている間の面を消す, 部品の面を消す
+};

@@ -30,6 +30,8 @@ pub mod time_rows_point;
 pub mod タブを足すtest準備;
 #[path = "時間の目盛りtest準備.rs"]
 pub mod 時間の目盛りtest準備;
+#[path = "部品の描き手test準備.rs"]
+pub mod 部品の描き手test準備;
 
 use sengen_egui::ノード;
 

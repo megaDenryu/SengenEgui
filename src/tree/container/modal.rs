@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use crate::measure::論理画素;
 use crate::tree::{ノード, 子を順に描画する};
+use crate::部品の描き手の差し替え::ダイアログの描き手;
 
 /// モーダル型とは、画面を覆って操作を独占する区画の記述のことである。
 pub struct モーダル型<M> {
@@ -45,6 +46,8 @@ impl<M> モーダル型<M> {
 }
 
 impl<M: Clone> モーダル型<M> {
+    /// モーダルを描く。部品の描き手が当たっていれば、枠の塗りと線と影を消して中身を描き、描き手の図形を枠の全体の矩形へ入れる。
+    /// 描き手の図形は、覆いより上で、中身より下に描かれる。
     pub(crate) fn 描画する(
         &self,
         ui: &mut egui::Ui,
@@ -53,18 +56,30 @@ impl<M: Clone> モーダル型<M> {
         if !self.開いている {
             return ui.response();
         }
-        let 結果 = egui::Modal::new(egui::Id::new(&self.識別子)).show(ui.ctx(), |内側| match self
-            .画面の端との間
-        {
-            None => 子を順に描画する(&self.子一覧, 内側, 発行した応答),
-            Some(間) => self.画面に収めて描画する(内側, 間, 発行した応答),
+        let ダイアログ =
+            ダイアログの描き手::読む(ui, egui::Frame::popup(&ui.ctx().style()));
+        let モーダル =
+            ダイアログ.モーダルへ当てる(egui::Modal::new(egui::Id::new(&self.識別子)));
+        let 結果 = モーダル.show(ui.ctx(), |内側| {
+            let 場所 = ダイアログ.場所を取る(内側);
+            self.中身を描く(内側, 発行した応答);
+            (場所, 内側.min_rect())
         });
-        if 結果.should_close()
-            && let Some(応答) = &self.閉じたら指定
-        {
+        let 閉じようとしたか = 結果.should_close();
+        let (場所, 中身の矩形) = 結果.inner;
+        ダイアログ.モーダルの図形を入れる(場所, 中身の矩形);
+        if 閉じようとしたか && let Some(応答) = &self.閉じたら指定 {
             発行した応答.push(応答.clone());
         }
         結果.response
+    }
+
+    /// 中身を描く。画面に収める指定があれば、中身を縦のスクロール領域に入れて描く。
+    fn 中身を描く(&self, 内側: &mut egui::Ui, 発行した応答: &mut Vec<M>) {
+        match self.画面の端との間 {
+            None => 子を順に描画する(&self.子一覧, 内側, 発行した応答),
+            Some(間) => self.画面に収めて描画する(内側, 間, 発行した応答),
+        }
     }
 
     /// 中身の幅を画面に収まる幅までに抑え、中身を縦のスクロール領域に入れて描く。

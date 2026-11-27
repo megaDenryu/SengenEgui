@@ -29,18 +29,40 @@ mod viewport_window;
 mod window_area;
 mod window_buttons;
 mod window_edge;
+#[path = "タブの色を決める材料def.rs"]
+mod タブの色を決める材料def;
 #[path = "タブを足すメニュー.rs"]
 mod タブを足すメニュー;
+#[path = "枠の寸法def.rs"]
+mod 枠の寸法def;
+#[path = "枠の描き手def.rs"]
+mod 枠の描き手def;
+#[path = "枠を描く材料def.rs"]
+mod 枠を描く材料def;
+#[path = "矩形の枠の描き手def.rs"]
+mod 矩形の枠の描き手def;
+#[path = "置いたタブdef.rs"]
+mod 置いたタブdef;
+#[path = "閉じるボタンdef.rs"]
+mod 閉じるボタンdef;
 #[path = "開く際の配置def.rs"]
 mod 開く際の配置def;
 
 pub(crate) use component_id::容器の部品の識別子;
 pub use erased::型を消した容器型;
+pub use タブの色を決める材料def::タブの色を決める材料;
+pub use 枠の寸法def::枠の寸法;
+pub use 枠の描き手def::枠の描き手;
+pub use 枠を描く材料def::枠を描く材料;
+pub use 矩形の枠の描き手def::矩形の枠の描き手;
+pub use 置いたタブdef::置いたタブ;
 
 use contents::{パネルの中身, パネルの中身List, 中身の見せ方};
 use title_bar::メインのウインドウの題の帯;
 use viewport_builder::メインでないウインドウの重なり;
 use タブを足すメニュー::タブを足す候補;
+
+use std::sync::Arc;
 
 use crate::icon::アイコン;
 use crate::panel_layout::{パネルの並べ方, 並べ方の変更};
@@ -55,6 +77,7 @@ pub struct パネルを並べる型<M, P> {
     タブを足す候補: タブを足す候補<M, P>,
     重なり: メインでないウインドウの重なり,
     題の帯: メインのウインドウの題の帯,
+    枠の描き手: Arc<dyn 枠の描き手<P>>,
     変更から応答を作る: Box<dyn Fn(並べ方の変更<P>) -> M>,
 }
 
@@ -71,6 +94,7 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
             タブを足す候補: タブを足す候補::新規(),
             重なり: メインでないウインドウの重なり::OSに任せる,
             題の帯: メインのウインドウの題の帯::OSに任せる,
+            枠の描き手: Arc::new(矩形の枠の描き手),
             変更から応答を作る,
         }
     }
@@ -81,6 +105,15 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
     pub fn メインでないウインドウをいつも前に出す(self) -> Self {
         Self {
             重なり: メインでないウインドウの重なり::いつも前に出す,
+            ..self
+        }
+    }
+
+    /// 枠の地と輪郭を描く枠の描き手を差し替える。指定しなければ `矩形の枠の描き手` が描く。
+    /// メインでないウインドウの枠にも同じ描き手を使う。描き手は枠の寸法（中身の余白・タブバーの高さ・題名の左の余白と右の余白・タブの間隔）と、タブの題名と印の色も決める。
+    pub fn 枠の描き手を差し替える(self, 描き手: Arc<dyn 枠の描き手<P>>) -> Self {
+        Self {
+            枠の描き手: 描き手,
             ..self
         }
     }

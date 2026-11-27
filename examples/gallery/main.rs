@@ -35,6 +35,8 @@ mod styles;
 mod time_rows_section;
 #[path = "見本の時間の行.rs"]
 mod 見本の時間の行;
+#[path = "見本の部品の描き手.rs"]
+mod 見本の部品の描き手;
 
 use eframe::egui;
 use sengen_egui::{拡大縮小の仕方, 日本語フォントの候補};

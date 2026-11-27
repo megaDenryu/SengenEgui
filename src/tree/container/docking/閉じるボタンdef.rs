@@ -1,0 +1,75 @@
+//! 閉じるボタン。タブの題名の右にある「×」の矩形と反応を持ち、「×」を描き、押したかを答える。
+
+use crate::theme::押せる部品の上のカーソル;
+
+/// 閉じるボタンの幅。
+const 幅: f32 = 18.0;
+const 地の大きさ: f32 = 16.0;
+const 地の角丸: f32 = 3.0;
+
+/// 閉じるボタンとは、タブの題名の右に置く「×」の、矩形と反応の組のことである。
+/// 押せる範囲は、タブを並べる帯の矩形の中だけである。
+pub(super) struct 閉じるボタン {
+    矩形: egui::Rect,
+    反応: egui::Response,
+}
+
+impl 閉じるボタン {
+    /// 題名の矩形の右に、閉じるボタンを置いて反応を得る。矩形のうち帯の矩形の中だけで、押したことを受ける。
+    pub(super) fn 置く(
+        ui: &egui::Ui,
+        識別子: egui::Id,
+        題名の矩形: egui::Rect,
+        帯の矩形: egui::Rect,
+    ) -> Self {
+        let 矩形 =
+            egui::Rect::from_min_size(題名の矩形.right_top(), egui::vec2(幅, 題名の矩形.height()));
+        let 反応 = ui.interact(矩形.intersect(帯の矩形), 識別子, egui::Sense::click());
+        Self { 矩形, 反応 }
+    }
+
+    /// 閉じるボタンの矩形。
+    pub(super) fn 矩形(&self) -> egui::Rect {
+        self.矩形
+    }
+
+    /// ポインタが閉じるボタンに乗っているか。
+    pub(super) fn ポインタが乗っているか(&self) -> bool {
+        self.反応.hovered()
+    }
+
+    /// 閉じるボタンを押したか。
+    pub(super) fn 押したか(&self) -> bool {
+        self.反応.clicked()
+    }
+
+    /// 「×」を描く。ポインタが乗っていれば「×」の下に小さな地を塗り、カーソルを押せる形にする。地は帯の矩形で切り取る。
+    pub(super) fn 描く(
+        &self,
+        ui: &egui::Ui,
+        描き手: &egui::Painter,
+        帯の矩形: egui::Rect,
+        印の色: egui::Color32,
+    ) {
+        if self.反応.hovered() {
+            let 地 = egui::Rect::from_center_size(
+                self.矩形.center(),
+                egui::vec2(地の大きさ, 地の大きさ),
+            );
+            描き手.rect_filled(
+                地.intersect(帯の矩形),
+                地の角丸,
+                ui.visuals().widgets.active.weak_bg_fill,
+            );
+        }
+        押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &self.反応);
+        let フォント = egui::TextStyle::Body.resolve(ui.style());
+        描き手.text(
+            self.矩形.center(),
+            egui::Align2::CENTER_CENTER,
+            "×",
+            フォント,
+            印の色,
+        );
+    }
+}

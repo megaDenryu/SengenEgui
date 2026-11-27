@@ -17,6 +17,8 @@ mod drawing_area;
 mod input;
 mod invisible;
 mod scene_view;
+#[path = "ボタンの群.rs"]
+mod ボタンの群;
 
 pub use area::{
     使える大きさから組む, 割合の矩形へ置く, 大きさを決めた領域, 重ねる
@@ -47,6 +49,7 @@ pub use invisible::{
     落とされたファイルをまとめて受け取る, 落とされたファイルを受け取る,
 };
 pub use scene_view::シーンビューの欄;
+pub use ボタンの群::{切り替えの群, 連結したボタン};
 
 use crate::measure::論理画素;
 use crate::tree::ノード;

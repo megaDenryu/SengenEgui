@@ -5,7 +5,7 @@ use crate::icon::アイコン;
 use crate::panel_layout::枠の木;
 use crate::tree::ノード;
 
-/// 中身の見せ方とは、枠の中の中身の下に地を塗り、入りきらない中身を縦にスクロールさせるかの区別のことである。
+/// 中身の見せ方とは、枠の中の中身の下に地を塗り（地は枠の描き手が塗る）、入りきらない中身を縦にスクロールさせるかの区別のことである。
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum 中身の見せ方 {
     地を塗ってスクロールする,
@@ -21,7 +21,7 @@ pub(super) struct パネルの中身<M, P> {
 }
 
 impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
-    /// 中身を枠の中の矩形へ描く。中身のウィジェットの識別子はパネルごとに分けるため、同じパネルを別の枠へ移しても変わらない。
+    /// 中身を枠の中の矩形へ描く。地は塗らない。中身のウィジェットの識別子はパネルごとに分けるため、同じパネルを別の枠へ移しても変わらない。
     pub(super) fn 描く(
         &self, ui: &mut egui::Ui, 矩形: egui::Rect, 発行した応答: &mut Vec<M>
     ) {
@@ -33,9 +33,6 @@ impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
         内側.set_clip_rect(矩形.intersect(ui.clip_rect()));
         match self.見せ方 {
             中身の見せ方::地を塗ってスクロールする => {
-                内側
-                    .painter()
-                    .rect_filled(矩形, 0.0, 内側.visuals().panel_fill);
                 egui::ScrollArea::vertical()
                     .id_salt(("パネルの中身のスクロール", &self.パネル))
                     .auto_shrink([false, false])
