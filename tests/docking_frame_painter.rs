@@ -34,15 +34,15 @@ impl 枠の描き手<試験のパネル> for テストの描き手 {
     fn 中身の下に描く(
         &self,
         材料: &枠を描く材料<'_, 試験のパネル>,
-        描き先: &mut Vec<eguiの図形>,
+        描画先: &mut Vec<eguiの図形>,
     ) {
-        描き先.push(eguiの図形::rect_filled(
+        描画先.push(eguiの図形::rect_filled(
             材料.枠の矩形().eguiへ渡す値(),
             f32::from(下の目印の角丸),
             色::WHITE,
         ));
         for タブ in 材料.前のタブ().iter().chain(材料.奥のタブ()) {
-            描き先.push(eguiの図形::rect_filled(
+            描画先.push(eguiの図形::rect_filled(
                 タブ.矩形().eguiへ渡す値(),
                 f32::from(タブの目印の角丸),
                 色::WHITE,
@@ -53,9 +53,9 @@ impl 枠の描き手<試験のパネル> for テストの描き手 {
     fn 中身の上に描く(
         &self,
         材料: &枠を描く材料<'_, 試験のパネル>,
-        描き先: &mut Vec<eguiの図形>,
+        描画先: &mut Vec<eguiの図形>,
     ) {
-        描き先.push(eguiの図形::rect_filled(
+        描画先.push(eguiの図形::rect_filled(
             材料.枠の矩形().eguiへ渡す値(),
             f32::from(上の目印の角丸),
             色::WHITE,

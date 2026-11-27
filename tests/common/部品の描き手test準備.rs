@@ -27,12 +27,12 @@ pub struct テストの描き手;
 
 impl 部品の描き手 for テストの描き手 {
     fn 地と輪郭を描く(
-        &self, 材料: &部品を描く材料<'_>, 描き先: &mut Vec<eguiの図形>
+        &self, 材料: &部品を描く材料<'_>, 描画先: &mut Vec<eguiの図形>
     ) {
         let 矩形 = 材料.矩形().eguiへ渡す値();
-        描き先.push(Shape::rect_filled(矩形, 0.0, 種類の色(材料.種類())));
+        描画先.push(Shape::rect_filled(矩形, 0.0, 種類の色(材料.種類())));
         if 材料.状態().選ばれているか() {
-            描き先.push(Shape::rect_filled(矩形, 0.0, 選ばれている部品の色));
+            描画先.push(Shape::rect_filled(矩形, 0.0, 選ばれている部品の色));
         }
         if let 部品の種類::連結したボタン(項目list) | 部品の種類::切り替えの群(項目list) =
             材料.種類()
@@ -43,7 +43,7 @@ impl 部品の描き手 for テストの描き手 {
                 } else {
                     選ばれていない項目の色
                 };
-                描き先.push(Shape::rect_filled(項目.矩形().eguiへ渡す値(), 0.0, 色));
+                描画先.push(Shape::rect_filled(項目.矩形().eguiへ渡す値(), 0.0, 色));
             }
         }
     }

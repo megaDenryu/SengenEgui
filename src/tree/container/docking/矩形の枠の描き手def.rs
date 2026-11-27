@@ -13,17 +13,17 @@ pub struct 矩形の枠の描き手;
 
 impl<P> 枠の描き手<P> for 矩形の枠の描き手 {
     fn 中身の下に描く(
-        &self, 材料: &枠を描く材料<'_, P>, 描き先: &mut Vec<eguiの図形>
+        &self, 材料: &枠を描く材料<'_, P>, 描画先: &mut Vec<eguiの図形>
     ) {
         let 見た目 = 材料.見た目;
         if 材料.中身の地を塗るか {
-            描き先.push(egui::Shape::rect_filled(
+            描画先.push(egui::Shape::rect_filled(
                 材料.中身の矩形,
                 0.0,
                 見た目.panel_fill,
             ));
         }
-        描き先.push(egui::Shape::rect_filled(
+        描画先.push(egui::Shape::rect_filled(
             材料.タブバーの矩形,
             0.0,
             見た目.faint_bg_color,
@@ -34,10 +34,10 @@ impl<P> 枠の描き手<P> for 矩形の枠の描き手 {
             .filter(|タブ| タブ.ポインタが乗っているか)
         {
             let 地 = 見た目.widgets.hovered.weak_bg_fill;
-            描き先.push(egui::Shape::rect_filled(タブ.矩形, 0.0, 地));
+            描画先.push(egui::Shape::rect_filled(タブ.矩形, 0.0, 地));
         }
         if let Some(タブ) = 材料.前のタブ {
-            描き先.push(egui::Shape::rect_filled(
+            描画先.push(egui::Shape::rect_filled(
                 タブ.矩形,
                 0.0,
                 見た目.selection.bg_fill,
@@ -46,10 +46,10 @@ impl<P> 枠の描き手<P> for 矩形の枠の描き手 {
     }
 
     fn 中身の上に描く(
-        &self, 材料: &枠を描く材料<'_, P>, 描き先: &mut Vec<eguiの図形>
+        &self, 材料: &枠を描く材料<'_, P>, 描画先: &mut Vec<eguiの図形>
     ) {
         let 縁の線 = 材料.見た目.widgets.noninteractive.bg_stroke;
-        描き先.push(egui::Shape::rect_stroke(
+        描画先.push(egui::Shape::rect_stroke(
             材料.枠の矩形,
             0.0,
             縁の線,
