@@ -2,6 +2,7 @@
 //! 選ばれている選択肢は egui が保持せず、利用側が現在の表示文字列をこのフレームの値として渡す。
 //! 一覧の選ばれた項目の文字は、テーマが決めた強調色の上の文字色で描く（`選ばれた項目と範囲選択の色` 参照）。
 
+use super::combo_size_key::開いた一覧の鍵;
 use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::theme::{
@@ -30,11 +31,14 @@ impl<M> 選択肢<M> {
 }
 
 /// 選択欄型とは、選択肢の一覧から1つ選ぶ部品の記述のことである。
+/// 開いた一覧は、選択肢が少なければ全部が見える高さで開き、多ければ `一覧の高さ` までの高さで開いてスクロールする。
+/// 開いている間に選択肢の数が変わっても、一覧は開いたままで高さを変えない。閉じてから次に開くと、そのときの数に合う高さで開く。
 pub struct 選択欄型<M> {
     識別子: String,
     現在の表示文字列: String,
     選択肢一覧: Vec<選択肢<M>>,
     幅指定: Option<論理画素>,
+    一覧の高さ指定: Option<論理画素>,
     装飾値: スタイル,
 }
 
@@ -49,6 +53,7 @@ impl<M> 選択欄型<M> {
             現在の表示文字列,
             選択肢一覧,
             幅指定: None,
+            一覧の高さ指定: None,
             装飾値: スタイル::無指定,
         }
     }
@@ -56,6 +61,13 @@ impl<M> 選択欄型<M> {
     /// 閉じているときの欄の幅を指定する。
     pub fn 幅(mut self, 幅: 論理画素) -> Self {
         self.幅指定 = Some(幅);
+        self
+    }
+
+    /// 開いた一覧の高さの上限を指定する。選択肢がこの高さに収まらないときは、一覧がこの高さで開いてスクロールする。
+    /// 指定しなければ、egui の spacing の `combo_height`（既定は200論理画素）になる。egui が一覧を最初に測る大きさの上限（既定は縦400論理画素）より高くは開かない。
+    pub fn 一覧の高さ(mut self, 高さ: 論理画素) -> Self {
+        self.一覧の高さ指定 = Some(高さ);
         self
     }
 
@@ -77,6 +89,7 @@ impl<M> 選択欄型<M> {
                 .map(|項目| 選択肢::新規(項目.表示文字列, 応答を変換する(項目.応答)))
                 .collect(),
             幅指定: self.幅指定,
+            一覧の高さ指定: self.一覧の高さ指定,
             装飾値: self.装飾値,
         }
     }
@@ -109,23 +122,16 @@ impl<M: Clone> 選択欄型<M> {
         発行した応答: &mut Vec<M>,
         描き手に任せるか: bool,
     ) -> egui::InnerResponse<Option<()>> {
-        let mut 欄 = egui::ComboBox::from_id_salt(self.識別子.clone()).selected_text(
-            self.装飾値
-                .文字へ適用する(egui::RichText::new(self.現在の表示文字列.clone())),
-        );
-        if let Some(幅) = self.幅指定 {
-            欄 = 欄.width(幅.eguiへ渡す値());
-        }
         if 描き手に任せるか {
             return 見た目を変えて描く(ui, 部品の面を消す, |内側| {
-                self.一覧つきで描く(内側, 欄, 発行した応答)
+                self.一覧つきで描く(内側, 発行した応答)
             });
         }
         let テーマの面 = 入力欄の面::一時記憶から読む(ui).色();
         ui.scope(|欄の内側| {
             self.装飾値
                 .選択欄の面を見た目へ書く(欄の内側.visuals_mut(), テーマの面);
-            self.一覧つきで描く(欄の内側, 欄, 発行した応答)
+            self.一覧つきで描く(欄の内側, 発行した応答)
         })
         .inner
     }
@@ -134,9 +140,9 @@ impl<M: Clone> 選択欄型<M> {
     fn 一覧つきで描く(
         &self,
         ui: &mut egui::Ui,
-        欄: egui::ComboBox,
         発行した応答: &mut Vec<M>,
     ) -> egui::InnerResponse<Option<()>> {
+        let 欄 = self.欄を組む(ui);
         let 選択の色 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui);
         欄.show_ui(ui, |内側| {
             for 項目 in &self.選択肢一覧 {
@@ -149,5 +155,22 @@ impl<M: Clone> 選択欄型<M> {
                 }
             }
         })
+    }
+
+    /// egui の選択欄を組む。欄の識別子は、一覧を開いている間は変わらず、閉じている間に選択肢の数か画面の高さが変わると変わる。
+    /// 欄を表示する `ui` から識別子を決めるのは、egui が欄の識別子を `ui` の識別子から作り、開いているかをその識別子で調べるためである。
+    fn 欄を組む(&self, ui: &egui::Ui) -> egui::ComboBox {
+        let 鍵 = 開いた一覧の鍵::from欄の状態(ui, &self.識別子, self.選択肢一覧.len());
+        let mut 欄 = egui::ComboBox::from_id_salt(鍵.eguiへ渡す値()).selected_text(
+            self.装飾値
+                .文字へ適用する(egui::RichText::new(self.現在の表示文字列.clone())),
+        );
+        if let Some(幅) = self.幅指定 {
+            欄 = 欄.width(幅.eguiへ渡す値());
+        }
+        if let Some(高さ) = self.一覧の高さ指定 {
+            欄 = 欄.height(高さ.eguiへ渡す値());
+        }
+        欄
     }
 }

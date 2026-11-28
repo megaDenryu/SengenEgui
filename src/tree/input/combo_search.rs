@@ -2,6 +2,8 @@
 //! 項目が数百あっても、入れた文字を含む項目だけへ絞って選べる。絞り込みの文字は一覧を開いている間だけ egui の一時記憶に置き、
 //! 一覧を閉じると消す（利用する側の状態にも応答にも出ない）。選ばれている項目の見せ方は選択欄と同じである。
 
+use super::combo_full_height::全項目の高さの記憶;
+use super::combo_size_key::開いた一覧の鍵;
 use crate::measure::論理画素;
 use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と範囲選択の色};
 use crate::tree::input::combo::選択肢;
@@ -14,6 +16,8 @@ const 既定の案内文: &str = "絞り込み";
 const 既定の一覧の高さ: 論理画素 = 論理画素::生成する(300.0);
 
 /// 検索つき選択欄型とは、絞り込みの文字を入れて選択肢の一覧を絞れる、1つ選ぶ部品の記述のことである。
+/// 開いた一覧は、全項目が `一覧の高さ` に収まれば全項目が見える高さで、収まらなければ `一覧の高さ` で開き、絞り込んでも高さを変えない。
+/// 開いている間に選択肢の数が変わっても、一覧は開いたままで高さを変えない。閉じてから次に開くと、そのときの数に合う高さで開く。
 pub struct 検索つき選択欄型<M> {
     識別子: String,
     現在の表示文字列: String,
@@ -54,7 +58,8 @@ impl<M> 検索つき選択欄型<M> {
         self
     }
 
-    /// 一覧のスクロールする領域の高さの上限を指定する。既定は300論理画素である。
+    /// 一覧のスクロールする領域の高さの上限を指定する。既定は300論理画素である。画面の高さに収まらないときは、画面に収まる高さにする。
+    /// egui が一覧を最初に測る大きさの上限（既定は縦400論理画素）より高くは開かない。
     pub fn 一覧の高さ(mut self, 高さ: 論理画素) -> Self {
         self.一覧の高さ = 高さ;
         self
@@ -118,15 +123,25 @@ impl<M: Clone> 検索つき選択欄型<M> {
     ) -> egui::InnerResponse<Option<()>> {
         let 絞り込みの記憶 = egui::Id::new((&self.識別子, "検索つき選択欄の絞り込み"));
         let 焦点の記憶 = egui::Id::new((&self.識別子, "検索つき選択欄の焦点"));
-        let mut 欄 = egui::ComboBox::from_id_salt(self.識別子.clone())
+        let 鍵 = 開いた一覧の鍵::from欄の状態(ui, &self.識別子, self.選択肢一覧.len());
+        let 高さの記憶 = 全項目の高さの記憶::from開いた一覧の鍵(&鍵);
+        // 一覧のスクロール領域が高さを決めるため、欄の側の高さの上限は設けない。
+        let mut 欄 = egui::ComboBox::from_id_salt(鍵.eguiへ渡す値())
             .selected_text(self.現在の表示文字列.clone())
+            .height(f32::INFINITY)
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
         if let Some(幅) = self.幅指定 {
             欄 = 欄.width(幅.eguiへ渡す値());
         }
         let 選択の色 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui);
         let 結果 = 欄.show_ui(ui, |内側| {
-            self.一覧を描く(内側, 絞り込みの記憶, 焦点の記憶, &選択の色, 発行した応答);
+            self.一覧を描く(
+                内側,
+                (絞り込みの記憶, 焦点の記憶),
+                &高さの記憶,
+                &選択の色,
+                発行した応答,
+            );
         });
         if 結果.inner.is_none() {
             ui.data_mut(|記憶域| {
@@ -140,8 +155,8 @@ impl<M: Clone> 検索つき選択欄型<M> {
     fn 一覧を描く(
         &self,
         内側: &mut egui::Ui,
-        絞り込みの記憶: egui::Id,
-        焦点の記憶: egui::Id,
+        (絞り込みの記憶, 焦点の記憶): (egui::Id, egui::Id),
+        高さの記憶: &全項目の高さの記憶,
         選択の色: &選ばれた項目と範囲選択の色,
         発行した応答: &mut Vec<M>,
     ) {
@@ -170,24 +185,34 @@ impl<M: Clone> 検索つき選択欄型<M> {
         let mut 選んだ応答 = 確定の入力
             .then(|| 合う項目.first().map(|項目| 項目.1.clone()))
             .flatten();
-        egui::ScrollArea::vertical()
-            .max_height(self.一覧の高さ.eguiへ渡す値())
-            .show(内側, |一覧| {
-                for (文字列, 応答) in &合う項目 {
-                    let 選ばれている = *文字列 == self.現在の表示文字列;
-                    let 文字 = 選択の色.選択できる項目の文字(文字列, 選ばれている);
-                    let 反応 = 一覧.selectable_label(選ばれている, 文字);
-                    押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(一覧, &反応);
-                    if 反応.clicked() {
-                        選んだ応答 = Some(応答.clone());
-                    }
+        let 上限 = self.画面に収まる一覧の高さ(内側, 入力欄.rect.height());
+        高さの記憶.スクロール領域を描く(内側, 上限, !絞り込み.is_empty(), |一覧| {
+            for (文字列, 応答) in &合う項目 {
+                let 選ばれている = *文字列 == self.現在の表示文字列;
+                let 文字 = 選択の色.選択できる項目の文字(文字列, 選ばれている);
+                let 反応 = 一覧.selectable_label(選ばれている, 文字);
+                押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(一覧, &反応);
+                if 反応.clicked() {
+                    選んだ応答 = Some(応答.clone());
                 }
-            });
+            }
+        });
         if let Some(応答) = 選んだ応答 {
             発行した応答.push(応答);
             絞り込み.clear();
             内側.close();
         }
         内側.data_mut(|記憶域| 記憶域.insert_temp(絞り込みの記憶, 絞り込み));
+    }
+
+    /// 指定した一覧の高さの上限を、画面の高さから、枠の余白と絞り込みの入力欄を引いた高さまでに収めた値。
+    fn 画面に収まる一覧の高さ(&self, 内側: &egui::Ui, 入力欄の高さ: f32) -> f32 {
+        let 枠の余白 = egui::Frame::popup(内側.style()).total_margin().sum().y;
+        let 入力欄の分 = 入力欄の高さ + 内側.spacing().item_spacing.y;
+        let 画面に収まる高さ = 内側.ctx().screen_rect().height() - 枠の余白 - 入力欄の分;
+        self.一覧の高さ
+            .eguiへ渡す値()
+            .min(画面に収まる高さ)
+            .max(0.0)
     }
 }
