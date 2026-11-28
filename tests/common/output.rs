@@ -67,3 +67,37 @@ pub fn 描き直しまでの時間(出力: &egui::FullOutput) -> Duration {
         .get(&egui::ViewportId::ROOT)
         .map_or(Duration::MAX, |ウィンドウ| ウィンドウ.repaint_delay)
 }
+
+/// 出力の図形の中で、指定の文字列で始まる文字のうち、切り抜きの範囲の中に中心がある（見えている）ものの数。
+/// スクロールする一覧の、枠からはみ出して見えない項目は数えない。
+pub fn 見えている文字の数(出力: &egui::FullOutput, 先頭の文字列: &str) -> usize {
+    出力
+        .shapes
+        .iter()
+        .map(|切り抜いた図形| {
+            図形の見えている文字の数(
+                &切り抜いた図形.shape,
+                切り抜いた図形.clip_rect,
+                先頭の文字列,
+            )
+        })
+        .sum()
+}
+
+fn 図形の見えている文字の数(
+    図形: &egui::Shape,
+    切り抜き: egui::Rect,
+    先頭の文字列: &str,
+) -> usize {
+    match 図形 {
+        egui::Shape::Text(文字の図形) => usize::from(
+            文字の図形.galley.text().starts_with(先頭の文字列)
+                && 切り抜き.contains(文字の図形.visual_bounding_rect().center()),
+        ),
+        egui::Shape::Vec(図形一覧) => 図形一覧
+            .iter()
+            .map(|中| 図形の見えている文字の数(中, 切り抜き, 先頭の文字列))
+            .sum(),
+        _ => 0,
+    }
+}
