@@ -1,5 +1,7 @@
 //! 積みの向きと寄せから egui の配置を決める。積み型の描画が使う純粋な対応表である。
 
+use crate::measure::論理画素;
+
 /// 積む向きとは、縦積み・横並び・折り返す横並びの区別のことである。
 #[derive(Clone, Copy)]
 pub enum 積む向き {
@@ -22,6 +24,21 @@ pub enum 寄せ {
     右,
 }
 
+impl 寄せ {
+    /// 行の高さをそろえるときの寄せ。子を行の縦の中央に置くため、既定の寄せを中央にする。右寄せは、右から左へ詰めながら上下中央に置くので、そのままにする。
+    pub(super) const fn 行の高さをそろえるときの寄せ(self) -> Self {
+        match self {
+            Self::既定 => Self::中央,
+            Self::中央 | Self::右 => self,
+        }
+    }
+
+    /// 横並びで、残りの幅を渡す指定が効く寄せか。子を左から右へ置く既定と中央で効く。右寄せは子を右から左へ詰めるため、残りの幅の測り方が合わず効かない。
+    pub(super) const fn 残りの幅を渡せるか(self) -> bool {
+        matches!(self, Self::既定 | Self::中央)
+    }
+}
+
 impl 積む向き {
     /// 向きと寄せから egui の配置を作る。
     pub(super) fn 配置を決める(self, 寄せ: 寄せ) -> egui::Layout {
@@ -42,13 +59,21 @@ impl 積む向き {
     }
 
     /// 横の並びで最初に確保する行の大きさ。egui の `horizontal` と同じく、幅は使える幅、
-    /// 高さは操作部品の高さとする。縦積みは確保せず、親の配置に従う（None）。
-    pub(super) fn 行の初期の大きさ(self, ui: &egui::Ui) -> Option<egui::Vec2> {
+    /// 高さは操作部品の高さとする。行の高さを指定したときは、操作部品の高さと指定した高さの大きいほうにする
+    /// （先に置く低い子の中央の基準を、後から来る高い子の中央と同じ高さにするため）。縦積みは確保せず、親の配置に従う（None）。
+    pub(super) fn 行の初期の大きさ(
+        self,
+        ui: &egui::Ui,
+        行の高さ: Option<論理画素>,
+    ) -> Option<egui::Vec2> {
+        let 操作部品の高さ = ui.spacing().interact_size.y;
         match self {
             Self::縦 => None,
             Self::横 | Self::折り返す横 => Some(egui::vec2(
                 ui.available_size_before_wrap().x,
-                ui.spacing().interact_size.y,
+                行の高さ.map_or(操作部品の高さ, |高さ| {
+                    操作部品の高さ.max(高さ.eguiへ渡す値())
+                }),
             )),
         }
     }

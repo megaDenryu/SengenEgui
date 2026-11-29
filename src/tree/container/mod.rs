@@ -21,6 +21,7 @@ mod ratio_place;
 mod scroll;
 mod stack;
 mod stack_remaining;
+mod stack_row_height;
 mod tabs;
 mod virtual_list;
 mod visible_rows;
