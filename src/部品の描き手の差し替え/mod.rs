@@ -29,7 +29,7 @@ mod 部品を描く材料def;
 mod 面を消す;
 
 pub(crate) use ダイアログの描き手def::ダイアログの描き手;
-pub(crate) use 内余白を当てる::{ボタンの文字の行の高さ, 答えを当てる};
+pub(crate) use 内余白を当てる::部品の置き方;
 pub(crate) use 取った場所def::取った場所;
 pub(crate) use 図形の場所def::図形の場所;
 pub use 指定された面def::指定された面;
