@@ -1,6 +1,6 @@
 //! スタイルの egui への適用。文字の装飾と、背景・余白・枠線を持つ枠での包み込みの2系統。
 
-use crate::measure::画素;
+use crate::measure::{画素, 論理画素};
 use crate::style::{スタイル, 枠線の線種};
 
 type 文字を飾る手続き = fn(egui::RichText) -> egui::RichText;
@@ -17,6 +17,21 @@ impl スタイル {
         }
         結果 = self.文字の飾りを適用する(結果);
         結果
+    }
+
+    /// この装飾で描く文字の1行の高さ（論理画素）。書体は `文字へ適用する` と同じ規則で決める（等幅の指定なら等幅の書体、文字サイズの指定があればその大きさ、
+    /// どちらも無ければボタンの文字の書体）。部品の大きさより先に決まる値であり、描き手へ内余白を問うときに渡す。
+    pub(crate) fn 文字の1行の高さ(&self, ui: &egui::Ui) -> 論理画素 {
+        let 文字の様式 = if self.等幅 == Some(true) {
+            egui::TextStyle::Monospace
+        } else {
+            egui::TextStyle::Button
+        };
+        let mut 書体 = 文字の様式.resolve(ui.style());
+        if let Some(大きさ) = self.文字サイズ {
+            書体.size = 大きさ.eguiへ渡す値();
+        }
+        論理画素::生成する(ui.fonts(|文字の書体| 文字の書体.row_height(&書体)))
     }
 
     fn 文字の飾りを適用する(&self, 文字: egui::RichText) -> egui::RichText {
