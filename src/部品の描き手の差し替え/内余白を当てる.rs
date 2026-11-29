@@ -39,14 +39,18 @@ impl 部品の置き方 {
     /// 呼ぶ側が、描き終えたら Ui の様式を元へ戻す（`見た目を変えて描く` の中で呼ぶ）。
     pub(crate) fn 描き手の内余白を当てる(self, ui: &mut egui::Ui) {
         if let Some(描き手の内余白) = self.描き手の内余白() {
-            let 元の内余白 = 縦横の論理画素::eguiの大きさから作る(ui.spacing().button_padding);
-            let 内余白 = 元の内余白.軸ごとに大きいほう(描き手の内余白.軸ごとに切り上げる());
+            let 元の内余白 =
+                縦横の論理画素::eguiの大きさから作る(ui.spacing().button_padding);
+            let 内余白 =
+                元の内余白.軸ごとに大きいほう(描き手の内余白.軸ごとに切り上げる());
             ui.spacing_mut().button_padding = 内余白.eguiへ渡す値();
         }
     }
 
     /// ボタンの内余白を当てる。`小さい` ボタンは `小さいボタンの描き手の内余白を当てる`、それ以外は `描き手の内余白を当てる` で当てる。
-    pub(crate) fn ボタンの内余白を当てる(self, ui: &mut egui::Ui, 小さい指定: bool) {
+    pub(crate) fn ボタンの内余白を当てる(
+        self, ui: &mut egui::Ui, 小さい指定: bool
+    ) {
         if 小さい指定 {
             self.小さいボタンの描き手の内余白を当てる(ui);
         } else {
@@ -59,8 +63,12 @@ impl 部品の置き方 {
     fn 小さいボタンの描き手の内余白を当てる(self, ui: &mut egui::Ui) {
         if let Some(描き手の内余白) = self.描き手の内余白() {
             let 切り上げ = 描き手の内余白.軸ごとに切り上げる();
-            let 元の内余白 = 縦横の論理画素::eguiの大きさから作る(ui.spacing().button_padding);
-            let 内余白 = 縦横の論理画素::生成する(元の内余白.横.大きい方(切り上げ.横), 切り上げ.縦);
+            let 元の内余白 =
+                縦横の論理画素::eguiの大きさから作る(ui.spacing().button_padding);
+            let 内余白 = 縦横の論理画素::生成する(
+                元の内余白.横.大きい方(切り上げ.横),
+                切り上げ.縦,
+            );
             ui.spacing_mut().interact_size.y = 0.0;
             ui.spacing_mut().button_padding = 内余白.eguiへ渡す値();
         }
