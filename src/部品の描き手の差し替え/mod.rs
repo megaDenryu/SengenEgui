@@ -5,10 +5,14 @@
 
 #[path = "ダイアログの描き手def.rs"]
 mod ダイアログの描き手def;
+#[path = "ボタンの縦の寸法def.rs"]
+mod ボタンの縦の寸法def;
 #[path = "内余白を当てる.rs"]
 mod 内余白を当てる;
 #[path = "取った場所def.rs"]
 mod 取った場所def;
+#[path = "行のボタンの高さ.rs"]
+mod 行のボタンの高さ;
 #[path = "図形の場所def.rs"]
 mod 図形の場所def;
 #[path = "指定された面def.rs"]
@@ -31,6 +35,7 @@ mod 面を消す;
 pub(crate) use ダイアログの描き手def::ダイアログの描き手;
 pub(crate) use 内余白を当てる::部品の置き方;
 pub(crate) use 取った場所def::取った場所;
+pub(crate) use 行のボタンの高さ::calc行のボタンの高さ;
 pub(crate) use 図形の場所def::図形の場所;
 pub use 指定された面def::指定された面;
 pub use 群の項目def::群の項目;
