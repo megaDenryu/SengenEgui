@@ -9,7 +9,7 @@ use crate::measure::縦横の論理画素;
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum 部品の置き方 {
     /// 描き手を当てていない部品と、描き手を呼ばない部品の置き方。
-    eguiが描く,
+    組み込みの描き方で描く,
     /// 描き手に任せる部品の置き方。
     描き手に任せる(Option<縦横の論理画素>),
 }
@@ -29,7 +29,7 @@ impl 部品の置き方 {
     const fn 描き手の内余白(self) -> Option<縦横の論理画素> {
         match self {
             Self::描き手に任せる(内余白) => 内余白,
-            Self::eguiが描く => None,
+            Self::組み込みの描き方で描く => None,
         }
     }
 
