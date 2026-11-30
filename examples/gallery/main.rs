@@ -93,7 +93,7 @@ fn main() -> std::process::ExitCode {
                 状態: state::状態::新規(
                     画像,
                     再生,
-                    sample_time_rows::見本の時間の行の並び::新規()?,
+                    sample_time_rows::見本のタイムライン::新規()?,
                 ),
             }))
         }),

@@ -1,9 +1,9 @@
-//! 時間の行の並びの選んでいる行の描き分けを確かめる。`選んでいる行にする` を付けた行だけ、背景を行の背景色でなく
+//! タイムラインの選んでいる行の描き分けを確かめる。`選んでいる行にする` を付けた行だけ、背景を行の背景色でなく
 //! テーマの選択の色で描き、ほかの行は行の背景色のままである。
 
 mod common;
 
-use common::time_rows_point::時間の行の並びの上の点;
+use common::time_rows_point::タイムラインの上の点;
 
 use common::ratio_place::指定の色で塗った矩形を集める;
 use common::time_rows::{塊, 空の部品, 試験の塊, 試験の応答};
@@ -41,7 +41,7 @@ fn 縦の中央で塗った色(出力: &egui::FullOutput, 縦: f32) -> Vec<egui:
 #[test]
 fn 選んでいる行だけ背景を選択の色で描き_ほかの行は行の背景色のまま() {
     let eguiの本体 = egui::Context::default();
-    let 点 = 時間の行の並びの上の点::読み取る(&eguiの本体, 3.0);
+    let 点 = タイムラインの上の点::読み取る(&eguiの本体, 3.0);
     let _ = common::output::入力を指定して描画する(
         &eguiの本体,
         egui::RawInput::default(),
