@@ -3,6 +3,7 @@
 
 use crate::measure::{画素, 縦横の論理画素};
 use crate::style::スタイル;
+use crate::部品の描き手の差し替え::固定中の見た目の状態;
 
 impl スタイル {
     /// 背景色とホバーの背景色を除いたスタイルを返す。部品の描き手が面を描くとき、余白と文字の指定だけを egui へ渡すために使う。
@@ -41,6 +42,10 @@ impl スタイル {
             let 余白 = self.ボタンの内余白を当てた値(内側);
             内側.spacing_mut().button_padding = 余白.eguiへ渡す値();
             self.ホバーの面を見た目へ書く(内側.visuals_mut());
+            固定中の見た目の状態::apply見た目の表の入れ替えの当て直し(
+                &内側.ctx().clone(),
+                内側.visuals_mut(),
+            );
             描く(内側)
         })
         .inner
