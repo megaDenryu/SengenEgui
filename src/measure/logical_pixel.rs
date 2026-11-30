@@ -60,6 +60,11 @@ impl 論理画素 {
     pub fn 大きい方(self, 相手: Self) -> Self {
         Self(self.0.max(相手.0))
     }
+
+    // 整数の論理画素へ切り上げた長さ。egui が余白を整数へ丸めて使うため、余白を下回らせないときに使う。
+    pub(crate) fn 整数へ切り上げる(self) -> Self {
+        Self(self.0.ceil())
+    }
 }
 
 /// 論理画素を短く書くための生成の API。`画素(8.0)` のように使う。

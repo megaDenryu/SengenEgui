@@ -3,6 +3,8 @@
 //! `生成する` は const であり、範囲外は const の評価でコンパイルエラーになる。
 //! 実行時に作るときは `生成を試みる` が Result を返す。
 
+use super::論理画素;
+
 /// 整数画素の範囲外とは、整数の論理画素として受け取れない数値の区別のことである。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum 整数画素の範囲外 {
@@ -46,6 +48,18 @@ impl 余白の画素 {
     /// egui の API へ渡すための生の値。この API 以外で整数へ戻さない。
     pub const fn eguiへ渡す値(self) -> i8 {
         self.0
+    }
+
+    // 小数の論理画素を、整数へ四捨五入して 0 以上 127 以下に収めた余白にする。egui が余白を整数へ四捨五入して使うことと同じ丸めである
+    // （0.5 は 0 から遠い側へ丸める）。範囲外の値は、近いほうの端に収める。
+    pub(crate) fn from四捨五入した論理画素(長さ: 論理画素) -> Self {
+        let 整数 = <i32 as egui::emath::Numeric>::from_f64(f64::from(長さ.eguiへ渡す値().round()));
+        Self::生成を試みる(整数.clamp(0, i32::from(i8::MAX))).unwrap_or_default()
+    }
+
+    // 論理画素にした長さ。egui が整数で受ける余白の値を、論理画素の計算へ戻すときに使う。
+    pub(crate) fn to論理画素(self) -> 論理画素 {
+        論理画素::生成する(f32::from(self.0))
     }
 }
 
