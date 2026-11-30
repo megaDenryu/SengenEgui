@@ -155,9 +155,15 @@ fn 数値入力の地と枠を消す(見た目: &mut egui::Visuals) {
     見た目.selection.stroke = egui::Stroke::NONE;
 }
 
-impl<M: 'static, 数: egui::emath::Numeric> From<数値入力型<M, 数>> for ノード<M> {
+impl<M: 'static, 数: egui::emath::Numeric> From<数値入力型<M, 数>> for 入力の部品<M> {
     fn from(値: 数値入力型<M, 数>) -> Self {
         let 消去済み = 型を消した入力型::新規(Box::new(move |ui| 値.描画する(ui)));
-        Self::入力(入力の部品::数値入力(消去済み))
+        Self::数値入力(消去済み)
+    }
+}
+
+impl<M: 'static, 数: egui::emath::Numeric> From<数値入力型<M, 数>> for ノード<M> {
+    fn from(値: 数値入力型<M, 数>) -> Self {
+        Self::入力(入力の部品::from(値))
     }
 }

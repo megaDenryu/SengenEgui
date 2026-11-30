@@ -110,12 +110,18 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
     }
 }
 
-impl<M: 'static, 数: egui::emath::Numeric> From<スライダー型<M, 数>> for ノード<M> {
+impl<M: 'static, 数: egui::emath::Numeric> From<スライダー型<M, 数>> for 入力の部品<M> {
     fn from(値: スライダー型<M, 数>) -> Self {
         let 消去済み =
             型を消した入力型::新規(
                 Box::new(move |ui| ui.scope(|内側| 値.描画する(内側)).inner),
             );
-        Self::入力(入力の部品::スライダー(消去済み))
+        Self::スライダー(消去済み)
+    }
+}
+
+impl<M: 'static, 数: egui::emath::Numeric> From<スライダー型<M, 数>> for ノード<M> {
+    fn from(値: スライダー型<M, 数>) -> Self {
+        Self::入力(入力の部品::from(値))
     }
 }

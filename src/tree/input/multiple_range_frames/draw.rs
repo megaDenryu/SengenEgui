@@ -86,9 +86,15 @@ impl<M: Clone, 鍵: 複数の範囲枠の鍵> 複数の範囲枠型<M, 鍵> {
     }
 }
 
-impl<M: Clone + 'static, 鍵: 複数の範囲枠の鍵> From<複数の範囲枠型<M, 鍵>> for ノード<M> {
+impl<M: Clone + 'static, 鍵: 複数の範囲枠の鍵> From<複数の範囲枠型<M, 鍵>> for 入力の部品<M> {
     fn from(値: 複数の範囲枠型<M, 鍵>) -> Self {
         let 消去済み = 型を消した入力型::新規(Box::new(move |ui| 値.描画する(ui)));
-        Self::入力(入力の部品::複数の範囲枠(消去済み))
+        Self::複数の範囲枠(消去済み)
+    }
+}
+
+impl<M: Clone + 'static, 鍵: 複数の範囲枠の鍵> From<複数の範囲枠型<M, 鍵>> for ノード<M> {
+    fn from(値: 複数の範囲枠型<M, 鍵>) -> Self {
+        Self::入力(入力の部品::from(値))
     }
 }

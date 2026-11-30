@@ -94,9 +94,15 @@ impl<M: Clone, 鍵: 時間の塊の鍵> 時間の行の並び型<M, 鍵> {
     }
 }
 
-impl<M: Clone + 'static, 鍵: 時間の塊の鍵> From<時間の行の並び型<M, 鍵>> for ノード<M> {
+impl<M: Clone + 'static, 鍵: 時間の塊の鍵> From<時間の行の並び型<M, 鍵>> for 入力の部品<M> {
     fn from(値: 時間の行の並び型<M, 鍵>) -> Self {
         let 消去済み = 型を消した入力型::新規(Box::new(move |ui| 値.描画する(ui)));
-        Self::入力(入力の部品::時間の行の並び(消去済み))
+        Self::時間の行の並び(消去済み)
+    }
+}
+
+impl<M: Clone + 'static, 鍵: 時間の塊の鍵> From<時間の行の並び型<M, 鍵>> for ノード<M> {
+    fn from(値: 時間の行の並び型<M, 鍵>) -> Self {
+        Self::入力(入力の部品::from(値))
     }
 }
