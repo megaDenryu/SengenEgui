@@ -38,9 +38,8 @@ impl スタイル {
             return 描く(ui);
         }
         ui.scope(|内側| {
-            if let Some(余白) = self.ボタンの内余白 {
-                内側.spacing_mut().button_padding = 余白.eguiへ渡す値();
-            }
+            let 余白 = self.ボタンの内余白を当てた値(内側);
+            内側.spacing_mut().button_padding = 余白.eguiへ渡す値();
             self.ホバーの面を見た目へ書く(内側.visuals_mut());
             描く(内側)
         })

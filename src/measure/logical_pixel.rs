@@ -62,13 +62,8 @@ impl 論理画素 {
     }
 
     // 整数の論理画素へ切り上げた長さ。egui が余白を整数へ丸めて使うため、余白を下回らせないときに使う。
-    pub(crate) fn 切り上げる(self) -> Self {
+    pub(crate) fn 整数へ切り上げる(self) -> Self {
         Self(self.0.ceil())
-    }
-
-    // 整数の論理画素へ四捨五入した長さ。egui の余白の丸め（0.5は0から遠い側）と同じである。
-    pub(crate) fn 四捨五入する(self) -> Self {
-        Self(self.0.round())
     }
 }
 

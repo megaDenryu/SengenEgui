@@ -21,11 +21,12 @@ mod ratio_place;
 mod scroll;
 mod stack;
 mod stack_remaining;
-mod stack_row_height;
 mod tabs;
 mod virtual_list;
 mod visible_rows;
 mod window;
+#[path = "横並びの行の高さ.rs"]
+mod 横並びの行の高さ;
 
 pub use available_size::使える大きさから組む型;
 pub use collapsing::折り畳み見出し型;

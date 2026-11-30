@@ -1,7 +1,7 @@
 //! 縦積み・横並び・折り返す横並び。子を並べる向きだけが違うので1つの型で持つ。
 //! 横の並びは egui の `horizontal` と同じく、行の初期高さを操作部品の高さで確保してから並べる。
 //! 横並びで1つの子に残りの幅を渡す指定は `stack_remaining.rs` が描く。
-//! 横並びの行の高さをボタンの高さにそろえる指定は `stack_row_height.rs` が決める。
+//! 横並びの行の高さをボタンの高さにそろえる指定は `横並びの行の高さ.rs` が決める。
 
 use std::rc::Rc;
 
@@ -9,7 +9,7 @@ use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::tree::container::layout::{寄せ, 積む向き};
 use crate::tree::container::stack_remaining::残りの幅を渡して描く;
-use crate::tree::container::stack_row_height::行の高さの指定;
+use crate::tree::container::横並びの行の高さ::行の高さの指定;
 use crate::tree::{ノード, 子を順に描画する};
 
 /// 積み型とは、子を縦または横に順に並べる容器の記述のことである。
