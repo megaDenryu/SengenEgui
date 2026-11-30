@@ -5,7 +5,9 @@
 use std::num::NonZeroUsize;
 
 use crate::measure::{上下左右の余白, 余白の画素, 余白画素, 論理画素};
-use crate::部品の描き手の差し替え::{テキスト入力の縦の材料, 部品の置き方};
+use crate::部品の描き手の差し替え::{
+    テキスト入力の縦の材料, 部品の置き方
+};
 
 /// 枠の内側の既定の余白（左右4論理画素・上下2論理画素）。egui の `TextEdit` の既定と同じ値である。描き手が内余白を答えない軸は、この値のままにする。
 const 枠の内側の既定の余白: 上下左右の余白 =
@@ -21,7 +23,9 @@ pub(in crate::tree::input) enum 欄の組み方 {
     /// 一行。本文の書体で1行である。
     一行 { 伏せ字か: bool },
     /// 複数行。文字の行が行数より多ければ、欄は文字の行に合わせて伸びる。
-    複数行 { 行数: NonZeroUsize, 等幅か: bool },
+    複数行 {
+        行数: NonZeroUsize, 等幅か: bool
+    },
 }
 
 impl 欄の組み方 {
@@ -32,7 +36,8 @@ impl 欄の組み方 {
 
     /// 複数行の欄の組み方。行数を指定しなければ egui の既定の4行になり、0を指定すれば egui と同じく1行にそろえる。
     pub(in crate::tree::input) fn from複数行の指定(
-        行数の指定: Option<usize>, 等幅か: bool
+        行数の指定: Option<usize>,
+        等幅か: bool,
     ) -> Self {
         let 行数 = 行数の指定.unwrap_or(複数行の既定の行数).max(1);
         Self::複数行 {
@@ -44,9 +49,7 @@ impl 欄の組み方 {
     /// 編集中の文字列から、この組み方の egui の `TextEdit` を作る。書体と行数もここで指定する。
     pub(super) fn toテキスト入力の部品(self, 値: &mut String) -> egui::TextEdit<'_> {
         let 部品 = match self {
-            Self::一行 { 伏せ字か } => {
-                egui::TextEdit::singleline(値).password(伏せ字か)
-            }
+            Self::一行 { 伏せ字か } => egui::TextEdit::singleline(値).password(伏せ字か),
             Self::複数行 { 行数, .. } => {
                 egui::TextEdit::multiline(値).desired_rows(行数.get())
             }
@@ -57,11 +60,12 @@ impl 欄の組み方 {
     /// 描き手へ内余白を問い、答えを当てた欄の内余白を返す。描き手に任せない置き方と、答えない軸は、既定の内余白のままである。
     /// 書体の行の高さは、描き手に任せるときだけ求める。
     pub(super) fn calc内余白(
-        self, 置き方: 部品の置き方, ui: &egui::Ui
+        self,
+        置き方: 部品の置き方,
+        ui: &egui::Ui,
     ) -> 上下左右の余白 {
-        置き方.calcテキスト入力の内余白(枠の内側の既定の余白, || {
-            self.calc縦の材料(ui)
-        })
+        置き方
+            .calcテキスト入力の内余白(枠の内側の既定の余白, || self.calc縦の材料(ui))
     }
 
     fn calc縦の材料(self, ui: &egui::Ui) -> テキスト入力の縦の材料 {
@@ -83,10 +87,13 @@ impl 欄の組み方 {
 
     fn 書体(self) -> egui::FontSelection {
         match self {
-            Self::複数行 { 等幅か: true, .. } => egui::TextStyle::Monospace.into(),
-            Self::一行 { .. } | Self::複数行 { 等幅か: false, .. } => {
-                egui::FontSelection::Default
-            }
+            Self::複数行 {
+                等幅か: true, ..
+            } => egui::TextStyle::Monospace.into(),
+            Self::一行 { .. }
+            | Self::複数行 {
+                等幅か: false, ..
+            } => egui::FontSelection::Default,
         }
     }
 }

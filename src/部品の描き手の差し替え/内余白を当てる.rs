@@ -23,7 +23,8 @@ pub(crate) struct 内余白の問い先<'a> {
 impl<'a> 内余白の問い先<'a> {
     /// 描き手と種類から作る。縦の内余白をここで問う。
     pub(super) fn from描き手と種類(
-        描き手: &'a dyn 部品の描き手, 種類: 部品の種類<'static>
+        描き手: &'a dyn 部品の描き手,
+        種類: 部品の種類<'static>,
     ) -> Self {
         Self {
             描き手,
