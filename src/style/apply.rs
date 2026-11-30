@@ -21,9 +21,7 @@ impl スタイル {
 
     /// この装飾で描く文字の1行の高さ（論理画素）。書体は `文字へ適用する` と同じ規則で決める（等幅の指定なら等幅の書体、文字サイズの指定があればその大きさ、
     /// どちらも無ければボタンの文字の書体）。部品の大きさより先に決まる値であり、ボタンの高さを求める式の入力になる。
-    /// 書体の行の高さは、egui が文字を並べるとき物理画素の整数へ丸めて文字の高さにする（`epaint/src/text/text_layout.rs` の `galley_from_rows`）ので、
-    /// 同じ丸めをして、実際に並んだ文字の高さと一致させる。文字を並べた後の出力は 1/32 論理画素へも丸められる
-    /// （`galley.round_output_to_gui`）ので、その丸めも通す。物理画素への丸めに使う表示倍率は `拡大率` を通し、範囲外は等倍にする。
+    /// 丸め方は `calc書体の1行の高さ` と同じである。
     pub(crate) fn 文字の1行の高さ(&self, ui: &egui::Ui) -> 論理画素 {
         let 文字の様式 = if self.等幅 == Some(true) {
             egui::TextStyle::Monospace
@@ -34,11 +32,7 @@ impl スタイル {
         if let Some(大きさ) = self.文字サイズ {
             書体.size = 大きさ.eguiへ渡す値();
         }
-        let 拡大率 =
-            拡大率::範囲外なら等倍にして生成する(ui.ctx().pixels_per_point()).eguiへ渡す値();
-        let 書体の行の高さ = ui.fonts(|文字の書体| 文字の書体.row_height(&書体));
-        let 物理画素へ丸めた高さ = (書体の行の高さ * 拡大率).round() / 拡大率;
-        論理画素::生成する(egui::emath::GuiRounding::round_ui(物理画素へ丸めた高さ))
+        calc書体の1行の高さ(ui, &書体)
     }
 
     fn 文字の飾りを適用する(&self, 文字: egui::RichText) -> egui::RichText {
@@ -108,4 +102,17 @@ impl スタイル {
         }
         枠
     }
+}
+
+/// 書体の1行の高さ（論理画素）。egui がボタンの文字を並べるとき、書体の行の高さを物理画素の整数へ丸めて文字の高さにする
+/// （`epaint/src/text/text_layout.rs` の `galley_from_rows`）ので、同じ丸めをして、実際に並んだ文字の高さと一致させる。
+/// 文字を並べた後の出力は 1/32 論理画素へも丸められる（`galley.round_output_to_gui`）ので、その丸めも通す。
+/// 物理画素への丸めに使う表示倍率は `拡大率` を通し、範囲外は等倍にする。
+/// 文字をこの丸めで並べる部品（ボタンと数値入力のボタンの姿）の高さの式が使う。
+pub(crate) fn calc書体の1行の高さ(ui: &egui::Ui, 書体: &egui::FontId) -> 論理画素 {
+    let 拡大率 =
+        拡大率::範囲外なら等倍にして生成する(ui.ctx().pixels_per_point()).eguiへ渡す値();
+    let 書体の行の高さ = ui.fonts(|文字の書体| 文字の書体.row_height(書体));
+    let 物理画素へ丸めた高さ = (書体の行の高さ * 拡大率).round() / 拡大率;
+    論理画素::生成する(egui::emath::GuiRounding::round_ui(物理画素へ丸めた高さ))
 }

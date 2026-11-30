@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use crate::measure::論理画素;
 use crate::style::スタイル;
-use crate::tree::input::text_common::テキスト入力の共通;
+use crate::tree::input::text_common::{テキスト入力の共通, 欄の書体と行数};
 
 /// 一行テキスト入力型とは、1行の文字列を編集する部品の記述のことである。
 pub struct 一行テキスト入力型<M> {
@@ -73,7 +73,7 @@ impl<M> 一行テキスト入力型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let 伏せ字 = self.伏せ字指定;
-        self.共通.描画する(ui, 発行した応答, |値| {
+        self.共通.描画する(ui, 発行した応答, 欄の書体と行数::一行(), |値| {
             egui::TextEdit::singleline(値).password(伏せ字)
         })
     }
