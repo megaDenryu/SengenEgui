@@ -17,7 +17,8 @@ impl スタイル {
     /// この装飾を当てた Ui の、ボタンの文字と縁の間の余白。装飾にボタンの内余白があればその値、無ければ Ui の `button_padding` である。
     /// `ボタンの様式を当てて描く` が内側の領域へ当てる余白と同じ値を、領域を作らずに読むために使う。
     pub(crate) fn ボタンの内余白を当てた値(
-        &self, ui: &egui::Ui
+        &self,
+        ui: &egui::Ui,
     ) -> 縦横の論理画素 {
         self.ボタンの内余白.unwrap_or_else(|| {
             縦横の論理画素::eguiの大きさから作る(ui.spacing().button_padding)

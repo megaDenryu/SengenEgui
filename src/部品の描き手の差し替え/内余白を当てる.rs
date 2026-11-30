@@ -58,10 +58,7 @@ impl<'a> 部品の置き方<'a> {
     /// egui の `small` をそのまま使うか。描き手が縦の内余白を答えるときは、縦の余白を答えのとおりにするため使わない
     /// （egui は `small` で縦の余白を0にし、高さの下限も外す）。
     pub(crate) fn eguiの小さいを使うか(self, 小さい指定: bool) -> bool {
-        小さい指定
-            && self
-                .問う相手()
-                .is_none_or(|相手| 相手.縦の答え().is_none())
+        小さい指定 && self.問う相手().is_none_or(|相手| 相手.縦の答え().is_none())
     }
 
     fn 問う相手(self) -> Option<内余白を問う相手<'a>> {

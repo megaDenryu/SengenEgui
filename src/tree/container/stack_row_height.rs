@@ -18,9 +18,7 @@ pub(super) enum 行の高さの指定 {
 impl 行の高さの指定 {
     /// 描くときの行の高さ。そろえるのは横並びだけであり、縦積みと折り返す横並びでは、そろえる指定を付けても None を返す。
     pub(super) fn calc行の高さ(
-        self,
-        向き: 積む向き,
-        ui: &egui::Ui,
+        self, 向き: 積む向き, ui: &egui::Ui
     ) -> Option<論理画素> {
         match (self, 向き) {
             (Self::ボタンの高さにそろえる(装飾), 積む向き::横) => {
