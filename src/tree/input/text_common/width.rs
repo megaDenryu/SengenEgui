@@ -50,10 +50,7 @@ impl 入力欄の幅 {
             幅の決め方::使える幅いっぱい => 部品.desired_width(f32::INFINITY),
         };
         match self.下限 {
-            Some(下限) => 部品.min_size(egui::vec2(
-                下限.eguiへ渡す値() + 余白.sum().x,
-                0.0,
-            )),
+            Some(下限) => 部品.min_size(egui::vec2(下限.eguiへ渡す値() + 余白.sum().x, 0.0)),
             None => 部品,
         }
     }

@@ -108,7 +108,9 @@ impl<M> テキスト入力の共通<M> {
         部品を組む: impl for<'a> Fn(&'a mut String) -> egui::TextEdit<'a>,
     ) -> egui::Response {
         let 場所 = 取った場所::取る(ui);
-        let 置き方 = 場所.置き方(部品の種類::入力欄, || 欄.calc書体の行の高さ(ui));
+        let 置き方 = 場所.置き方(部品の種類::入力欄, || {
+            欄.calc書体の行の高さ(ui)
+        });
         let 内余白 = 欄.calc内余白(置き方);
         let 任せるか = 置き方.任せるか();
         let 反応 = self.部品を置く(ui, 発行した応答, |値| {

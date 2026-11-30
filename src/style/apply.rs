@@ -110,8 +110,7 @@ impl スタイル {
 /// 物理画素への丸めに使う表示倍率は `拡大率` を通し、範囲外は等倍にする。
 /// 文字をこの丸めで並べる部品（ボタンと数値入力のボタンの姿）の高さの式が使う。
 pub(crate) fn calc書体の1行の高さ(ui: &egui::Ui, 書体: &egui::FontId) -> 論理画素 {
-    let 拡大率 =
-        拡大率::範囲外なら等倍にして生成する(ui.ctx().pixels_per_point()).eguiへ渡す値();
+    let 拡大率 = 拡大率::範囲外なら等倍にして生成する(ui.ctx().pixels_per_point()).eguiへ渡す値();
     let 書体の行の高さ = ui.fonts(|文字の書体| 文字の書体.row_height(書体));
     let 物理画素へ丸めた高さ = (書体の行の高さ * 拡大率).round() / 拡大率;
     論理画素::生成する(egui::emath::GuiRounding::round_ui(物理画素へ丸めた高さ))

@@ -73,9 +73,12 @@ impl<M> 一行テキスト入力型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let 伏せ字 = self.伏せ字指定;
-        self.共通.描画する(ui, 発行した応答, 欄の書体と行数::一行(), |値| {
-            egui::TextEdit::singleline(値).password(伏せ字)
-        })
+        self.共通.描画する(
+            ui,
+            発行した応答,
+            欄の書体と行数::一行(),
+            |値| egui::TextEdit::singleline(値).password(伏せ字),
+        )
     }
 }
 
