@@ -37,6 +37,8 @@ mod time_rows_section;
 mod 見本の時間の行;
 #[path = "見本の部品の描き手.rs"]
 mod 見本の部品の描き手;
+#[path = "部品の見た目の固定の見本.rs"]
+mod 部品の見た目の固定の見本;
 
 use eframe::egui;
 use sengen_egui::{拡大縮小の仕方, 日本語フォントの候補};
@@ -91,7 +93,7 @@ fn main() -> std::process::ExitCode {
                 状態: state::状態::新規(
                     画像,
                     再生,
-                    sample_time_rows::見本の時間の行の並び::新規()?,
+                    sample_time_rows::見本のタイムライン::新規()?,
                 ),
             }))
         }),

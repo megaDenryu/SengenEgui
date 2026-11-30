@@ -1,6 +1,6 @@
 mod common;
 use common::time_rows::{塊, 空の部品, 試験の塊, 試験の応答};
-use common::time_rows_point::時間の行の並びの上の点;
+use common::time_rows_point::タイムラインの上の点;
 use sengen_egui::{ノード, 時間の塊の操作, 時間の塊の端Kind, 時間の行};
 #[test]
 fn 両端は端の操作を発し中央と端を有効にしない塊は移動する() {
@@ -11,7 +11,7 @@ fn 両端は端の操作を発し中央と端を有効にしない塊は移動�
     ] {
         for 有効か in [false, true] {
             let 本体 = egui::Context::default();
-            let 点 = 時間の行の並びの上の点::読み取る(&本体, 1.0);
+            let 点 = タイムラインの上の点::読み取る(&本体, 1.0);
             let 木 = || -> ノード<試験の応答> {
                 let 塊 = 塊(10.0, 20.0).名前を添える("クリップ");
                 空の部品()

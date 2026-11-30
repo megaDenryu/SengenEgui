@@ -1,9 +1,9 @@
-//! 時間の行の並びの描画を確かめる。塊の無い行も含めて行ごとに背景を描き、行は置いた順に下から上へ積む。
+//! タイムラインの描画を確かめる。塊の無い行も含めて行ごとに背景を描き、行は置いた順に下から上へ積む。
 //! 塊に付けた等しい間隔の区切りには縦の線を描く。
 
 mod common;
 
-use common::time_rows_point::時間の行の並びの上の点;
+use common::time_rows_point::タイムラインの上の点;
 
 use common::ratio_place::指定の色で塗った矩形を集める;
 use common::time_rows::{塊, 空の部品};
@@ -27,7 +27,7 @@ fn 空の行を含む木() -> ノード<common::time_rows::試験の応答> {
 #[test]
 fn 塊の無い行も含めて行ごとに背景を下から上へ積んで描く() {
     let eguiの本体 = egui::Context::default();
-    let 点 = 時間の行の並びの上の点::読み取る(&eguiの本体, 3.0);
+    let 点 = タイムラインの上の点::読み取る(&eguiの本体, 3.0);
     let _ = common::output::入力を指定して描画する(
         &eguiの本体,
         egui::RawInput::default(),
@@ -66,7 +66,7 @@ fn 縦の線の横の位置を集める(図形: &egui::Shape, 集まり: &mut Ve
 #[test]
 fn 等しい間隔の区切りを付けた塊は区切りの値に縦の線を描く() {
     let eguiの本体 = egui::Context::default();
-    let 点 = 時間の行の並びの上の点::読み取る(&eguiの本体, 1.0);
+    let 点 = タイムラインの上の点::読み取る(&eguiの本体, 1.0);
     let 四つに区切った木 = || -> ノード<common::time_rows::試験の応答> {
         let Some(四) = std::num::NonZeroU32::new(4) else {
             panic!("4 は0でない");

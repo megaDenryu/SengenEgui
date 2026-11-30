@@ -18,6 +18,12 @@ pub const 選ばれていない項目の色: Color32 = Color32::from_rgb(7, 10, 
 pub const 選ばれている項目の色: Color32 = Color32::from_rgb(8, 10, 10);
 /// 状態が選ばれているとき、部品の矩形に重ねて塗る色。
 pub const 選ばれている部品の色: Color32 = Color32::from_rgb(9, 10, 10);
+/// 状態が乗っているとき、部品の矩形に重ねて塗る色。
+pub const 乗っている状態の部品の色: Color32 = Color32::from_rgb(13, 10, 10);
+/// 状態が押しているとき、部品の矩形に重ねて塗る色。
+pub const 押している状態の部品の色: Color32 = Color32::from_rgb(14, 10, 10);
+/// 状態が入力中のとき、部品の矩形に重ねて塗る色。
+pub const 入力中の状態の部品の色: Color32 = Color32::from_rgb(15, 10, 10);
 pub const 入力欄の色: Color32 = Color32::from_rgb(10, 20, 30);
 pub const 選択欄の色: Color32 = Color32::from_rgb(11, 20, 30);
 pub const 折り畳み見出しの色: Color32 = Color32::from_rgb(12, 20, 30);
@@ -33,6 +39,15 @@ impl 部品の描き手 for テストの描き手 {
         描画先.push(Shape::rect_filled(矩形, 0.0, 種類の色(材料.種類())));
         if 材料.状態().選ばれているか() {
             描画先.push(Shape::rect_filled(矩形, 0.0, 選ばれている部品の色));
+        }
+        for (真か, 色) in [
+            (材料.状態().乗っているか(), 乗っている状態の部品の色),
+            (材料.状態().押しているか(), 押している状態の部品の色),
+            (材料.状態().入力中か(), 入力中の状態の部品の色),
+        ] {
+            if 真か {
+                描画先.push(Shape::rect_filled(矩形, 0.0, 色));
+            }
         }
         if let 部品の種類::連結したボタン(項目list) | 部品の種類::切り替えの群(項目list) =
             材料.種類()

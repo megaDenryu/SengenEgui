@@ -55,9 +55,15 @@ impl<M: Clone, P: パネルの識別子> パネルを並べる型<M, P> {
     }
 }
 
-impl<M: Clone + 'static, P: パネルの識別子> From<パネルを並べる型<M, P>> for ノード<M> {
+impl<M: Clone + 'static, P: パネルの識別子> From<パネルを並べる型<M, P>> for 容器<M> {
     fn from(値: パネルを並べる型<M, P>) -> Self {
         let 消去済み = 型を消した容器型::新規(Box::new(move |ui| 値.描画する(ui)));
-        Self::容器(容器::パネルを並べる(消去済み))
+        Self::パネルを並べる(消去済み)
+    }
+}
+
+impl<M: Clone + 'static, P: パネルの識別子> From<パネルを並べる型<M, P>> for ノード<M> {
+    fn from(値: パネルを並べる型<M, P>) -> Self {
+        Self::容器(容器::from(値))
     }
 }

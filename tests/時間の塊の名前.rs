@@ -6,7 +6,7 @@ mod common;
 
 use common::glyph::文字の図形一覧;
 use common::time_rows::{塊, 空の部品, 試験の塊, 試験の応答};
-use common::time_rows_point::時間の行の並びの上の点;
+use common::time_rows_point::タイムラインの上の点;
 use sengen_egui::{ノード, 時間の塊, 時間の塊の操作, 時間の行};
 
 fn 一つの塊の木(
@@ -28,8 +28,8 @@ fn 描いた文字(
     文字の図形一覧(&出力)
 }
 
-fn 点() -> 時間の行の並びの上の点 {
-    時間の行の並びの上の点::読み取る(&egui::Context::default(), 1.0)
+fn 点() -> タイムラインの上の点 {
+    タイムラインの上の点::読み取る(&egui::Context::default(), 1.0)
 }
 
 #[test]
