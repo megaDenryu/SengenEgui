@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use crate::measure::論理画素;
 use crate::style::スタイル;
-use crate::tree::input::text_common::{テキスト入力の共通, 欄の書体と行数};
+use crate::tree::input::text_common::{テキスト入力の共通, 欄の組み方};
 
 /// 複数行テキスト入力型とは、複数行の文字列を編集する部品の記述のことである。
 pub struct 複数行テキスト入力型<M> {
@@ -80,10 +80,8 @@ impl<M> 複数行テキスト入力型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        let 欄 = 欄の書体と行数::複数行(self.行数指定, self.等幅指定);
-        self.共通.描画する(ui, 発行した応答, 欄, |値| {
-            egui::TextEdit::multiline(値)
-        })
+        let 欄 = 欄の組み方::from複数行の指定(self.行数指定, self.等幅指定);
+        self.共通.描画する(ui, 発行した応答, 欄)
     }
 }
 
