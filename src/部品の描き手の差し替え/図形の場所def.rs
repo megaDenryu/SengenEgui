@@ -20,4 +20,33 @@ impl 図形の場所 {
     pub(crate) fn 入れる(self, 図形list: Vec<eguiの図形>) {
         self.筆.set(self.順, eguiの図形::Vec(図形list));
     }
+
+    /// 場所を取った（予約した）後に同じ層へ描かれた図形のうち、中身が空でない最初の文字列の図形を探し、その矩形を返す。
+    /// egui が部品の文字を置いた後に呼ぶ。矩形は、egui が置いた文字の行の外接矩形である（文字の配置の矩形を、文字の図形の位置の分だけ平行移動したもの）。
+    /// 中身が空の文字の図形は、文字入力が空のときに egui が追加するものであり、探す対象にしない。
+    pub(crate) fn find予約後に描かれた最初の文字列の矩形(
+        &self,
+    ) -> Option<egui::Rect> {
+        self.筆.ctx().graphics(|描画層map| {
+            描画層map
+                .get(self.筆.layer_id())?
+                .all_entries()
+                .skip(self.順.0 + 1)
+                .find_map(|切り抜き範囲つきの図形| {
+                    find図形の中の最初の文字列の矩形(&切り抜き範囲つきの図形.shape)
+                })
+        })
+    }
+}
+
+fn find図形の中の最初の文字列の矩形(図形: &eguiの図形) -> Option<egui::Rect> {
+    match 図形 {
+        eguiの図形::Text(文字) if !文字.galley.text().is_empty() => {
+            Some(文字.galley.rect.translate(文字.pos.to_vec2()))
+        }
+        eguiの図形::Vec(図形list) => {
+            図形list.iter().find_map(find図形の中の最初の文字列の矩形)
+        }
+        _ => None,
+    }
 }
