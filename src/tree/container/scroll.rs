@@ -24,6 +24,7 @@ pub struct スクロール型<M> {
     最大幅指定: Option<論理画素>,
     最大高さ指定: Option<論理画素>,
     末尾追従指定: bool,
+    縮める指定: bool,
     子一覧: Vec<ノード<M>>,
 }
 
@@ -37,6 +38,7 @@ impl<M> スクロール型<M> {
             最大幅指定: None,
             最大高さ指定: None,
             末尾追従指定: false,
+            縮める指定: false,
             子一覧,
         }
     }
@@ -53,10 +55,31 @@ impl<M> スクロール型<M> {
         self
     }
 
+    /// 中身が上限より小さいとき、領域を中身の大きさまで縮める。縮むのは転がせる向きだけである。
+    /// 指定しないと、領域は使える大きさまで広がる。`最大高さ`と合わせると、中身が少ないうちは中身の高さだけを使い、
+    /// 多いときは上限で止まってその中だけが転がる。
+    pub fn 中身に合わせて縮める(mut self) -> Self {
+        self.縮める指定 = true;
+        self
+    }
+
     /// 末尾追従を有効にする。記録表示のように末尾へ追記される内容に使う。
     pub fn 末尾追従(mut self) -> Self {
         self.末尾追従指定 = true;
         self
+    }
+}
+
+impl<M> スクロール型<M> {
+    fn 縮める軸(&self) -> [bool; 2] {
+        if !self.縮める指定 {
+            return [false, false];
+        }
+        match self.向き {
+            スクロールの向き::縦 => [false, true],
+            スクロールの向き::横 => [true, false],
+            スクロールの向き::両方向 => [true, true],
+        }
     }
 }
 
@@ -72,7 +95,7 @@ impl<M: Clone> スクロール型<M> {
             スクロールの向き::両方向 => egui::ScrollArea::both(),
         }
         .id_salt(self.識別子.clone())
-        .auto_shrink(false)
+        .auto_shrink(self.縮める軸())
         .stick_to_bottom(self.末尾追従指定);
         if let Some(幅) = self.最大幅指定 {
             領域 = 領域.max_width(幅.eguiへ渡す値());
@@ -100,6 +123,7 @@ impl<M: 'static> スクロール型<M> {
             最大幅指定: self.最大幅指定,
             最大高さ指定: self.最大高さ指定,
             末尾追従指定: self.末尾追従指定,
+            縮める指定: self.縮める指定,
             子一覧: crate::tree::map::子一覧を写す(self.子一覧, &応答を変換する),
         }
     }
