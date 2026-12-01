@@ -12,6 +12,7 @@ mod input_surface;
 mod mix;
 mod palette;
 mod pressable_cursor;
+mod scroll_bar;
 mod selection_colors;
 mod tone;
 
@@ -146,6 +147,7 @@ impl テーマ {
     }
 
     fn 間隔を様式へ反映する(&self, 様式: &mut egui::Style) {
+        scroll_bar::常に見える棒を様式へ書く(様式);
         if let Some(間隔) = self.部品の間隔 {
             様式.spacing.item_spacing = 間隔.eguiへ渡す値();
         }

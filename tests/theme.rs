@@ -108,3 +108,12 @@ fn 淡色の基調では窪んだ面を白の方へ寄せ乗せた文字を黒�
         Color32::BLACK
     ));
 }
+
+#[test]
+fn テーマを適用するとスクロールの棒が乗せていなくても見える固定の棒になる() {
+    let eguiの本体 = egui::Context::default();
+    テーマ::基調から作る(明暗::濃色).適用する(&eguiの本体);
+    let 棒 = eguiの本体.style().spacing.scroll;
+    assert!(!棒.floating);
+    assert_eq!(棒.bar_width, egui::style::ScrollStyle::solid().bar_width);
+}
