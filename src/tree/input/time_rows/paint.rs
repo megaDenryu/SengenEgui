@@ -36,7 +36,9 @@ impl タイムラインの描き方 {
         let 本文の字 = egui::TextStyle::Body.resolve(様式);
         Self {
             時間の軸の領域の背景色: 見た目.faint_bg_color,
-            行の背景色: 装飾.背景色.unwrap_or(見た目.extreme_bg_color),
+            行の背景色: 装飾
+                .塗る色を取得する(見た目)
+                .unwrap_or(見た目.extreme_bg_color),
             選んでいる行の背景色: 見た目
                 .selection
                 .bg_fill

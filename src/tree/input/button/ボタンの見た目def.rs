@@ -52,7 +52,7 @@ impl ボタンの見た目 {
     ) -> (egui::Button<'static>, Option<アイコンの不正>) {
         let (mut 部品, アイコンの不正) = self.部品を組む(ui);
         部品 = 部品.frame(!self.枠なし指定);
-        if let Some(色) = self.装飾値.ボタンの直接の背景色()
+        if let Some(色) = self.装飾値.ボタンの直接の背景色(ui.visuals())
             && !置き方.任せるか()
         {
             部品 = 部品.fill(色);
