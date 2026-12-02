@@ -111,6 +111,12 @@ impl<M: 'static> 付け足し<M> {
     }
 }
 
+impl<M> From<落とし先型<M>> for ノード<M> {
+    fn from(値: 落とし先型<M>) -> Self {
+        付け足し::落とし先(値).into()
+    }
+}
+
 impl<M> From<付け足し<M>> for ノード<M> {
     fn from(値: 付け足し<M>) -> Self {
         Self::付け足し(Box::new(値))
