@@ -9,6 +9,7 @@ impl スタイル {
     pub(crate) fn with背景色とホバーの背景色なし(self) -> スタイル {
         スタイル {
             背景色: None,
+            背景色のテーマ指定: None,
             ホバーの背景色: None,
             ..self
         }
@@ -50,7 +51,7 @@ impl スタイル {
         let Some(ホバーの色) = self.ホバーの背景色 else {
             return;
         };
-        if let Some(色) = self.背景色 {
+        if let Some(色) = self.塗る色を取得する(見た目) {
             見た目.widgets.inactive.weak_bg_fill = 色;
         }
         for 状態 in [&mut 見た目.widgets.hovered, &mut 見た目.widgets.active] {
@@ -59,10 +60,13 @@ impl スタイル {
     }
 
     /// ボタンの面へ直接塗る背景色。ホバーの背景色があるときは、状態ごとの面の色（`ボタンの様式を当てて描く`）で塗るため None を返す。
-    pub(crate) fn ボタンの直接の背景色(&self) -> Option<egui::Color32> {
+    pub(crate) fn ボタンの直接の背景色(
+        &self,
+        見た目: &egui::Visuals,
+    ) -> Option<egui::Color32> {
         match self.ホバーの背景色 {
             Some(_) => None,
-            None => self.背景色,
+            None => self.塗る色を取得する(見た目),
         }
     }
 
@@ -73,7 +77,7 @@ impl スタイル {
         見た目: &egui::Visuals,
     ) -> egui::Button<'文字> {
         let mut ボタン = 元のボタン;
-        if let Some(色) = self.ボタンの直接の背景色() {
+        if let Some(色) = self.ボタンの直接の背景色(見た目) {
             ボタン = ボタン.fill(色);
         }
         if let Some(色) = self.枠線の色を決める(見た目) {

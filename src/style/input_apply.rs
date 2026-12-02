@@ -8,6 +8,7 @@ impl スタイル {
     pub(crate) fn with背景色なし(self) -> スタイル {
         スタイル {
             背景色: None,
+            背景色のテーマ指定: None,
             ..self
         }
     }
@@ -16,12 +17,13 @@ impl スタイル {
     pub(crate) fn テキスト入力へ重ねる<'a>(
         &self,
         部品: egui::TextEdit<'a>,
+        見た目: &egui::Visuals,
     ) -> egui::TextEdit<'a> {
         let mut 結果 = 部品;
         if let Some(色) = self.文字色 {
             結果 = 結果.text_color(色);
         }
-        if let Some(色) = self.背景色 {
+        if let Some(色) = self.塗る色を取得する(見た目) {
             結果 = 結果.background_color(色);
         }
         結果
@@ -35,7 +37,7 @@ impl スタイル {
         見た目: &mut egui::Visuals,
         テーマの入力欄の面: Option<egui::Color32>,
     ) {
-        if let Some(色) = self.背景色 {
+        if let Some(色) = self.塗る色を取得する(見た目) {
             for 状態 in [
                 &mut 見た目.widgets.inactive,
                 &mut 見た目.widgets.hovered,

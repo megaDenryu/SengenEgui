@@ -30,7 +30,9 @@ impl 区間スライダーの描き方 {
         装飾: スタイル, 見た目: &egui::Visuals
     ) -> Self {
         Self {
-            背景色: 装飾.背景色.unwrap_or(見た目.extreme_bg_color),
+            背景色: 装飾
+                .塗る色を取得する(見た目)
+                .unwrap_or(見た目.extreme_bg_color),
             区間の色: 見た目.selection.bg_fill,
             つまみの色: 装飾
                 .枠線の色を決める(見た目)

@@ -46,7 +46,7 @@ impl<M: Clone> 大きさを決めた領域型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let (矩形, 反応) = ui.allocate_exact_size(self.寸法.eguiへ渡す値(), egui::Sense::hover());
-        if let Some(色) = self.装飾値.背景色 {
+        if let Some(色) = self.装飾値.塗る色を取得する(ui.visuals()) {
             ui.painter().rect_filled(矩形, 0.0, 色);
         }
         let 寄せ = if self.中央寄せ指定 {

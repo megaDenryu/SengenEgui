@@ -49,7 +49,7 @@ impl<M: Clone> 割合の矩形へ置く型<M> {
     ) -> egui::Response {
         let (容器の矩形, 確保した領域の応答) =
             ui.allocate_exact_size(self.寸法.eguiへ渡す値(), egui::Sense::hover());
-        if let Some(色) = self.装飾値.背景色 {
+        if let Some(色) = self.装飾値.塗る色を取得する(ui.visuals()) {
             ui.painter().rect_filled(容器の矩形, 0.0, 色);
         }
         for (矩形, 子) in &self.子一覧 {

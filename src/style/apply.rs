@@ -63,6 +63,7 @@ impl スタイル {
 
     pub(super) fn 枠が要る(&self) -> bool {
         self.背景色.is_some()
+            || self.背景色のテーマ指定.is_some()
             || self.内余白.is_some()
             || self.外余白.is_some()
             || self.角丸.is_some()
@@ -80,7 +81,7 @@ impl スタイル {
         見た目: &egui::Visuals,
     ) -> egui::Frame {
         let mut 枠 = 元の枠;
-        if let Some(色) = self.背景色 {
+        if let Some(色) = self.塗る色を取得する(見た目) {
             枠 = 枠.fill(色);
         }
         if let Some(余白) = self.内余白 {

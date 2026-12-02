@@ -7,6 +7,7 @@ mod context_menu;
 mod cursor;
 mod drag_source;
 mod drop_zone;
+mod drop_zone_look;
 mod pressable;
 mod tooltip;
 #[path = "部品の描き手を当てる.rs"]
@@ -108,6 +109,12 @@ impl<M: 'static> 付け足し<M> {
                 付け足し::部品の見た目を固定する(中身.写す(応答を変換する))
             }
         }
+    }
+}
+
+impl<M> From<落とし先型<M>> for ノード<M> {
+    fn from(値: 落とし先型<M>) -> Self {
+        付け足し::落とし先(値).into()
     }
 }
 
