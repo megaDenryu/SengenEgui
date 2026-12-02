@@ -10,9 +10,11 @@ mod frame_draw;
 mod input_apply;
 mod shadow;
 mod side_border;
+mod theme_background;
 
 pub(crate) use apply::calc書体の物理画素へ丸めた1行の高さ;
 pub use border_color::枠線の色;
 pub use definition::スタイル;
 pub use shadow::影の指定;
 pub use side_border::{枠線の線種, 辺ごとの枠線, 辺の枠線};
+pub use theme_background::テーマの背景色;
