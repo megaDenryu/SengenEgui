@@ -1,7 +1,9 @@
 //! パネルの中身。利用する側がパネルごとに組んだノードと、タブに出す題名と、枠の中での見せ方の組である。
 //! 部品は並べ方のどの枠にどのパネルがあるかを知っており、中身はパネルの識別子で探す。
 
+use super::content_usage::中身が使った範囲;
 use crate::icon::アイコン;
+use crate::measure::論理画素の矩形;
 use crate::panel_layout::枠の木;
 use crate::tree::ノード;
 
@@ -24,7 +26,7 @@ impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
     /// 中身を枠の中へ描き、子が使った矩形を見えている範囲に限って返す。中身の識別子はパネルごとに分ける。
     pub(super) fn 描く(
         &self, ui: &mut egui::Ui, 矩形: egui::Rect, 発行した応答: &mut Vec<M>
-    ) -> Option<egui::Rect> {
+    ) -> 中身が使った範囲 {
         let 設定 = egui::UiBuilder::new()
             .id_salt(("パネルの中身", &self.パネル))
             .max_rect(矩形)
@@ -47,8 +49,15 @@ impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
                 内側.min_rect()
             }
         };
+        if 内側.is_sizing_pass() || !内側.is_visible() {
+            return 中身が使った範囲::測っていない;
+        }
         let 見えている矩形 = 使った矩形.intersect(内側.clip_rect());
-        見えている矩形.is_positive().then_some(見えている矩形)
+        if 見えている矩形.is_positive() {
+            中身が使った範囲::矩形(論理画素の矩形::eguiの矩形から作る(見えている矩形))
+        } else {
+            中身が使った範囲::何も使っていない
+        }
     }
 }
 

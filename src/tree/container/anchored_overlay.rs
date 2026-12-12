@@ -32,9 +32,14 @@ impl<M: Clone> 矩形の近くに重ねる領域型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let 画面 = ui.ctx().screen_rect();
+        let 基準 = self.基準.eguiへ渡す値();
+        let (画面, 基準) = ui.ctx().layer_transform_from_global(ui.layer_id()).map_or(
+            (画面, 基準),
+            |変換| (変換 * 画面, 変換 * 基準),
+        );
         let 識別子 = ui.make_persistent_id(("矩形の近くに重ねる領域", &self.識別子));
         let 前の大きさ = ui.data(|記憶| 記憶.get_temp::<egui::Vec2>(識別子));
-        let 左上 = 置く位置(self.基準.eguiへ渡す値(), 画面, 前の大きさ.unwrap_or_default());
+        let 左上 = 置く位置(基準, 画面, 前の大きさ.unwrap_or_default());
         let mut 設定 = egui::UiBuilder::new()
             .id_salt(識別子)
             .max_rect(egui::Rect::from_min_size(左上, 画面.size()))
@@ -46,13 +51,11 @@ impl<M: Clone> 矩形の近くに重ねる領域型<M> {
         領域.set_clip_rect(画面);
         領域.style_mut().interaction.selectable_labels = false;
 
-        // 子は親と同じ層で入力を受ける。別の層に領域全体の反応を作ると、文字の下の部品も入力を受けられなくなる。
-        let 図形の始まり = 次の図形の番号(&領域);
+        // 親の層の末尾に描く。描画と入力を同じ層に置くと、ポップアップより下に収まり、文字の下の部品も押せる。
         if 領域.is_sizing_pass() {
             self.子.描画する(&mut 領域, &mut Vec::new());
         } else {
             self.子.描画する(&mut 領域, 発行した応答);
-            図形を前面へ移す(&領域, 識別子, 図形の始まり);
         }
         let 今の大きさ = 領域.min_size();
         if 前の大きさ != Some(今の大きさ) {
@@ -83,30 +86,4 @@ fn 置く位置(基準: egui::Rect, 画面: egui::Rect, 大きさ: egui::Vec2) -
         基準.left().clamp(画面.left(), (画面.right() - 大きさ.x).max(画面.left())),
         縦.clamp(画面.top(), (画面.bottom() - 大きさ.y).max(画面.top())),
     )
-}
-
-fn 次の図形の番号(ui: &egui::Ui) -> usize {
-    ui.ctx().graphics(|層| 層.get(ui.layer_id()).map_or(0, |図形| 図形.next_idx().0))
-}
-
-fn 図形を前面へ移す(ui: &egui::Ui, 識別子: egui::Id, 始まり: usize) {
-    let 前面 = egui::LayerId::new(egui::Order::Foreground, 識別子);
-    ui.ctx().graphics_mut(|層| {
-        let 元 = 層.entry(ui.layer_id());
-        let 図形: Vec<_> = (始まり..元.next_idx().0)
-            .map(|番号| {
-                let mut 図形 = egui::epaint::ClippedShape {
-                    clip_rect: egui::Rect::NOTHING,
-                    shape: egui::Shape::Noop,
-                };
-                元.mutate_shape(egui::layers::ShapeIdx(番号), |元| std::mem::swap(元, &mut 図形));
-                図形
-            })
-            .collect();
-        let 移す先 = 層.entry(前面);
-        for 図形 in 図形 {
-            移す先.add(図形.clip_rect, 図形.shape);
-        }
-    });
-    ui.ctx().move_to_top(前面);
 }

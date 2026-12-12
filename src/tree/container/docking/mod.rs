@@ -9,7 +9,7 @@
 
 mod border;
 mod component_id;
-mod content_rect_memory;
+mod content_usage;
 mod contents;
 mod drag_drop;
 mod drag_memory;
@@ -50,6 +50,7 @@ mod 閉じるボタンdef;
 mod 開く際の配置def;
 
 pub(crate) use component_id::容器の部品の識別子;
+pub use content_usage::中身が使った範囲;
 pub use erased::型を消した容器型;
 pub use タブの色を決める材料def::{タブの印が載る地, タブの色を決める材料};
 

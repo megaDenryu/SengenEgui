@@ -1,0 +1,63 @@
+//! 部品を描いたあと、その矩形を利用する側へ渡す。
+
+use std::cell::Cell;
+use std::rc::Rc;
+
+use crate::measure::論理画素の矩形;
+use crate::tree::ノード;
+
+/// 部品の矩形の記録とは、1つの部品の描画結果を受け取る書き込み先のことである。
+/// 描画のたびに `default()` で空の記録を作る。複製は同じ記録を指す。
+#[derive(Clone, Default)]
+pub struct 部品の矩形の記録 {
+    矩形: Rc<Cell<Option<論理画素の矩形>>>,
+}
+
+impl 部品の矩形の記録 {
+    /// 部品を描いた直後から読める、同じ描画の画面の論理画素の矩形。
+    /// 部品が描かれないか、見える範囲が無い場合は `None` を返す。
+    pub fn 矩形(&self) -> Option<論理画素の矩形> {
+        self.矩形.get()
+    }
+}
+
+/// 矩形を記録する型とは、子と、その子の描画結果を書き込む記録の組のことである。
+/// 設計上の分類は M不変Data である。
+pub struct 矩形を記録する型<M> {
+    子: ノード<M>,
+    記録: 部品の矩形の記録,
+}
+
+impl<M> 矩形を記録する型<M> {
+    pub(super) fn 新規(子: ノード<M>, 記録: 部品の矩形の記録) -> Self {
+        Self { 子, 記録 }
+    }
+}
+
+impl<M: Clone> 矩形を記録する型<M> {
+    pub(super) fn 描画する(
+        &self,
+        ui: &mut egui::Ui,
+        発行した応答: &mut Vec<M>,
+    ) -> egui::Response {
+        let 反応 = self.子.描画する(ui, 発行した応答);
+        // 空のノードや閉じた窓は親の反応を返すため、その矩形は記録しない。
+        let 矩形 = (ui.is_visible() && !ui.is_sizing_pass() && 反応.id != ui.unique_id())
+            .then(|| 反応.rect.intersect(反応.interact_rect))
+            .filter(egui::Rect::is_positive)
+            .map(|矩形| {
+                let 全体の座標へ = ui.ctx().layer_transform_to_global(反応.layer_id);
+                論理画素の矩形::eguiの矩形から作る(
+                    全体の座標へ.map_or(矩形, |変換| 変換 * 矩形),
+                )
+            });
+        self.記録.矩形.set(矩形);
+        反応
+    }
+}
+
+impl<M: 'static> 矩形を記録する型<M> {
+    pub(super) fn 写す<N: 'static>(self, 変換: Rc<dyn Fn(M) -> N>) -> 矩形を記録する型<N> {
+        矩形を記録する型::新規(self.子.rcで写す(変換), self.記録)
+    }
+}
