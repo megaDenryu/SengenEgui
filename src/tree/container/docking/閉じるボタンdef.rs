@@ -39,6 +39,10 @@ impl 閉じるボタン {
         部品の状態::from反応(&self.反応, false).乗っているか()
     }
 
+    pub(super) fn 地の色(&self, ui: &egui::Ui) -> Option<egui::Color32> {
+        self.ポインタが乗っているか().then_some(ui.visuals().widgets.active.weak_bg_fill)
+    }
+
     /// 閉じるボタンを押したか。
     pub(super) fn 押したか(&self) -> bool {
         self.反応.clicked()
@@ -52,7 +56,7 @@ impl 閉じるボタン {
         帯の矩形: egui::Rect,
         印の色: egui::Color32,
     ) {
-        if self.ポインタが乗っているか() {
+        if let Some(色) = self.地の色(ui) {
             let 地 = egui::Rect::from_center_size(
                 self.矩形.center(),
                 egui::vec2(地の大きさ, 地の大きさ),
@@ -60,7 +64,7 @@ impl 閉じるボタン {
             描き手.rect_filled(
                 地.intersect(帯の矩形),
                 地の角丸,
-                ui.visuals().widgets.active.weak_bg_fill,
+                色,
             );
         }
         押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &self.反応);

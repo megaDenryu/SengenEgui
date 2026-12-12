@@ -6,7 +6,7 @@
 use super::contents::パネルの中身List;
 use super::tab::一つのタブ;
 use super::title_bar::題の帯の役;
-use super::タブを足すメニュー::{タブを足す一覧を描く, 候補を作る関数};
+use super::タブを足すメニュー::タブを足す候補;
 use super::枠の寸法def::枠の寸法;
 use super::枠の描き手def::枠の描き手;
 use super::置いたタブdef::置いたタブ;
@@ -35,7 +35,7 @@ pub(super) struct タブの帯<'描画, M, P> {
     pub(super) 枠: &'描画 枠<P>,
     pub(super) 矩形: egui::Rect,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
-    pub(super) 候補を作る: Option<&'描画 候補を作る関数<M, P>>,
+    pub(super) タブを足す候補: &'描画 タブを足す候補<M, P>,
     pub(super) 題の帯の役: 題の帯の役,
 }
 
@@ -51,7 +51,7 @@ impl<'描画, M, P: パネルの識別子> タブの帯<'描画, M, P> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> タブバーの描画結果<'描画, P> {
-        let 足す候補 = self.候補を作る.zip(self.枠.前のパネル());
+        let 足す候補 = self.タブを足す候補.作る関数().zip(self.枠.前のパネル());
         let mut タブの矩形 = self
             .題の帯の役
             .ウインドウのボタンを描いてタブを並べる範囲を返す(
@@ -68,11 +68,12 @@ impl<'描画, M, P: パネルの識別子> タブの帯<'描画, M, P> {
         let (タブバーの描画結果, mut 左端) = self.タブを並べて描く(ui, &描き手, タブの矩形);
         if let Some((候補を作る, 前のパネル)) = 足す候補 {
             let ボタンの矩形 = self.タブを足すボタンの矩形(左端);
-            タブを足す一覧を描く(
+            self.タブを足す候補.一覧を描く(
                 ui,
                 self.部品の識別子.with(("タブを足す", 前のパネル)),
                 ボタンの矩形,
                 候補を作る(前のパネル),
+                self.枠の描き手,
                 発行した応答,
             );
             左端 = ボタンの矩形.right();

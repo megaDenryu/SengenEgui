@@ -10,7 +10,7 @@ use super::frame_view::枠の描き方;
 use super::screen_place::ビューポートの置き場所;
 use super::title_bar::{メインのウインドウの題の帯, 題の帯の役};
 use super::window_edge::縁で大きさを変える;
-use super::タブを足すメニュー::候補を作る関数;
+use super::タブを足すメニュー::タブを足す候補;
 use super::枠の描き手def::枠の描き手;
 use crate::panel_layout::placement::木の配置;
 use crate::panel_layout::{
@@ -32,7 +32,7 @@ pub(super) struct 一つのウインドウの描き方<'描画, M, P> {
     pub(super) 並べ方: &'描画 パネルの並べ方<P>,
     pub(super) ウインドウ: ウインドウの識別子,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
-    pub(super) 候補を作る: Option<&'描画 候補を作る関数<M, P>>,
+    pub(super) タブを足す候補: &'描画 タブを足す候補<M, P>,
     pub(super) 矩形の取り方: ウインドウの矩形の取り方,
     pub(super) 題の帯: メインのウインドウの題の帯,
     pub(super) 描き手: &'描画 dyn 枠の描き手<P>,
@@ -59,7 +59,7 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
                     置き場所,
                     置いた,
                     中身: self.中身,
-                    候補を作る: self.候補を作る,
+                    タブを足す候補: self.タブを足す候補,
                     題の帯の役: 題の帯の役::from枠の矩形(
                         self.題の帯,
                         self.ウインドウ,
