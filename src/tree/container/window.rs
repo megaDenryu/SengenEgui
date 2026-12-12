@@ -6,9 +6,7 @@ use std::rc::Rc;
 
 use crate::measure::縦横の論理画素;
 use crate::tree::{ノード, 子を順に描画する};
-use crate::部品の描き手の差し替え::{
-    ダイアログの描き手, 指定された面, 部品の状態, 部品の種類,
-};
+use crate::部品の描き手の差し替え::ダイアログの描き手;
 
 /// ウィンドウ型とは、画面の上に浮かぶドラッグ可能なウィンドウの記述のことである。
 pub struct ウィンドウ型<M> {
@@ -72,7 +70,7 @@ impl<M> ウィンドウ型<M> {
 impl<M: Clone> ウィンドウ型<M> {
     /// ウィンドウを描く。部品の描き手が当たっていれば、egui のウィンドウの枠の塗りと線と影を消して中身を描き、
     /// 描き手の図形を枠の全体の矩形へ入れる。描き手の図形は、表題と中身より先に描かれる。
-    /// 折り畳んで中身を描かないフレームは、描き手の図形を描かない。
+    /// 題の行は折り畳んでいる間も描く。
     pub(crate) fn 描画する(
         &self,
         ui: &mut egui::Ui,
@@ -84,8 +82,11 @@ impl<M: Clone> ウィンドウ型<M> {
         let mut 開いたまま = true;
         let ダイアログ =
             ダイアログの描き手::読む(ui, egui::Frame::window(&ui.ctx().style()));
+        let 識別子 = egui::Id::new(self.表題.as_str());
+        let 場所 = ダイアログ.ウィンドウの場所を取る(ui, 識別子);
         let mut ウィンドウ = ダイアログ.ウィンドウへ当てる(
             egui::Window::new(self.表題.clone())
+                .id(識別子)
                 .resizable(self.大きさを変えられる指定)
                 .collapsible(self.折り畳める指定),
         );
@@ -99,9 +100,8 @@ impl<M: Clone> ウィンドウ型<M> {
             ウィンドウ = ウィンドウ.default_pos(位置.eguiの位置へ渡す値());
         }
         let 表示結果 = ウィンドウ.show(ui.ctx(), |内側| {
-            let 場所 = ダイアログ.場所を取る(内側);
             子を順に描画する(&self.子一覧, 内側, 発行した応答);
-            場所
+            内側.painter().opacity()
         });
         if !開いたまま && let Some(応答) = &self.閉じたら指定 {
             発行した応答.push(応答.clone());
@@ -109,13 +109,8 @@ impl<M: Clone> ウィンドウ型<M> {
         let Some(結果) = 表示結果 else {
             return ui.response();
         };
-        if let Some(場所) = 結果.inner {
-            場所.図形を入れる(
-                部品の種類::ダイアログ,
-                結果.response.rect,
-                部品の状態::default(),
-                指定された面::無し,
-            );
+        if let Some(場所) = 場所 {
+            ダイアログ.ウィンドウの図形を入れる(場所, &結果, &self.表題);
         }
         結果.response
     }

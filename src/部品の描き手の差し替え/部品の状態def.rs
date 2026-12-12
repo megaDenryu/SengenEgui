@@ -16,6 +16,24 @@ pub struct 部品の状態 {
 }
 
 impl 部品の状態 {
+    pub(super) fn from題の行(
+        矩形: egui::Rect,
+        反応: &egui::Response,
+        開いているか: bool,
+    ) -> Self {
+        let 乗っているか = 反応.ctx.rect_contains_pointer(反応.layer_id, 矩形);
+        let 行で押し始めたか = 反応.ctx.input(|入力| {
+            入力.pointer.press_origin().is_some_and(|点| 矩形.contains(点))
+        });
+        Self {
+            乗っているか,
+            押しているか: 行で押し始めたか && 反応.is_pointer_button_down_on(),
+            選ばれているか: 開いているか,
+            使えないか: !反応.enabled(),
+            ..Self::default()
+        }
+    }
+
     /// egui の反応から、乗っているか・押しているか・入力中か・使えないかを読んで作る。選ばれているかは部品が決めるため、引数で受け取る。
     /// 範囲を限って固定している状態（`部品の見た目を固定する`）があれば、乗っているか・押しているか・入力中かの本物の値へ論理和で足す。
     pub(crate) fn from反応(反応: &egui::Response, 選ばれているか: bool) -> Self {

@@ -32,6 +32,13 @@ pub(crate) struct 描き手つきの場所 {
 }
 
 impl 取った場所 {
+    pub(crate) fn 不透明度を当てる(mut self, 不透明度: f32) -> Self {
+        if let Self::場所を取った(場所) = &mut self {
+            場所.場所.不透明度を当てる(不透明度);
+        }
+        self
+    }
+
     /// 第1段階。描き手が当たっていれば、部品を足す前に場所を取る。図形は、その Ui の切り抜きで切り抜く。
     pub(crate) fn 取る(ui: &egui::Ui) -> Self {
         match 適用中の描き手::read描き手(ui.ctx()) {

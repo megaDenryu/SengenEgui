@@ -9,6 +9,7 @@
 
 mod border;
 mod component_id;
+mod content_rect_memory;
 mod contents;
 mod drag_drop;
 mod drag_memory;
@@ -50,7 +51,10 @@ mod 開く際の配置def;
 
 pub(crate) use component_id::容器の部品の識別子;
 pub use erased::型を消した容器型;
-pub use タブの色を決める材料def::タブの色を決める材料;
+pub use タブの色を決める材料def::{タブの印が載る地, タブの色を決める材料};
+
+#[path = "タブを足す印を描く.rs"]
+mod タブを足す印を描く;
 pub use 枠の寸法def::枠の寸法;
 pub use 枠の描き手def::枠の描き手;
 pub use 枠を描く材料def::枠を描く材料;

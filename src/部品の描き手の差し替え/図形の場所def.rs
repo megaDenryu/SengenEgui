@@ -10,6 +10,10 @@ pub(crate) struct 図形の場所 {
 }
 
 impl 図形の場所 {
+    pub(super) fn 不透明度を当てる(&mut self, 不透明度: f32) {
+        self.筆.set_opacity(不透明度);
+    }
+
     /// 筆の層へ `Noop` を足して、描く順の位置を取る。
     pub(crate) fn 取る(筆: egui::Painter) -> Self {
         let 順 = 筆.add(eguiの図形::Noop);

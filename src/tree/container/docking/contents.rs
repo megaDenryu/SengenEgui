@@ -21,29 +21,34 @@ pub(super) struct パネルの中身<M, P> {
 }
 
 impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
-    /// 中身を枠の中の矩形へ描く。地は塗らない。中身のウィジェットの識別子はパネルごとに分けるため、同じパネルを別の枠へ移しても変わらない。
+    /// 中身を枠の中へ描き、子が使った矩形を見えている範囲に限って返す。中身の識別子はパネルごとに分ける。
     pub(super) fn 描く(
         &self, ui: &mut egui::Ui, 矩形: egui::Rect, 発行した応答: &mut Vec<M>
-    ) {
+    ) -> Option<egui::Rect> {
         let 設定 = egui::UiBuilder::new()
             .id_salt(("パネルの中身", &self.パネル))
             .max_rect(矩形)
             .layout(egui::Layout::top_down(egui::Align::Min));
         let mut 内側 = ui.new_child(設定);
         内側.set_clip_rect(矩形.intersect(ui.clip_rect()));
-        match self.見せ方 {
+        let 使った矩形 = match self.見せ方 {
             中身の見せ方::地を塗ってスクロールする => {
-                egui::ScrollArea::vertical()
+                let 結果 = egui::ScrollArea::vertical()
                     .id_salt(("パネルの中身のスクロール", &self.パネル))
                     .auto_shrink([false, false])
                     .show(&mut 内側, |中| {
                         self.ノード.描画する(中, 発行した応答);
+                        中.min_rect()
                     });
+                結果.inner.intersect(結果.inner_rect)
             }
             中身の見せ方::地を塗らずスクロールしない => {
                 self.ノード.描画する(&mut 内側, 発行した応答);
+                内側.min_rect()
             }
-        }
+        };
+        let 見えている矩形 = 使った矩形.intersect(内側.clip_rect());
+        見えている矩形.is_positive().then_some(見えている矩形)
     }
 }
 
