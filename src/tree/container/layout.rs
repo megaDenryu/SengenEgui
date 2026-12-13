@@ -37,6 +37,12 @@ impl 寄せ {
     pub(super) const fn 残りの幅を渡せるか(self) -> bool {
         matches!(self, Self::既定 | Self::中央)
     }
+
+    /// 折り返す横並びで、子が描いた大きさから置き場所を決める配置(`wrapping/`)が効く寄せか。子を左上から置く既定だけで効く。
+    /// 中央寄せと右寄せは、行の中で子を縦の中央に置き、右寄せは右から左へ詰めるため、egui の折り返す配置のまま置く。
+    pub(super) const fn 子の大きさで折り返せるか(self) -> bool {
+        matches!(self, Self::既定)
+    }
 }
 
 impl 積む向き {

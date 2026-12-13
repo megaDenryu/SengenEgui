@@ -26,6 +26,7 @@ mod tabs;
 mod virtual_list;
 mod visible_rows;
 mod window;
+mod wrapping;
 #[path = "横並びの行の高さ.rs"]
 mod 横並びの行の高さ;
 
