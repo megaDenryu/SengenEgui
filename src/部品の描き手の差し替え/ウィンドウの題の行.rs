@@ -2,7 +2,9 @@
 
 use egui::emath::Numeric;
 
-use super::{ダイアログの描き手, 取った場所, 指定された面, 部品の状態, 部品の種類};
+use super::{
+    ダイアログの描き手, 取った場所, 指定された面, 部品の状態, 部品の種類
+};
 
 impl ダイアログの描き手 {
     pub(crate) fn ウィンドウの場所を取る(
@@ -40,11 +42,10 @@ impl ダイアログの描き手 {
         // egui::Window が題の行に取る高さと、枠線の内側の位置を使う。
         let 高さ = 文字の高さ.max(様式.spacing.interact_size.y) + 枠.inner_margin.sum().y;
         let 行の範囲 = (結果.response.rect - 枠.outer_margin).shrink(枠.stroke.width);
-        let 題の矩形 = egui::Rect::from_min_size(
-            行の範囲.min,
-            egui::vec2(行の範囲.width(), 高さ),
-        );
-        let 不透明度 = 結果.inner.unwrap_or_else(|| 折り畳んだ枠の不透明度(&結果.response));
+        let 題の矩形 = egui::Rect::from_min_size(行の範囲.min, egui::vec2(行の範囲.width(), 高さ));
+        let 不透明度 = 結果
+            .inner
+            .unwrap_or_else(|| 折り畳んだ枠の不透明度(&結果.response));
         枠の場所.不透明度を当てる(不透明度).図形を入れる(
             部品の種類::ダイアログ,
             結果.response.rect,

@@ -52,7 +52,9 @@ mod 開く際の配置def;
 pub(crate) use component_id::容器の部品の識別子;
 pub use content_usage::中身が使った範囲;
 pub use erased::型を消した容器型;
-pub use タブの色を決める材料def::{タブの印が載る地, タブの色を決める材料};
+pub use タブの色を決める材料def::{
+    タブの印が載る地, タブの色を決める材料
+};
 
 #[path = "タブを足す印を描く.rs"]
 mod タブを足す印を描く;

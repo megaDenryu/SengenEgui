@@ -14,7 +14,9 @@ pub(super) struct 描き直しの要求の数 {
 impl 描き直しの要求の数 {
     pub(super) fn from今の回(ctx: &egui::Context) -> Self {
         Self {
-            置き直し: ctx.data(|記憶域| 記憶域.get_temp::<u64>(置き直しの数の識別子())).unwrap_or(0),
+            置き直し: ctx
+                .data(|記憶域| 記憶域.get_temp::<u64>(置き直しの数の識別子()))
+                .unwrap_or(0),
             捨てる要求: ctx.output(|出力| 出力.request_discard_reasons.len()),
         }
     }
@@ -44,7 +46,9 @@ pub(super) fn 置き直すので描き直しを求める(ctx: &egui::Context) {
 // この回に入力があるか。ポインタの移動・押下・離す・ホイール・キー・文字はどれも出来事の列に入り、ファイルの落とし込みと重ねは出来事の列の外にある。
 fn 入力のある回か(ctx: &egui::Context) -> bool {
     ctx.input(|入力| {
-        !入力.events.is_empty() || !入力.raw.dropped_files.is_empty() || !入力.raw.hovered_files.is_empty()
+        !入力.events.is_empty()
+            || !入力.raw.dropped_files.is_empty()
+            || !入力.raw.hovered_files.is_empty()
     })
 }
 

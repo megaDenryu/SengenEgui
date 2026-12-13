@@ -85,7 +85,9 @@ impl 積む向き {
     /// 折り返す横並びは、子が縮んだかを比べる高さにも使う(`wrapping/`)。
     pub(super) fn 行の初めの高さ(ui: &egui::Ui, 行の高さ: Option<論理画素>) -> f32 {
         let 操作部品の高さ = ui.spacing().interact_size.y;
-        行の高さ.map_or(操作部品の高さ, |高さ| 操作部品の高さ.max(高さ.eguiへ渡す値()))
+        行の高さ.map_or(操作部品の高さ, |高さ| {
+            操作部品の高さ.max(高さ.eguiへ渡す値())
+        })
     }
 
     fn 折り返すか(self) -> bool {

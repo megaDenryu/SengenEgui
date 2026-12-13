@@ -23,7 +23,10 @@ impl 部品の状態 {
     ) -> Self {
         let 乗っているか = 反応.ctx.rect_contains_pointer(反応.layer_id, 矩形);
         let 行で押し始めたか = 反応.ctx.input(|入力| {
-            入力.pointer.press_origin().is_some_and(|点| 矩形.contains(点))
+            入力
+                .pointer
+                .press_origin()
+                .is_some_and(|点| 矩形.contains(点))
         });
         Self {
             乗っているか,

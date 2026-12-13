@@ -40,7 +40,8 @@ impl 閉じるボタン {
     }
 
     pub(super) fn 地の色(&self, ui: &egui::Ui) -> Option<egui::Color32> {
-        self.ポインタが乗っているか().then_some(ui.visuals().widgets.active.weak_bg_fill)
+        self.ポインタが乗っているか()
+            .then_some(ui.visuals().widgets.active.weak_bg_fill)
     }
 
     /// 閉じるボタンを押したか。
@@ -61,11 +62,7 @@ impl 閉じるボタン {
                 self.矩形.center(),
                 egui::vec2(地の大きさ, 地の大きさ),
             );
-            描き手.rect_filled(
-                地.intersect(帯の矩形),
-                地の角丸,
-                色,
-            );
+            描き手.rect_filled(地.intersect(帯の矩形), 地の角丸, 色);
         }
         押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &self.反応);
         let フォント = egui::TextStyle::Body.resolve(ui.style());

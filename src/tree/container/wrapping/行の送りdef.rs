@@ -30,7 +30,11 @@ impl 行の送り {
     pub(super) fn 置く前の行(&self) -> 置く前の行 {
         let 全幅 = self.領域.width();
         if self.位置.x > self.領域.left() {
-            置く前の行::行の途中 { 全幅, 残り幅: self.残り幅(), 一行の高さ: self.一行の高さ }
+            置く前の行::行の途中 {
+                全幅,
+                残り幅: self.残り幅(),
+                一行の高さ: self.一行の高さ,
+            }
         } else {
             置く前の行::行の頭 { 全幅 }
         }
@@ -50,7 +54,11 @@ impl 行の送り {
     }
 
     // 今の行に続ける子の矩形を、並びの右端で切る。行の頭の子は切らない(行全体の幅にも入らない子は、はみ出して描く)。
-    pub(super) fn 右端で切る(&self, 置き場所: 子の置き場所, mut 矩形: egui::Rect) -> egui::Rect {
+    pub(super) fn 右端で切る(
+        &self,
+        置き場所: 子の置き場所,
+        mut 矩形: egui::Rect,
+    ) -> egui::Rect {
         if 置き場所 == 子の置き場所::今の行に続ける {
             矩形.max.x = 矩形.right().min(self.領域.right());
         }

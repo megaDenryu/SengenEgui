@@ -1,7 +1,9 @@
 //! タブを足すボタンを置き、その状態で使う「+」の色を枠の描き手へ聞く。
 
 use super::tab_color::強調色の上の文字色;
-use super::タブの色を決める材料def::{タブの印が載る地, タブの色を決める材料};
+use super::タブの色を決める材料def::{
+    タブの印が載る地, タブの色を決める材料
+};
 use super::枠の描き手def::枠の描き手;
 
 pub(super) fn ボタンを描く<P>(
@@ -10,9 +12,9 @@ pub(super) fn ボタンを描く<P>(
     描き手: &dyn 枠の描き手<P>,
 ) -> egui::Response {
     let 層 = ui.layer_id();
-    let 図形の始まり = ui.ctx().graphics(|描画層| {
-        描画層.get(層).map_or(0, |図形| 図形.next_idx().0)
-    });
+    let 図形の始まり = ui
+        .ctx()
+        .graphics(|描画層| 描画層.get(層).map_or(0, |図形| 図形.next_idx().0));
     let 反応 = ui.put(矩形, egui::Button::new("+").frame_when_inactive(false));
     let 地を塗るか = ui.visuals().button_frame
         && (反応.hovered() || 反応.is_pointer_button_down_on() || 反応.has_focus());
