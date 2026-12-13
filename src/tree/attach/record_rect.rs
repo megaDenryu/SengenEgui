@@ -57,7 +57,10 @@ impl<M: Clone> 矩形を記録する型<M> {
 }
 
 impl<M: 'static> 矩形を記録する型<M> {
-    pub(super) fn 写す<N: 'static>(self, 変換: Rc<dyn Fn(M) -> N>) -> 矩形を記録する型<N> {
+    pub(super) fn 写す<N: 'static>(
+        self,
+        変換: Rc<dyn Fn(M) -> N>,
+    ) -> 矩形を記録する型<N> {
         矩形を記録する型::新規(self.子.rcで写す(変換), self.記録)
     }
 }

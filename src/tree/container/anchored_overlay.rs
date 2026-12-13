@@ -16,7 +16,9 @@ pub struct 矩形の近くに重ねる領域型<M> {
 }
 
 impl<M> 矩形の近くに重ねる領域型<M> {
-    pub(crate) fn 新規(識別子: String, 基準: 論理画素の矩形, 子: ノード<M>) -> Self {
+    pub(crate) fn 新規(
+        識別子: String, 基準: 論理画素の矩形, 子: ノード<M>
+    ) -> Self {
         Self {
             識別子,
             基準,
@@ -33,10 +35,10 @@ impl<M: Clone> 矩形の近くに重ねる領域型<M> {
     ) -> egui::Response {
         let 画面 = ui.ctx().screen_rect();
         let 基準 = self.基準.eguiへ渡す値();
-        let (画面, 基準) = ui.ctx().layer_transform_from_global(ui.layer_id()).map_or(
-            (画面, 基準),
-            |変換| (変換 * 画面, 変換 * 基準),
-        );
+        let (画面, 基準) = ui
+            .ctx()
+            .layer_transform_from_global(ui.layer_id())
+            .map_or((画面, 基準), |変換| (変換 * 画面, 変換 * 基準));
         let 識別子 = ui.make_persistent_id(("矩形の近くに重ねる領域", &self.識別子));
         let 前の大きさ = ui.data(|記憶| 記憶.get_temp::<egui::Vec2>(識別子));
         let 左上 = 置く位置(基準, 画面, 前の大きさ.unwrap_or_default());
@@ -67,7 +69,10 @@ impl<M: Clone> 矩形の近くに重ねる領域型<M> {
 }
 
 impl<M: 'static> 矩形の近くに重ねる領域型<M> {
-    pub(crate) fn 写す<N: 'static>(self, 変換: Rc<dyn Fn(M) -> N>) -> 矩形の近くに重ねる領域型<N> {
+    pub(crate) fn 写す<N: 'static>(
+        self,
+        変換: Rc<dyn Fn(M) -> N>,
+    ) -> 矩形の近くに重ねる領域型<N> {
         矩形の近くに重ねる領域型::新規(self.識別子, self.基準, self.子.rcで写す(変換))
     }
 }
@@ -83,7 +88,9 @@ fn 置く位置(基準: egui::Rect, 画面: egui::Rect, 大きさ: egui::Vec2) -
         下
     };
     egui::pos2(
-        基準.left().clamp(画面.left(), (画面.right() - 大きさ.x).max(画面.left())),
+        基準
+            .left()
+            .clamp(画面.left(), (画面.right() - 大きさ.x).max(画面.left())),
         縦.clamp(画面.top(), (画面.bottom() - 大きさ.y).max(画面.top())),
     )
 }

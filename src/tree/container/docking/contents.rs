@@ -25,7 +25,10 @@ pub(super) struct パネルの中身<M, P> {
 impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
     /// 中身を枠の中へ描き、子が使った矩形を見えている範囲に限って返す。中身の識別子はパネルごとに分ける。
     pub(super) fn 描く(
-        &self, ui: &mut egui::Ui, 矩形: egui::Rect, 発行した応答: &mut Vec<M>
+        &self,
+        ui: &mut egui::Ui,
+        矩形: egui::Rect,
+        発行した応答: &mut Vec<M>,
     ) -> 中身が使った範囲 {
         let 設定 = egui::UiBuilder::new()
             .id_salt(("パネルの中身", &self.パネル))
@@ -54,7 +57,9 @@ impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
         }
         let 見えている矩形 = 使った矩形.intersect(内側.clip_rect());
         if 見えている矩形.is_positive() {
-            中身が使った範囲::矩形(論理画素の矩形::eguiの矩形から作る(見えている矩形))
+            中身が使った範囲::矩形(論理画素の矩形::eguiの矩形から作る(
+                見えている矩形,
+            ))
         } else {
             中身が使った範囲::何も使っていない
         }

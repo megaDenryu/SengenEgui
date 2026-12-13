@@ -1,6 +1,7 @@
 //! 縦積み・横並び・折り返す横並び。子を並べる向きだけが違うので1つの型で持つ。
 //! 横の並びは egui の `horizontal` と同じく、行の初期高さを操作部品の高さで確保してから並べる。
 //! 横並びで1つの子に残りの幅を渡す指定は `stack_remaining.rs` が描く。
+//! 既定の寄せの折り返す横並びは `wrapping/` が描く。子を1つずつ描き、行の残りの幅で縮む子を次の行の頭へ回す。
 //! 横並びの行の高さをボタンの高さにそろえる指定は `横並びの行の高さ.rs` が決める。
 
 use std::rc::Rc;
@@ -9,6 +10,7 @@ use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::tree::container::layout::{寄せ, 積む向き};
 use crate::tree::container::stack_remaining::残りの幅を渡して描く;
+use crate::tree::container::wrapping::折り返して描く;
 use crate::tree::container::横並びの行の高さ::行の高さの指定;
 use crate::tree::{ノード, 子を順に描画する};
 
@@ -121,6 +123,7 @@ impl<M: Clone> 積み型<M> {
             self.寄せ指定.行の高さをそろえるときの寄せ()
         });
         let 配置 = self.向き.配置を決める(子の寄せ);
+        let 行の初めの高さ = 積む向き::行の初めの高さ(ui, 行の高さ);
         let 中身を描く = |内側: &mut egui::Ui| {
             if let Some(幅) = self.幅指定 {
                 内側.set_width(幅.eguiへ渡す値());
@@ -134,6 +137,9 @@ impl<M: Clone> 積み型<M> {
             match (self.向き, self.残りの幅を渡す子) {
                 (積む向き::横, Some(番号)) if 子の寄せ.残りの幅を渡せるか() => {
                     残りの幅を渡して描く(&self.子一覧, 番号, 内側, 発行した応答)
+                }
+                (積む向き::折り返す横, _) if 子の寄せ.子の大きさで折り返せるか() => {
+                    折り返して描く(&self.子一覧, 行の初めの高さ, 内側, 発行した応答)
                 }
                 _ => 子を順に描画する(&self.子一覧, 内側, 発行した応答),
             }
