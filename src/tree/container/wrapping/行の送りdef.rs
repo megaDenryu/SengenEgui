@@ -30,7 +30,7 @@ impl 行の送り {
     pub(super) fn 置く前の行(&self) -> 置く前の行 {
         let 全幅 = self.領域.width();
         if self.位置.x > self.領域.left() {
-            置く前の行::行の途中 { 全幅, 残り幅: self.残り幅(), 行の高さ: self.行の下端 - self.位置.y }
+            置く前の行::行の途中 { 全幅, 残り幅: self.残り幅(), 一行の高さ: self.一行の高さ }
         } else {
             置く前の行::行の頭 { 全幅 }
         }

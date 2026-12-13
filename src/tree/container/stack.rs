@@ -6,7 +6,7 @@
 
 use std::rc::Rc;
 
-use crate::measure::{画素, 論理画素};
+use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::tree::container::layout::{寄せ, 積む向き};
 use crate::tree::container::stack_remaining::残りの幅を渡して描く;
@@ -123,7 +123,7 @@ impl<M: Clone> 積み型<M> {
             self.寄せ指定.行の高さをそろえるときの寄せ()
         });
         let 配置 = self.向き.配置を決める(子の寄せ);
-        let 行の初期の大きさ = self.向き.行の初期の大きさ(ui, 行の高さ);
+        let 行の初めの高さ = 積む向き::行の初めの高さ(ui, 行の高さ);
         let 中身を描く = |内側: &mut egui::Ui| {
             if let Some(幅) = self.幅指定 {
                 内側.set_width(幅.eguiへ渡す値());
@@ -134,17 +134,17 @@ impl<M: Clone> 積み型<M> {
             if let Some(高さ) = 行の高さ {
                 内側.set_min_height(高さ.eguiへ渡す値());
             }
-            match (self.向き, self.残りの幅を渡す子, 行の初期の大きさ) {
-                (積む向き::横, Some(番号), _) if 子の寄せ.残りの幅を渡せるか() => {
+            match (self.向き, self.残りの幅を渡す子) {
+                (積む向き::横, Some(番号)) if 子の寄せ.残りの幅を渡せるか() => {
                     残りの幅を渡して描く(&self.子一覧, 番号, 内側, 発行した応答)
                 }
-                (積む向き::折り返す横, _, Some(大きさ)) if 子の寄せ.子の大きさで折り返せるか() => {
-                    折り返して描く(&self.子一覧, 画素(大きさ.y), 内側, 発行した応答)
+                (積む向き::折り返す横, _) if 子の寄せ.子の大きさで折り返せるか() => {
+                    折り返して描く(&self.子一覧, 行の初めの高さ, 内側, 発行した応答)
                 }
                 _ => 子を順に描画する(&self.子一覧, 内側, 発行した応答),
             }
         };
-        match 行の初期の大きさ {
+        match self.向き.行の初期の大きさ(ui, 行の高さ) {
             None => ui.with_layout(配置, 中身を描く).response,
             Some(大きさ) => {
                 ui.allocate_ui_with_layout(大きさ, 配置, 中身を描く)

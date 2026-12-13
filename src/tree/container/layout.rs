@@ -72,16 +72,20 @@ impl 積む向き {
         ui: &egui::Ui,
         行の高さ: Option<論理画素>,
     ) -> Option<egui::Vec2> {
-        let 操作部品の高さ = ui.spacing().interact_size.y;
         match self {
             Self::縦 => None,
             Self::横 | Self::折り返す横 => Some(egui::vec2(
                 ui.available_size_before_wrap().x,
-                行の高さ.map_or(操作部品の高さ, |高さ| {
-                    操作部品の高さ.max(高さ.eguiへ渡す値())
-                }),
+                Self::行の初めの高さ(ui, 行の高さ),
             )),
         }
+    }
+
+    /// 横の並びが、行に何も置く前に確保する高さ。操作部品の高さか、行の高さを指定したときは指定した高さとの大きいほうである。
+    /// 折り返す横並びは、子が縮んだかを比べる高さにも使う(`wrapping/`)。
+    pub(super) fn 行の初めの高さ(ui: &egui::Ui, 行の高さ: Option<論理画素>) -> f32 {
+        let 操作部品の高さ = ui.spacing().interact_size.y;
+        行の高さ.map_or(操作部品の高さ, |高さ| 操作部品の高さ.max(高さ.eguiへ渡す値()))
     }
 
     fn 折り返すか(self) -> bool {
