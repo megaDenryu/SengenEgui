@@ -78,7 +78,7 @@ pub use ratio_place::割合の矩形へ置く型;
 pub use scroll::{スクロールの向き, スクロール型};
 pub use stack::積み型;
 pub use 縦積みdef::縦積み型;
-pub use 横並びdef::横並び型;
+pub use 横並びdef::{横並び型, 横並びの入りきらない子の扱い};
 pub use 折り返す横並びdef::折り返す横並び型;
 pub use tabs::タブ列型;
 pub use virtual_list::仮想列型;
