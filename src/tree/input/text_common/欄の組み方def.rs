@@ -10,7 +10,7 @@ use crate::部品の描き手の差し替え::{
 };
 
 /// 枠の内側の既定の余白（左右4論理画素・上下2論理画素）。egui の `TextEdit` の既定と同じ値である。描き手が内余白を答えない軸は、この値のままにする。
-const 枠の内側の既定の余白: 上下左右の余白 =
+pub(super) const 枠の内側の既定の余白: 上下左右の余白 =
     余白画素(2).左右を置き換える(余白の画素::生成する(4));
 
 /// 複数行の欄で行数を指定しなかったときの行数。egui 0.32 の `TextEdit::multiline` の既定と同じ値である。
@@ -78,14 +78,14 @@ impl 欄の組み方 {
         )
     }
 
-    fn 行数(self) -> NonZeroUsize {
+    pub(super) fn 行数(self) -> NonZeroUsize {
         match self {
             Self::一行 { .. } => NonZeroUsize::MIN,
             Self::複数行 { 行数, .. } => 行数,
         }
     }
 
-    fn 書体(self) -> egui::FontSelection {
+    pub(super) fn 書体(self) -> egui::FontSelection {
         match self {
             Self::複数行 {
                 等幅か: true, ..

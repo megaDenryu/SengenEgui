@@ -2,6 +2,7 @@
 //! ノードへ変換する時点で数の型を閉包へ閉じ込める（`erased` 参照）。
 
 use std::ops::RangeInclusive;
+use std::rc::Rc;
 
 use crate::measure::論理画素;
 use crate::style::calc書体の物理画素へ丸めた1行の高さ;
@@ -14,6 +15,9 @@ use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::部品の描き手の差し替え::{
     取った場所, 指定された面, 見た目を変えて描く, 部品の種類, 部品の置き方, 部品の面を消す,
 };
+
+#[path = "number/大きさを見積もる.rs"]
+mod 大きさを見積もる;
 
 /// 数値入力型とは、範囲内の数をドラッグと直接入力で編集する部品の記述のことである。
 pub struct 数値入力型<M, 数: egui::emath::Numeric> {
@@ -123,7 +127,11 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         let 選択の色 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui);
         let 反応 = if 置き方.任せるか() {
             見た目を変えて描く(ui, 数値入力の地と枠を消す, |内側| {
-                置き方.ボタンの内余白を当てる(内側, false, 数値入力の文字の1行の高さ);
+                置き方.ボタンの内余白を当てる(
+                    内側,
+                    false,
+                    calc数値入力の文字の1行の高さ,
+                );
                 選択の色.範囲選択の地を差し替えて描く(内側, 部品)
             })
         } else {
@@ -153,7 +161,7 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
 
 /// 数値入力の文字の1行の高さ。egui の `DragValue` は、押せる姿も直接入力の編集中も、`drag_value_text_style` の書体で文字を並べる。
 /// 押せる姿はボタンと同じ丸めで文字を並べるので、ボタンと同じ式（`calc書体の物理画素へ丸めた1行の高さ`）で求める。
-fn 数値入力の文字の1行の高さ(ui: &egui::Ui) -> 論理画素 {
+fn calc数値入力の文字の1行の高さ(ui: &egui::Ui) -> 論理画素 {
     let 書体 = ui.style().drag_value_text_style.resolve(ui.style());
     calc書体の物理画素へ丸めた1行の高さ(ui, &書体)
 }
@@ -169,7 +177,12 @@ fn 数値入力の地と枠を消す(見た目: &mut egui::Visuals) {
 
 impl<M: 'static, 数: egui::emath::Numeric> From<数値入力型<M, 数>> for 入力の部品<M> {
     fn from(値: 数値入力型<M, 数>) -> Self {
-        let 消去済み = 型を消した入力型::新規(Box::new(move |ui| 値.描画する(ui)));
+        let 値 = Rc::new(値);
+        let 見積もる値 = Rc::clone(&値);
+        let 消去済み = 型を消した入力型::新規(
+            Box::new(move |ui| 値.描画する(ui)),
+            Box::new(move |材料, 範囲| 見積もる値.大きさを見積もる(材料, 範囲)),
+        );
         Self::数値入力(消去済み)
     }
 }

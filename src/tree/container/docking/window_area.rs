@@ -8,6 +8,7 @@ use super::drag_drop::タブのドラッグの進め方;
 use super::frame_memory::ウインドウの枠の記憶;
 use super::frame_view::枠の描き方;
 use super::screen_place::ビューポートの置き場所;
+use super::tab_strip::タブの帯の指定;
 use super::title_bar::{メインのウインドウの題の帯, 題の帯の役};
 use super::window_edge::縁で大きさを変える;
 use super::タブを足すメニュー::タブを足す候補;
@@ -33,6 +34,7 @@ pub(super) struct 一つのウインドウの描き方<'描画, M, P> {
     pub(super) ウインドウ: ウインドウの識別子,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
     pub(super) タブを足す候補: &'描画 タブを足す候補<M, P>,
+    pub(super) 帯の指定: タブの帯の指定,
     pub(super) 矩形の取り方: ウインドウの矩形の取り方,
     pub(super) 題の帯: メインのウインドウの題の帯,
     pub(super) 描き手: &'描画 dyn 枠の描き手<P>,
@@ -60,6 +62,7 @@ impl<M: Clone, P: パネルの識別子> 一つのウインドウの描き方<'_
                     置いた,
                     中身: self.中身,
                     タブを足す候補: self.タブを足す候補,
+                    帯の指定: self.帯の指定,
                     題の帯の役: 題の帯の役::from枠の矩形(
                         self.題の帯,
                         self.ウインドウ,

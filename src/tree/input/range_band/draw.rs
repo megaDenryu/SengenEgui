@@ -17,7 +17,7 @@ impl<M> 区間スライダー型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        let 幅 = self.幅.占める幅(ui);
+        let 幅 = self.幅.calc占める幅(ui);
         let 高さ = self.高さ.eguiへ渡す値();
         let 感じ方 = match self.操作の受け取り方 {
             区間スライダーの操作の受け取り方::応答を作る(_) => {

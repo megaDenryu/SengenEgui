@@ -4,6 +4,7 @@
 //! 置き場所の分からないビューポートは記憶を持たない（前の記憶を消す）ため、見えないウインドウへタブが落ちることはない。
 
 use super::screen_place::{ビューポートの置き場所, 画面の点};
+use crate::layer::重なりの層;
 use crate::panel_layout::drop_spot::落とす所;
 use crate::panel_layout::{ウインドウの識別子, パネルの置き先};
 
@@ -106,7 +107,7 @@ impl<P: Clone + Send + Sync + 'static> ウインドウの枠の記憶<P> {
         let 選択 = ui.visuals().selection;
         let 描き手 = ui
             .ctx()
-            .layer_painter(egui::LayerId::new(egui::Order::Foreground, 層の識別子));
+            .layer_painter(重なりの層::ドラッグ中の表示.egui上の層(層の識別子));
         描き手.rect_filled(範囲, 0.0, 選択.bg_fill.gamma_multiply(0.35));
         描き手.rect_stroke(範囲, 0.0, 選択.stroke, egui::StrokeKind::Inside);
     }

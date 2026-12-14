@@ -7,6 +7,9 @@ use crate::measure::論理画素;
 use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::tree::{ノード, 子を順に描画する};
 
+#[path = "scroll/スクロールの見積もり.rs"]
+mod スクロールの見積もり;
+
 /// スクロールの向きとは、領域がどの方向へ転がせるかの区別のことである。
 #[derive(Clone, Copy)]
 pub enum スクロールの向き {
@@ -80,14 +83,20 @@ impl<M> スクロール型<M> {
 }
 
 impl<M> スクロール型<M> {
-    fn 縮める軸(&self) -> [bool; 2] {
-        if !self.縮める指定 {
-            return [false, false];
-        }
+    // 転がせる軸。先頭が横、後ろが縦である。
+    fn 転がせる軸(&self) -> [bool; 2] {
         match self.向き {
             スクロールの向き::縦 => [false, true],
             スクロールの向き::横 => [true, false],
             スクロールの向き::両方向 => [true, true],
+        }
+    }
+
+    fn 縮める軸(&self) -> [bool; 2] {
+        if self.縮める指定 {
+            self.転がせる軸()
+        } else {
+            [false, false]
         }
     }
 }

@@ -2,6 +2,8 @@
 
 use egui::emath::Numeric;
 
+use crate::layer::重なりの層;
+
 use super::{
     ダイアログの描き手, 取った場所, 指定された面, 部品の状態, 部品の種類
 };
@@ -18,7 +20,7 @@ impl ダイアログの描き手 {
         // egui は最初の回を採寸に使い、題の行と中身の両方を隠す。
         egui::AreaState::load(ui.ctx(), 識別子)?.size?;
         // 折り畳むと Window::show が中身のクロージャを呼ばないので、先に層を取る。
-        let 層 = egui::LayerId::new(egui::Order::Middle, 識別子);
+        let 層 = 重なりの層::浮かぶウィンドウ.egui上の層(識別子);
         let 筆 = ui.ctx().layer_painter(層);
         Some((
             取った場所::from描き手と筆(ui, 描き手.clone(), 筆.clone()),

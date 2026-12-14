@@ -3,9 +3,10 @@
 
 use std::rc::Rc;
 
-use crate::measure::論理画素;
+use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素};
 use crate::style::スタイル;
 use crate::tree::input::text_common::{テキスト入力の共通, 欄の組み方};
+use crate::tree::大きさを見積もる材料;
 
 /// 一行テキスト入力型とは、1行の文字列を編集する部品の記述のことである。
 pub struct 一行テキスト入力型<M> {
@@ -80,6 +81,16 @@ impl<M> 一行テキスト入力型<M> {
     ) -> egui::Response {
         let 欄 = 欄の組み方::from一行の指定(self.伏せ字指定);
         self.共通.描画する(ui, 発行した応答, 欄)
+    }
+
+    /// 欄の枠を含めた大きさを、描く前に見積もる。
+    pub(crate) fn 大きさを見積もる(
+        &self,
+        材料: &大きさを見積もる材料,
+        範囲: 置ける範囲,
+    ) -> 大きさの見積もり {
+        let 欄 = 欄の組み方::from一行の指定(self.伏せ字指定);
+        self.共通.大きさを見積もる(材料, 範囲, 欄)
     }
 }
 

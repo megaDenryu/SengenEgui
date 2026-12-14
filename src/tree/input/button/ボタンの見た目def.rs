@@ -4,9 +4,10 @@ use crate::icon::{アイコン, アイコンの不正};
 use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::tree::display::icon::{アイコンの色, 一辺の大きさ, 画像を組む};
+use crate::tree::文字の折り返し方Kind;
 use crate::部品の描き手の差し替え::{部品の種類, 部品の置き方};
 
-/// ボタンの見た目とは、ボタンの表示文字列と、装飾と、有効・最小幅・小さい・枠なし・前のアイコン・強調色の上の指定の組のことである。
+/// ボタンの見た目とは、ボタンの表示文字列と、装飾と、有効・最小幅・小さい・枠なし・前のアイコン・強調色の上・文字の折り返し方の指定の組のことである。
 /// 応答と写す文字列は持たない。
 pub(super) struct ボタンの見た目 {
     pub(super) 表示文字列: String,
@@ -17,6 +18,7 @@ pub(super) struct ボタンの見た目 {
     pub(super) 枠なし指定: bool,
     pub(super) 前のアイコン: Option<アイコン>,
     pub(super) 強調色の上: bool,
+    pub(super) 折り返し方: 文字の折り返し方Kind,
 }
 
 impl ボタンの見た目 {
@@ -30,6 +32,7 @@ impl ボタンの見た目 {
             枠なし指定: false,
             前のアイコン: None,
             強調色の上: false,
+            折り返し方: 文字の折り返し方Kind::折り返さない,
         }
     }
 
@@ -52,6 +55,9 @@ impl ボタンの見た目 {
     ) -> (egui::Button<'static>, Option<アイコンの不正>) {
         let (mut 部品, アイコンの不正) = self.部品を組む(ui);
         部品 = 部品.frame(!self.枠なし指定);
+        if let Some(折り返し方) = self.折り返し方.to_egui() {
+            部品 = 部品.wrap_mode(折り返し方);
+        }
         if let Some(色) = self.装飾値.ボタンの直接の背景色(ui.visuals())
             && !置き方.任せるか()
         {
@@ -98,14 +104,14 @@ impl ボタンの見た目 {
             }
             Err(不正) => (None, Some(不正)),
         };
-        let 文字の有無 = (!self.表示文字列.is_empty() || 画像.is_none()).then(|| {
+        let 置く文字 = (!self.表示文字列.is_empty() || 画像.is_none()).then(|| {
             if self.表示文字列.is_empty() {
                 装飾.文字へ適用する(egui::RichText::new("?")).into()
             } else {
                 文字.into()
             }
         });
-        let 部品 = egui::Button::opt_image_and_text(画像, 文字の有無)
+        let 部品 = egui::Button::opt_image_and_text(画像, 置く文字)
             .image_tint_follows_text_color(文字色.is_none());
         (部品, 不正)
     }

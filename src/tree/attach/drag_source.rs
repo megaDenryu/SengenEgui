@@ -5,7 +5,9 @@
 use std::any::Any;
 use std::rc::Rc;
 
+use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::ノード;
+use crate::tree::大きさを見積もる材料;
 
 type 運びながら描画する手続き =
     Rc<dyn Fn(&mut egui::Ui, egui::Id, &mut dyn FnMut(&mut egui::Ui)) -> egui::Response>;
@@ -33,6 +35,17 @@ impl<M> ドラッグ元型<M> {
                 .response
             }),
         }
+    }
+}
+
+impl<M> ドラッグ元型<M> {
+    // 大きさの見積もり。この付け足しは子の大きさを変えないので、子の見積もりをそのまま返す。
+    pub(crate) fn 大きさを見積もる(
+        &self,
+        材料: &大きさを見積もる材料,
+        範囲: 置ける範囲,
+    ) -> 大きさの見積もり {
+        self.子.大きさを見積もる(材料, 範囲)
     }
 }
 

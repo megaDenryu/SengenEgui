@@ -1,11 +1,12 @@
 //! 指定された矩形の近くへ、親の並びに場所を取らずに子を描く。
+//! 置き場所は、浮かぶ物を置ける領域が決める(`calc点の近くに置く矩形`)。子の大きさは、egui が最初の1回を測るための見えない描画にする都合で、
+//! 見積もりでなく前の描画で測った値を使う。まだ測っていない最初の回は、大きさ0として置く。
 
 use std::rc::Rc;
 
-use crate::measure::{画素, 論理画素, 論理画素の矩形};
+use super::浮かぶ物を置ける領域;
+use crate::measure::論理画素の矩形;
 use crate::tree::ノード;
-
-const 基準との間隔: 論理画素 = 画素(4.0);
 
 /// 矩形の近くに重ねる領域型とは、画面の論理画素で指定した基準の矩形と、その近くに重ねる子の記述のことである。
 /// 設計上の分類は M不変Data である。
@@ -35,13 +36,18 @@ impl<M: Clone> 矩形の近くに重ねる領域型<M> {
     ) -> egui::Response {
         let 画面 = ui.ctx().screen_rect();
         let 基準 = self.基準.eguiへ渡す値();
-        let (画面, 基準) = ui
-            .ctx()
-            .layer_transform_from_global(ui.layer_id())
-            .map_or((画面, 基準), |変換| (変換 * 画面, 変換 * 基準));
+        let 変換 = ui.ctx().layer_transform_from_global(ui.layer_id());
+        let 置ける領域 = 浮かぶ物を置ける領域::from残りの範囲(ui.ctx()).to層の座標(変換);
+        let (画面, 基準) = 変換.map_or((画面, 基準), |変換| (変換 * 画面, 変換 * 基準));
         let 識別子 = ui.make_persistent_id(("矩形の近くに重ねる領域", &self.識別子));
         let 前の大きさ = ui.data(|記憶| 記憶.get_temp::<egui::Vec2>(識別子));
-        let 左上 = 置く位置(基準, 画面, 前の大きさ.unwrap_or_default());
+        let 左上 = 置ける領域
+            .calc点の近くに置く矩形(
+                基準.left_top(),
+                前の大きさ.unwrap_or_default(),
+                Some(基準),
+            )
+            .min;
         let mut 設定 = egui::UiBuilder::new()
             .id_salt(識別子)
             .max_rect(egui::Rect::from_min_size(左上, 画面.size()))
@@ -75,22 +81,4 @@ impl<M: 'static> 矩形の近くに重ねる領域型<M> {
     ) -> 矩形の近くに重ねる領域型<N> {
         矩形の近くに重ねる領域型::新規(self.識別子, self.基準, self.子.rcで写す(変換))
     }
-}
-
-fn 置く位置(基準: egui::Rect, 画面: egui::Rect, 大きさ: egui::Vec2) -> egui::Pos2 {
-    let 大きさ = 大きさ.min(画面.size());
-    let 間隔 = 基準との間隔.eguiへ渡す値();
-    let 下 = 基準.bottom() + 間隔;
-    let 上 = 基準.top() - 間隔 - 大きさ.y;
-    let 縦 = if 下 + 大きさ.y > 画面.bottom() && 上 >= 画面.top() {
-        上
-    } else {
-        下
-    };
-    egui::pos2(
-        基準
-            .left()
-            .clamp(画面.left(), (画面.right() - 大きさ.x).max(画面.left())),
-        縦.clamp(画面.top(), (画面.bottom() - 大きさ.y).max(画面.top())),
-    )
 }

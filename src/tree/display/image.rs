@@ -5,7 +5,9 @@
 //! （egui_extras の `install_image_loaders` 等）。読み込み器なしで確実に表示できる出所は
 //! `画像の出所::テクスチャ`（利用側が画素から作って egui に登録済みのテクスチャ。`差し替えられるテクスチャ` から作る）だけである。
 
-use crate::measure::{割合で表した矩形, 縦横の論理画素, 論理画素};
+use crate::measure::{
+    割合で表した矩形, 大きさの見積もり, 縦横の論理画素, 置ける範囲, 論理画素, 長さの上限,
+};
 use crate::tree::display::image_source::画像の出所;
 
 /// 画像型とは、画像を表示する部品の記述のことである。
@@ -106,6 +108,27 @@ impl 画像型 {
         self
     }
 
+    // 大きさの見積もり。画像の元の大きさが分かるテクスチャだけを見積もり、URI の画像は読み込むまで分からないため見積もれない。
+    // 表示寸法を指定していなければ、egui は残りの範囲へ縦横比を保って広げるため、幅と高さの両方に上限がある範囲でだけ見積もる。
+    pub(crate) fn 大きさを見積もる(
+        &self, 範囲: 置ける範囲
+    ) -> 大きさの見積もり {
+        let 部品 = self.egui部品を組む();
+        let Some(元の大きさ) = 部品.size() else {
+            return 大きさの見積もり::見積もれない;
+        };
+        let 使える大きさ = match (範囲.幅, 範囲.高さ) {
+            (長さの上限::上限(幅), 長さの上限::上限(高さ)) => {
+                egui::vec2(幅.eguiへ渡す値(), 高さ.eguiへ渡す値())
+            }
+            _ if self.表示寸法指定.is_some() => egui::Vec2::INFINITY,
+            _ => return 大きさの見積もり::見積もれない,
+        };
+        大きさの見積もり::大きさ(縦横の論理画素::eguiの大きさから作る(
+            部品.calc_size(使える大きさ, Some(元の大きさ)),
+        ))
+    }
+
     pub(crate) fn 描画する(&self, ui: &mut egui::Ui) -> egui::Response {
         ui.add(self.egui部品を組む())
     }
@@ -113,7 +136,7 @@ impl 画像型 {
     pub(crate) fn egui部品を組む(&self) -> egui::Image<'static> {
         let 部分 = self.描く部分指定.unwrap_or(割合で表した矩形::全体);
         let mut 部品 = match &self.出所 {
-            画像の出所::URI(綴り) => egui::Image::from_uri(綴り.clone()),
+            画像の出所::URI(文字列) => egui::Image::from_uri(文字列.clone()),
             画像の出所::テクスチャ(テクスチャ) => egui::Image::from_texture(
                 部分.描く部分の大きさを持つテクスチャ(テクスチャ.eguiへ渡す値()),
             ),
