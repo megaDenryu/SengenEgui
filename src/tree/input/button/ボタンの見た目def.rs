@@ -54,9 +54,10 @@ impl ボタンの見た目 {
         置き方: 部品の置き方,
     ) -> (egui::Button<'static>, Option<アイコンの不正>) {
         let (mut 部品, アイコンの不正) = self.部品を組む(ui);
-        部品 = 部品
-            .frame(!self.枠なし指定)
-            .wrap_mode(self.折り返し方.to_egui());
+        部品 = 部品.frame(!self.枠なし指定);
+        if let Some(折り返し方) = self.折り返し方.to_egui() {
+            部品 = 部品.wrap_mode(折り返し方);
+        }
         if let Some(色) = self.装飾値.ボタンの直接の背景色(ui.visuals())
             && !置き方.任せるか()
         {

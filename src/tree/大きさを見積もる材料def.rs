@@ -20,7 +20,7 @@ pub struct 大きさを見積もる材料 {
     ボタンの内余白: 縦横の論理画素,
     押せる部品の最小の高さ: 論理画素,
     メニューの内余白: 上下左右の余白,
-    文字の折り返し方の既定: 文字の折り返し方Kind,
+    文字の折り返し方の既定: egui::TextWrapMode,
     部品の描き手: Option<Arc<dyn 部品の描き手>>,
 }
 
@@ -35,7 +35,7 @@ impl 大きさを見積もる材料 {
             ボタンの内余白: 縦横の論理画素::eguiの大きさから作る(間隔.button_padding),
             押せる部品の最小の高さ: 論理画素::生成する(間隔.interact_size.y),
             メニューの内余白: 上下左右の余白::eguiの余白から作る(間隔.menu_margin),
-            文字の折り返し方の既定: 文字の折り返し方Kind::eguiの折り返し方から作る(ui.wrap_mode()),
+            文字の折り返し方の既定: ui.wrap_mode(),
             部品の描き手: 適用中の描き手::read描き手(ui.ctx()),
         }
     }
@@ -62,11 +62,11 @@ impl 大きさを見積もる材料 {
     /// 指定していなければ、egui の規則(縦か折り返す横の並びなら折り返す、折り返さない横の並びなら折り返さない)で、文字の折り返し方の既定を決め直す。
     pub(crate) fn to並びの中の材料(&self, 配置: egui::Layout) -> Self {
         let 折り返し方 = match self.eguiのスタイル.wrap_mode {
-            Some(指定) => 文字の折り返し方Kind::eguiの折り返し方から作る(指定),
+            Some(指定) => 指定,
             None if 配置.is_vertical() || (配置.is_horizontal() && 配置.main_wrap()) => {
-                文字の折り返し方Kind::語の切れ目で折り返す
+                egui::TextWrapMode::Wrap
             }
-            None => 文字の折り返し方Kind::折り返さない,
+            None => egui::TextWrapMode::Extend,
         };
         Self {
             文字の折り返し方の既定: 折り返し方,
@@ -113,9 +113,10 @@ impl 大きさを見積もる材料 {
         self.メニューの内余白
     }
 
-    /// 文字の折り返し方の既定。文字が個別に折り返し方を指定していないときに、描く Ui から受け継ぐ値である。
+    /// 文字の折り返し方の既定。選択肢 `外のUiの折り返し方に従う` を解く値であり、描くときに egui の `wrap_mode` を読むのと同じ値である。
+    /// `外のUiの折り返し方に従う` を返すことはない。
     pub fn 文字の折り返し方の既定(&self) -> 文字の折り返し方Kind {
-        self.文字の折り返し方の既定
+        文字の折り返し方Kind::eguiの折り返し方から作る(self.文字の折り返し方の既定)
     }
 
     /// 描く Ui のスタイル。間隔(`text_edit_width`・`slider_width`・`combo_width` など)と書体の表を読むために使う。読むだけの共有参照である。
@@ -234,14 +235,14 @@ impl 大きさを見積もる材料 {
             長さの上限::上限(長さ) => 長さ.eguiへ渡す値(),
             長さの上限::上限無し => f32::INFINITY,
         };
-        match 折り返し方 {
-            文字の折り返し方Kind::語の切れ目で折り返す => 組み方.wrap.max_width = 幅,
-            文字の折り返し方Kind::折り返さず末尾を省く => {
+        match 折り返し方.to_egui().unwrap_or(self.文字の折り返し方の既定) {
+            egui::TextWrapMode::Wrap => 組み方.wrap.max_width = 幅,
+            egui::TextWrapMode::Truncate => {
                 組み方.wrap.max_width = 幅;
                 組み方.wrap.max_rows = 1;
                 組み方.wrap.break_anywhere = true;
             }
-            文字の折り返し方Kind::折り返さない => 組み方.wrap.max_width = f32::INFINITY,
+            egui::TextWrapMode::Extend => 組み方.wrap.max_width = f32::INFINITY,
         }
         let 並べた文字 = self.eguiの本体.fonts(|書体| 書体.layout_job(組み方));
         縦横の論理画素::eguiの大きさから作る(並べた文字.size())
