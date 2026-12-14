@@ -6,7 +6,8 @@
 
 use std::sync::Arc;
 
-use super::内余白を当てる::{内余白の問い先, 部品の置き方};
+use super::内余白の問い先def::内余白の問い先;
+use super::部品の置き方def::部品の置き方;
 use super::図形の場所def::図形の場所;
 use super::指定された面def::指定された面;
 use super::適用中の描き手def::適用中の描き手;

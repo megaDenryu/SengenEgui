@@ -7,10 +7,12 @@
 mod ダイアログの描き手def;
 #[path = "テキスト入力の縦の材料def.rs"]
 mod テキスト入力の縦の材料def;
+#[path = "ボタンの寸法def.rs"]
+mod ボタンの寸法def;
 #[path = "ボタンの縦の寸法def.rs"]
 mod ボタンの縦の寸法def;
-#[path = "内余白を当てる.rs"]
-mod 内余白を当てる;
+#[path = "内余白の問い先def.rs"]
+mod 内余白の問い先def;
 #[path = "取った場所def.rs"]
 mod 取った場所def;
 #[path = "図形の場所def.rs"]
@@ -27,6 +29,8 @@ mod 行のボタンの高さ;
 mod 見た目の表を固定中の状態へ入れ替え直す;
 #[path = "適用中の描き手def.rs"]
 mod 適用中の描き手def;
+#[path = "部品の置き方def.rs"]
+mod 部品の置き方def;
 #[path = "部品の描き手def.rs"]
 mod 部品の描き手def;
 #[path = "部品の状態def.rs"]
@@ -42,7 +46,7 @@ mod 面を消す;
 
 pub(crate) use ダイアログの描き手def::ダイアログの描き手;
 pub(crate) use テキスト入力の縦の材料def::テキスト入力の縦の材料;
-pub(crate) use 内余白を当てる::部品の置き方;
+pub(crate) use 部品の置き方def::部品の置き方;
 pub(crate) use 取った場所def::取った場所;
 pub(crate) use 図形の場所def::図形の場所;
 pub(crate) use 固定中の見た目の状態def::{
