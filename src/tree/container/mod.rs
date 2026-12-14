@@ -73,7 +73,7 @@ pub use grid::格子型;
 pub use layout::積む向き;
 pub use menu::{メニューバー型, メニュー型};
 pub use modal::モーダル型;
-pub use 浮かぶ物の置き場::浮かぶ物の基準;
+pub use 浮かぶ物の置き場::浮かぶ物を開く基準;
 pub(crate) use 浮かぶ物の置き場::浮かぶ物を置ける領域;
 pub use overlay::{
     ポインタが止まると隠す指定, ポインタが止まると隠す組, 重ねる位置, 重ね型

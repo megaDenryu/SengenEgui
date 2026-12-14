@@ -32,7 +32,7 @@ impl<M> 右クリックメニュー型<M> {
 }
 
 impl<M> 右クリックメニュー型<M> {
-    // 大きさの見積もり。包みは子の大きさを変えないので、子の見積もりをそのまま返す。
+    // 大きさの見積もり。この付け足しは子の大きさを変えないので、子の見積もりをそのまま返す。
     pub(crate) fn 大きさを見積もる(
         &self,
         材料: &大きさを見積もる材料,
@@ -48,10 +48,10 @@ impl<M: Clone> 右クリックメニュー型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        let 包み = ui.scope_builder(egui::UiBuilder::new().sense(egui::Sense::click()), |内側| {
+        let 領域 = ui.scope_builder(egui::UiBuilder::new().sense(egui::Sense::click()), |内側| {
             self.子.描画する(内側, 発行した応答)
         });
-        let 合わせた反応 = 包み.response.union(包み.inner);
+        let 合わせた反応 = 領域.response.union(領域.inner);
         egui::Popup::context_menu(&合わせた反応)
             .anchor(メニューを置く矩形を決める(ui.ctx(), &合わせた反応).min)
             .align(egui::RectAlign::BOTTOM_START)
@@ -71,18 +71,18 @@ impl<M: Clone> 右クリックメニュー型<M> {
 // メニューを置く矩形を決める。開いた位置は、右クリックしたフレームのポインタの位置を一時記憶へ置いて覚える。
 // メニューの大きさは、前の描画で測った大きさである(最初の描画は、egui が大きさを測るだけで見えない)。
 fn メニューを置く矩形を決める(eguiの本体: &egui::Context, 子の反応: &egui::Response) -> egui::Rect {
-    let 面 = egui::Popup::default_response_id(子の反応);
+    let ポップアップの識別子 = egui::Popup::default_response_id(子の反応);
     if let Some(位置) = 子の反応
         .interact_pointer_pos()
         .filter(|_| 子の反応.secondary_clicked())
     {
-        eguiの本体.data_mut(|記憶域| 記憶域.insert_temp(面, 位置));
+        eguiの本体.data_mut(|記憶域| 記憶域.insert_temp(ポップアップの識別子, 位置));
     }
     let 開いた位置 = eguiの本体
-        .data(|記憶域| 記憶域.get_temp::<egui::Pos2>(面))
+        .data(|記憶域| 記憶域.get_temp::<egui::Pos2>(ポップアップの識別子))
         .unwrap_or(子の反応.rect.left_top());
     let 大きさ = eguiの本体
-        .memory(|記憶| 記憶.area_rect(面))
+        .memory(|記憶| 記憶.area_rect(ポップアップの識別子))
         .map_or(egui::Vec2::ZERO, |矩形| 矩形.size());
     浮かぶ物を置ける領域::残りの範囲から取る(eguiの本体).点の近くに置く(
         開いた位置,

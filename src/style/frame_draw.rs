@@ -13,7 +13,7 @@ impl スタイル {
         中身: impl FnOnce(&mut egui::Ui) -> egui::Response,
     ) -> egui::Response {
         let 間隔を当てて描く = |内側: &mut egui::Ui| {
-            self.部品の間隔を当てる(内側);
+            self.部品の間隔を適用する(内側);
             中身(内側)
         };
         if self.枠が要る() {

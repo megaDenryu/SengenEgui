@@ -24,7 +24,7 @@ impl アイコンの寸法の計測 {
         アイコン: &アイコン,
         大きさ: 論理画素,
     ) -> Result<縦横の論理画素, アイコンの不正> {
-        Ok(self.元の寸法(アイコン)?.収めた論理の大きさ(大きさ, self.eguiの本体.pixels_per_point()))
+        Ok(self.元の寸法(アイコン)?.calc収めた論理の大きさ(大きさ, self.eguiの本体.pixels_per_point()))
     }
 
     // アイコンの SVG の元の寸法。アイコンごとに1回だけ SVG を読んで求め、egui の本体の一時記憶に覚える(読めなかった結果も覚える)。
@@ -38,7 +38,7 @@ impl アイコンの寸法の計測 {
         if let Some(覚えた) = 覚えた {
             return 覚えた;
         }
-        let 求めた = アイコン.read元の寸法();
+        let 求めた = アイコン.try_calc元の寸法();
         self.eguiの本体.data_mut(|記憶| 記憶.insert_temp(識別子, 求めた.clone()));
         求めた
     }

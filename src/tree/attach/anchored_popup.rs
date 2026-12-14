@@ -38,7 +38,7 @@ impl<M> 結び付いた浮き窓型<M> {
 }
 
 impl<M> 結び付いた浮き窓型<M> {
-    // 大きさの見積もり。包みは子の大きさを変えないので、子の見積もりをそのまま返す。
+    // 大きさの見積もり。この付け足しは子の大きさを変えないので、子の見積もりをそのまま返す。
     pub(crate) fn 大きさを見積もる(
         &self,
         材料: &大きさを見積もる材料,
@@ -67,13 +67,13 @@ impl<M: Clone> 結び付いた浮き窓型<M> {
         基準: egui::Rect,
         発行した応答: &mut Vec<M>,
     ) {
-        let 面 = egui::Id::new(&self.識別子);
+        let 識別子 = egui::Id::new(&self.識別子);
         let 前の回の大きさ = eguiの本体
-            .memory(|記憶| 記憶.area_rect(面))
+            .memory(|記憶| 記憶.area_rect(識別子))
             .map(|矩形| 矩形.size());
         let 領域 = 浮かぶ物を置ける領域::残りの範囲から取る(eguiの本体);
         let 置く矩形 = 領域.上か下の中央に置く(基準, 前の回の大きさ.unwrap_or(egui::Vec2::ZERO));
-        egui::Area::new(面)
+        egui::Area::new(識別子)
             .order(重なりの層::吹き出しとお知らせ.eguiへ渡す順位())
             .fixed_pos(置く矩形.min)
             .constrain_to(領域.矩形())

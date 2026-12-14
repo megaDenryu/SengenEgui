@@ -37,7 +37,7 @@ impl<M: Clone> 矩形の近くに重ねる領域型<M> {
         let 画面 = ui.ctx().screen_rect();
         let 基準 = self.基準.eguiへ渡す値();
         let 変換 = ui.ctx().layer_transform_from_global(ui.layer_id());
-        let 置ける領域 = 浮かぶ物を置ける領域::残りの範囲から取る(ui.ctx()).層の座標へ写す(変換);
+        let 置ける領域 = 浮かぶ物を置ける領域::残りの範囲から取る(ui.ctx()).to層の座標(変換);
         let (画面, 基準) = 変換.map_or((画面, 基準), |変換| (変換 * 画面, 変換 * 基準));
         let 識別子 = ui.make_persistent_id(("矩形の近くに重ねる領域", &self.識別子));
         let 前の大きさ = ui.data(|記憶| 記憶.get_temp::<egui::Vec2>(識別子));

@@ -12,7 +12,7 @@ mod shadow;
 mod side_border;
 mod theme_background;
 
-pub(crate) use apply::{calc文脈で書体の物理画素へ丸めた1行の高さ, calc書体の物理画素へ丸めた1行の高さ};
+pub(crate) use apply::{calc_eguiの本体で書体の物理画素へ丸めた1行の高さ, calc書体の物理画素へ丸めた1行の高さ};
 pub use border_color::枠線の色;
 pub use definition::スタイル;
 pub use shadow::影の指定;
