@@ -12,6 +12,7 @@ use super::タブを足すメニュー::タブを足す候補;
 use super::枠の描き手def::枠の描き手;
 use super::枠を描く材料def::枠を描く材料;
 use crate::panel_layout::placement::置いた枠;
+use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::panel_layout::{ウインドウの識別子, パネルの識別子, 並べ方の操作};
 use crate::部品の描き手の差し替え::図形の場所;
 
@@ -44,6 +45,7 @@ impl<'描画, M: Clone, P: パネルの識別子> 枠の描き方<'描画, M, P>
             .枠
             .前のパネル()
             .and_then(|パネル| self.中身.find(パネル));
+        self.枠の名前を出す(ui);
         let 枠を描く先 = ui
             .painter()
             .with_clip_rect(self.置いた.矩形.intersect(ui.clip_rect()));
@@ -70,6 +72,16 @@ impl<'描画, M: Clone, P: パネルの識別子> 枠の描き方<'描画, M, P>
             .into_iter()
             .filter_map(|出来事| self.出来事を操作にする(ui.ctx(), 出来事))
             .collect()
+    }
+
+    /// 枠の矩形に、前に出しているタブの題名から作った名前の節点を1つ出す。前に出しているタブが無い枠には出さない。
+    /// 親の節点は積まず、道具は矩形の中にある部品で枠を見分ける。
+    fn 枠の名前を出す(&self, ui: &egui::Ui) {
+        let Some(パネル) = self.置いた.枠.前のパネル() else {
+            return;
+        };
+        let 名前 = 読み上げの名前::新規(format!("{}の枠", self.中身.題名(パネル)));
+        名前.区画として出す(ui, self.部品の識別子.with(("枠の名前", パネル)), self.置いた.矩形);
     }
 
     /// タブの帯を描き、タブバーの描画結果を返す。

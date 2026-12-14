@@ -6,6 +6,7 @@ use super::combo_full_height::全項目の高さの記憶;
 use super::combo_size_key::開いた一覧の鍵;
 use crate::measure::論理画素;
 use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と範囲選択の色};
+use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::tree::input::combo::選択肢;
 use crate::部品の描き手の差し替え::{
     取った場所, 指定された面, 見た目を変えて描く, 部品の種類, 部品の面を消す,
@@ -25,6 +26,7 @@ pub struct 検索つき選択欄型<M> {
     幅指定: Option<論理画素>,
     案内文: String,
     一覧の高さ: 論理画素,
+    読み上げの名前指定: Option<読み上げの名前>,
 }
 
 impl<M> 検索つき選択欄型<M> {
@@ -43,7 +45,14 @@ impl<M> 検索つき選択欄型<M> {
             幅指定: None,
             案内文: 既定の案内文.to_owned(),
             一覧の高さ: 既定の一覧の高さ,
+            読み上げの名前指定: None,
         }
+    }
+
+    /// 画面の読み上げの道具が、この欄を呼ぶ名前を指定する。指定しなければ名前を出さない。
+    pub fn 読み上げの名前(mut self, 名前: impl Into<String>) -> Self {
+        self.読み上げの名前指定 = Some(読み上げの名前::新規(名前));
+        self
     }
 
     /// 閉じているときの欄の幅を指定する。
@@ -80,6 +89,7 @@ impl<M> 検索つき選択欄型<M> {
             幅指定: self.幅指定,
             案内文: self.案内文,
             一覧の高さ: self.一覧の高さ,
+            読み上げの名前指定: self.読み上げの名前指定,
         }
     }
 }
@@ -105,6 +115,9 @@ impl<M: Clone> 検索つき選択欄型<M> {
         } else {
             self.欄を描く(ui, 発行した応答)
         };
+        if let Some(名前) = &self.読み上げの名前指定 {
+            名前.反応へ付ける(&結果.response, egui::WidgetType::ComboBox);
+        }
         場所.反応から入れる(
             部品の種類::選択欄,
             &結果.response,

@@ -29,6 +29,11 @@ impl 閉じるボタン {
         Self { 矩形, 反応 }
     }
 
+    /// 閉じるボタンの反応。
+    pub(super) fn 反応(&self) -> &egui::Response {
+        &self.反応
+    }
+
     /// 閉じるボタンの矩形。
     pub(super) fn 矩形(&self) -> egui::Rect {
         self.矩形

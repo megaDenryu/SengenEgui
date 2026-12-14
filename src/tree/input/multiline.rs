@@ -62,6 +62,12 @@ impl<M> 複数行テキスト入力型<M> {
         self
     }
 
+    /// 画面の読み上げの道具が、この欄を呼ぶ名前を指定する。指定しなければ案内文が名前になる。
+    pub fn 読み上げの名前(mut self, 名前: impl Into<String>) -> Self {
+        self.共通.読み上げの名前を指定する(名前.into());
+        self
+    }
+
     /// 未入力のときに淡色で表示する案内文を設定する。
     pub fn 案内文(mut self, 案内: impl Into<String>) -> Self {
         self.共通.案内文を指定する(案内.into());
