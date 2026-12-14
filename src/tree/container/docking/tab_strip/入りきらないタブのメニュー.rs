@@ -5,8 +5,11 @@ use super::super::タブを足す印を描く;
 use super::super::枠の描き手def::枠の描き手;
 use super::{タブの出来事, タブの帯, タブを足すボタンの幅};
 use super::入りきらないタブの扱いdef::タブの帯の入りきらない子の扱い;
+use crate::measure::論理画素;
 use crate::panel_layout::{パネルの識別子, 枠};
 use crate::theme::押せる部品の上のカーソル;
+use crate::tree::container::末尾をまとめる詰め込みdef::末尾をまとめる詰め込み;
+use crate::tree::container::置き終えた位置def::置き終えた位置;
 
 const まとめたメニューの印: &str = "…";
 
@@ -26,23 +29,21 @@ impl<'描画, M, P: パネルの識別子> タブの帯<'描画, M, P> {
             .iter()
             .map(|パネル| self.タブを作る(パネル, self.矩形.left(), タブの矩形).幅を測る(ui, ui.painter()))
             .collect();
-        let 全部の幅 = 幅list.iter().enumerate().fold(0.0, |合計, (番号, 幅)| {
-            合計 + 幅 + if 番号 > 0 { 間隔 } else { 0.0 }
-        });
-        if 全部の幅 <= 使える幅 {
-            return 全部の数;
-        }
-        let mut 使った幅 = 0.0;
-        let mut 数 = 0;
+        let mut 右端 = 0.0;
+        let mut 置き終えた位置list = Vec::with_capacity(幅list.len());
         for (番号, 幅) in 幅list.into_iter().enumerate() {
-            let 次の幅 = 使った幅 + if 番号 > 0 { 間隔 } else { 0.0 } + 幅;
-            if 次の幅 + タブを足すボタンの幅 > 使える幅 {
-                break;
-            }
-            使った幅 = 次の幅;
-            数 = 番号 + 1;
+            右端 += if 番号 > 0 { 間隔 } else { 0.0 } + 幅;
+            let 位置 = 論理画素::生成する(右端);
+            置き終えた位置list.push(置き終えた位置 {
+                子の終わり: 位置,
+                次に置く位置: 位置,
+            });
         }
-        数
+        末尾をまとめる詰め込み {
+            末尾のボタンの幅: 論理画素::生成する(タブを足すボタンの幅),
+            使える幅: 論理画素::生成する(使える幅),
+        }
+        .calc並べる数(&置き終えた位置list)
     }
 
     // 並べなかったタブを、「…」のボタンで開くメニューへまとめて描き、メニューの項目を押した出来事を返す。ボタンは矩形に置く。

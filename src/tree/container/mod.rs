@@ -53,6 +53,10 @@ mod 順に並べた子の見積もり;
 mod 並べる容器の中の子def;
 #[path = "並べた長さdef.rs"]
 mod 並べた長さdef;
+#[path = "置き終えた位置def.rs"]
+mod 置き終えた位置def;
+#[path = "末尾をまとめる詰め込みdef.rs"]
+mod 末尾をまとめる詰め込みdef;
 #[path = "横にスクロールさせる領域def.rs"]
 mod 横にスクロールさせる領域def;
 

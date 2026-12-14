@@ -6,8 +6,10 @@
 use super::super::メニューを開くボタンを描く::メニューを開くボタンを描く;
 use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素, 長さの上限};
 use crate::tree::container::並べた長さdef::並べた長さ;
+use crate::tree::container::置き終えた位置def::置き終えた位置;
 use crate::tree::container::並べる容器の中の子def::{並べる容器の中の子の見積もり, 子を置く向き};
 use crate::tree::container::並べる軸def::並べる軸;
+use crate::tree::container::末尾をまとめる詰め込みdef::末尾をまとめる詰め込み;
 use crate::tree::container::順に並べた子の見積もり::順に並べた子;
 use crate::tree::input::文字だけのボタンを見積もる;
 use crate::tree::{ノード, 大きさを見積もる材料, 子を順に描画する};
@@ -80,22 +82,21 @@ fn 並べる子の数<M>(
         };
         見積もりlist.push(見積もり);
     }
-    let mut 全部 = 並べた長さ::new(並べる軸::横, 材料.部品の間隔());
-    見積もりlist.iter().for_each(|見積もり| 全部.足す(*見積もり));
-    if 全部.主軸の長さ() <= 使える幅 {
-        return 子一覧.len();
-    }
     let 大きさの見積もり::大きさ(メニューのボタン) = 文字だけのボタンを見積もる(材料, まとめたメニューの文字) else {
         return 子一覧.len();
     };
     let mut 並べた = 並べた長さ::new(並べる軸::横, 材料.部品の間隔());
-    let mut 数 = 0;
-    for (番号, 見積もり) in 見積もりlist.into_iter().enumerate() {
+    let mut 置き終えた位置list = Vec::with_capacity(見積もりlist.len());
+    for 見積もり in 見積もりlist {
         並べた.足す(見積もり);
-        if 並べた.次に置く位置() + メニューのボタン.横 > 使える幅 {
-            break;
-        }
-        数 = 番号 + 1;
+        置き終えた位置list.push(置き終えた位置 {
+            子の終わり: 並べた.主軸の長さ(),
+            次に置く位置: 並べた.次に置く位置(),
+        });
     }
-    数
+    末尾をまとめる詰め込み {
+        末尾のボタンの幅: メニューのボタン.横,
+        使える幅,
+    }
+    .calc並べる数(&置き終えた位置list)
 }
