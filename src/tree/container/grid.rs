@@ -9,6 +9,10 @@ use crate::tree::ノード;
 mod 格子の見積もり;
 #[path = "grid/格子の子の範囲.rs"]
 mod 格子の子の範囲;
+#[path = "grid/格子の入りきらない子の扱いdef.rs"]
+mod 格子の入りきらない子の扱いdef;
+
+use 格子の入りきらない子の扱いdef::格子の入りきらない子の扱い;
 
 /// 格子型とは、子を列数で折り返して表の形に並べる容器の記述のことである。
 pub struct 格子型<M> {
@@ -19,6 +23,7 @@ pub struct 格子型<M> {
     列の間隔指定: Option<論理画素>,
     行の間隔指定: Option<論理画素>,
     列の最大幅指定: Option<論理画素>,
+    入りきらない子の扱い: 格子の入りきらない子の扱い,
 }
 
 impl<M> 格子型<M> {
@@ -31,6 +36,7 @@ impl<M> 格子型<M> {
             列の間隔指定: None,
             行の間隔指定: None,
             列の最大幅指定: None,
+            入りきらない子の扱い: 格子の入りきらない子の扱い::切り取る,
         }
     }
 
@@ -65,6 +71,17 @@ impl<M: Clone> 格子型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
+        if self.横にスクロールするか() {
+            return egui::ScrollArea::horizontal()
+                .id_salt(format!("{}の横スクロール", self.識別子))
+                .show(ui, |内側| self.格子を描く(内側, 発行した応答))
+                .inner;
+        }
+        self.格子を描く(ui, 発行した応答)
+    }
+
+    // egui の格子を置き、子を列数で折り返して並べる。
+    fn 格子を描く(&self, ui: &mut egui::Ui, 発行した応答: &mut Vec<M>) -> egui::Response {
         let 既定の間隔 = ui.spacing().item_spacing;
         let 間隔 = egui::vec2(
             self.列の間隔指定
@@ -104,6 +121,7 @@ impl<M: 'static> 格子型<M> {
             列の間隔指定: self.列の間隔指定,
             行の間隔指定: self.行の間隔指定,
             列の最大幅指定: self.列の最大幅指定,
+            入りきらない子の扱い: self.入りきらない子の扱い,
         }
     }
 }

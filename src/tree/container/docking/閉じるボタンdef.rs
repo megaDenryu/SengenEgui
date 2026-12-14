@@ -4,7 +4,7 @@ use crate::theme::押せる部品の上のカーソル;
 use crate::部品の描き手の差し替え::部品の状態;
 
 /// 閉じるボタンの幅。
-const 幅: f32 = 18.0;
+pub(super) const 閉じるボタンの幅: f32 = 18.0;
 const 地の大きさ: f32 = 16.0;
 const 地の角丸: f32 = 3.0;
 
@@ -24,7 +24,7 @@ impl 閉じるボタン {
         帯の矩形: egui::Rect,
     ) -> Self {
         let 矩形 =
-            egui::Rect::from_min_size(題名の矩形.right_top(), egui::vec2(幅, 題名の矩形.height()));
+            egui::Rect::from_min_size(題名の矩形.right_top(), egui::vec2(閉じるボタンの幅, 題名の矩形.height()));
         let 反応 = ui.interact(矩形.intersect(帯の矩形), 識別子, egui::Sense::click());
         Self { 矩形, 反応 }
     }

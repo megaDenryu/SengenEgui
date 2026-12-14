@@ -3,14 +3,17 @@
 
 use super::パネルを並べる型;
 use super::枠の描き手def::枠の描き手;
+use super::tab_strip::タブの帯の入りきらない子の扱い;
 use crate::theme::押せる部品の上のカーソル;
 use crate::tree::input::選択肢;
 
 pub(super) type 候補を作る関数<M, P> = dyn Fn(&P) -> Vec<選択肢<M>>;
 
+// タブを足す候補とは、「+」の候補と説明の組であり、タブの帯に入りきらないタブの扱いも一緒に持つ。
 pub(super) struct タブを足す候補<M, P> {
     候補を作る: Option<Box<候補を作る関数<M, P>>>,
     説明: Option<String>,
+    pub(super) 入りきらないタブの扱い: タブの帯の入りきらない子の扱い, // 「+」と同じく全部の帯に当たる指定を一緒に運ぶ(帯へ渡す参照を増やさないため)
 }
 
 impl<M, P> タブを足す候補<M, P> {
@@ -18,6 +21,7 @@ impl<M, P> タブを足す候補<M, P> {
         Self {
             候補を作る: None,
             説明: None,
+            入りきらないタブの扱い: タブの帯の入りきらない子の扱い::切り取る,
         }
     }
 
@@ -62,7 +66,7 @@ impl<M, P> タブを足す候補<M, P> {
         内側.set_clip_rect(矩形.intersect(ui.clip_rect()));
         let ボタン = 内側
             .add_enabled_ui(!候補.is_empty(), |ui| {
-                super::タブを足す印を描く::ボタンを描く(ui, 矩形, 描き手)
+                super::タブを足す印を描く::ボタンを描く(ui, 矩形, 描き手, "+")
             })
             .inner;
         押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(&内側, &ボタン);

@@ -10,7 +10,7 @@ use super::tab_strip::タブの出来事;
 use super::枠の寸法def::枠の寸法;
 use super::枠の描き手def::枠の描き手;
 use super::置いたタブdef::置いたタブ;
-use super::閉じるボタンdef::閉じるボタン;
+use super::閉じるボタンdef::{閉じるボタン, 閉じるボタンの幅};
 use crate::icon::アイコン;
 use crate::panel_layout::パネルの識別子;
 use crate::tree::読み上げの名前def::読み上げの名前;
@@ -89,6 +89,13 @@ impl<'描画, P: パネルの識別子> 一つのタブ<'描画, P> {
                     || 閉じるボタン.ポインタが乗っているか(),
             },
         }
+    }
+
+    /// タブの幅。アイコンと題名と閉じるボタンを含み、左端の位置に左右されない。描くときの右端から左端を引いた幅と同じである。
+    pub(super) fn 幅を測る(&self, ui: &egui::Ui, 描き手: &egui::Painter) -> f32 {
+        let 題名 = self.題名を配置する(ui, 描き手);
+        let アイコンの幅 = tab_icon::占める幅(ui, self.アイコン);
+        self.閉じるボタンを除いた幅(アイコンの幅, &題名) + 閉じるボタンの幅
     }
 
     /// 枠の描き手が決めた寸法。タブは寸法を持たず、枠の描き手へ聞く。
