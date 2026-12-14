@@ -1,6 +1,7 @@
 //! ノードの直和型と描画。族ごとの列挙を枝に持ち、描画と写像は族へ委譲する。
 
 use crate::measure::論理画素;
+use crate::tree::余白と区切り線の長さ::{calc余白が主軸に占める長さ, 区切り線が主軸に占める長さ};
 use crate::tree::{
     attach::付け足し, container::容器, display::表示の部品, input::入力の部品,
     invisible::見えない部品,
@@ -40,10 +41,12 @@ impl<M: Clone> ノード<M> {
             Self::付け足し(中身) => 中身.描画する(ui, 発行した応答),
             Self::見えない(中身) => 中身.描画する(ui, 発行した応答),
             Self::余白(量) => {
-                ui.add_space(量.eguiへ渡す値());
+                ui.add_space(calc余白が主軸に占める長さ(*量).eguiへ渡す値());
                 ui.response()
             }
-            Self::区切り線 => ui.separator(),
+            Self::区切り線 => ui.add(
+                egui::Separator::default().spacing(区切り線が主軸に占める長さ.eguiへ渡す値()),
+            ),
             Self::無し => ui.response(),
         }
     }

@@ -7,6 +7,7 @@ use crate::measure::{大きさの見積もり, 縦横の論理画素, 置ける�
 use crate::tree::container::layout::{寄せ, 積む向き};
 use crate::tree::container::stack_remaining::残りを渡して描く;
 use crate::tree::container::並べる軸def::並べる軸;
+use crate::tree::container::並べる容器の中の子def::子を置く向き;
 use crate::tree::container::並べ方の共通の指定def::{
     並べ方の共通の指定, 並べ方の共通の指定のメソッドを足す
 };
@@ -90,7 +91,7 @@ impl<M> 縦積み型<M> {
         self.共通.枠と幅を適用して見積もる(材料, 範囲, |内側の範囲| {
             let 中身 = 順に並べた子 {
                 子一覧: &self.共通.子一覧,
-                軸: 並べる軸::縦,
+                向き: 子を置く向き::縦,
                 残りを渡す子: self.残りの高さを渡す子,
             }
             .見積もる(&子の材料, 内側の範囲);

@@ -75,6 +75,11 @@ impl 行の送り {
         self.位置.x = 矩形.right() + self.間隔.x;
     }
 
+    // 子を置く前の行の高さ。子を描く矩形の高さである。
+    pub(super) const fn 一行の高さ(&self) -> f32 {
+        self.一行の高さ
+    }
+
     pub(super) const fn 使用範囲(&self) -> egui::Rect {
         self.使用範囲
     }

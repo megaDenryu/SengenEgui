@@ -10,6 +10,7 @@ use crate::style::スタイル;
 use crate::tree::container::layout::{寄せ, 積む向き};
 use crate::tree::container::stack_remaining::残りを渡して描く;
 use crate::tree::container::並べる軸def::並べる軸;
+use crate::tree::container::並べる容器の中の子def::子を置く向き;
 use crate::tree::container::並べ方の共通の指定def::{
     並べ方の共通の指定, 並べ方の共通の指定のメソッドを足す
 };
@@ -147,9 +148,10 @@ impl<M> 横並び型<M> {
         let 子の寄せ = self.子の寄せ(行の高さ);
         let 子の材料 = 材料.to並びの中の材料(積む向き::横.配置を決める(子の寄せ));
         self.共通.枠と幅を適用して見積もる(材料, 範囲, |内側の範囲| {
+            let 区切り線の高さ = 積む向き::行の初めの高さ(材料.押せる部品の最小の高さ(), 行の高さ);
             let 大きさの見積もり::大きさ(中身) = (順に並べた子 {
                 子一覧: &self.共通.子一覧,
-                軸: 並べる軸::横,
+                向き: 子を置く向き::横 { 区切り線の高さ },
                 残りを渡す子: self.残りの幅を渡す子,
             })
             .見積もる(&子の材料, 内側の範囲) else {

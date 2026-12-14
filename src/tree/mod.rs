@@ -53,6 +53,8 @@ mod 大きさを見積もる材料def;
 mod 入りきらない子の扱いkind;
 #[path = "文字の折り返し方kind.rs"]
 mod 文字の折り返し方kind;
+#[path = "余白と区切り線の長さ.rs"]
+mod 余白と区切り線の長さ;
 #[path = "読み上げの名前def.rs"]
 pub(crate) mod 読み上げの名前def;
 pub(crate) mod typing_parts;
