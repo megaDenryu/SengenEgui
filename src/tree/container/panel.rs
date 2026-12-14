@@ -5,7 +5,7 @@
 //! 縁のパネルの幅・高さは egui が識別子ごとに内部保持し、既定の値は最初のフレームだけに効く。範囲は毎フレーム効く（`panel_size` 参照）。
 //! 装飾の枠系の項目は、egui のパネルの既定の枠（テーマの地の色と既定の内余白）へ上書きする。指定の無い項目は既定のまま残る。
 //! 縁のパネルは Ui の中に置く(`show_inside`)ため、egui の `available_rect` を縮めない。浮かぶ物を置ける領域からパネルを除くため、
-//! 縁のパネルを置いた後に、残りの矩形を書く(`パネルを置いた後の残り`)。
+//! 画面の縁に付くパネル(`縁の種類::画面の縁に付くか`)を置いた後に、残りの矩形で浮かぶ物の領域を狭める(`パネルを置いた後の残り`)。
 
 use std::rc::Rc;
 
@@ -94,24 +94,18 @@ impl<M: Clone> パネル型<M> {
             .枠の指定を重ねる(種類.既定の枠(ui.style()), ui.visuals());
         let 反応 = match 種類 {
             縁の種類::左右(側) => {
-                let 反応 = self
-                    .大きさの指定
+                self.大きさの指定
                     .左右のパネルを作る(側, egui::Id::new(&self.識別子))
                     .frame(枠)
                     .show_inside(ui, 中身を描く)
-                    .response;
-                パネルを置いた後の残り::縁のパネルを置いた後に書く(ui);
-                反応
+                    .response
             }
             縁の種類::上下(側) => {
-                let 反応 = self
-                    .大きさの指定
+                self.大きさの指定
                     .上下のパネルを作る(側, egui::Id::new(&self.識別子))
                     .frame(枠)
                     .show_inside(ui, 中身を描く)
-                    .response;
-                パネルを置いた後の残り::縁のパネルを置いた後に書く(ui);
-                反応
+                    .response
             }
             縁の種類::中央 => {
                 egui::CentralPanel::default()
@@ -120,6 +114,9 @@ impl<M: Clone> パネル型<M> {
                     .response
             }
         };
+        if 種類.画面の縁に付くか(ui, 反応.rect) {
+            パネルを置いた後の残り::今の描画の矩形を狭める(ui.ctx(), ui.available_rect_before_wrap());
+        }
         self.装飾値
             .辺の線と破線の枠を描く(ui.painter(), 反応.rect, ui.visuals());
         反応
