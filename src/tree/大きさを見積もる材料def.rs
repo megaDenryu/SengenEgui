@@ -120,6 +120,42 @@ impl 大きさを見積もる材料 {
         self.calc並べた文字の大きさ(文字, 装飾, egui::TextStyle::Button, 折り返し方, 折り返す幅)
     }
 
+    /// 数の欄の桁数を決める、物理画素1つ分の論理画素の長さ。egui の `InputState::aim_radius` と同じ値である。
+    pub(crate) fn 物理画素1つの長さ(&self) -> 論理画素 {
+        論理画素::生成する(1.0 / self.eguiの本体.pixels_per_point())
+    }
+
+    /// 複数行テキスト入力の文字を、egui の `TextEdit` と同じ組み方(`LayoutJob::simple`)で並べた大きさを計算する。
+    /// 折り返す幅は、文字を並べる幅の上限である。
+    pub(crate) fn calcテキスト入力の文字の大きさ(
+        &self,
+        文字: &str,
+        書体: &egui::FontId,
+        折り返す幅: 論理画素,
+    ) -> 縦横の論理画素 {
+        let 組み方 = egui::text::LayoutJob::simple(
+            文字.to_owned(),
+            書体.clone(),
+            egui::Color32::PLACEHOLDER,
+            折り返す幅.eguiへ渡す値(),
+        );
+        let 並べた文字 = self.eguiの本体.fonts(|書体の表| 書体の表.layout_job(組み方));
+        縦横の論理画素::eguiの大きさから作る(並べた文字.size())
+    }
+
+    /// 書体の種類を指定して並べた文字の大きさを計算する。数値入力のように、`calc文字の大きさ` と `calcボタンの文字の大きさ` の書体と違う書体の文字に使う。
+    /// 折り返す幅は、文字を並べる幅の上限である。上限無しなら折り返さない幅で並べる。
+    pub(crate) fn calc書体の種類を指定した文字の大きさ(
+        &self,
+        文字: &str,
+        装飾: &スタイル,
+        基準の書体: egui::TextStyle,
+        折り返し方: 文字の折り返し方Kind,
+        折り返す幅: 長さの上限,
+    ) -> 縦横の論理画素 {
+        self.calc並べた文字の大きさ(文字, 装飾, 基準の書体, 折り返し方, 折り返す幅)
+    }
+
     fn calc並べた文字の大きさ(
         &self,
         文字: &str,
