@@ -23,16 +23,22 @@ impl スタイル {
     /// どちらも無ければボタンの文字の書体）。部品の大きさより先に決まる値であり、ボタンの高さを求める式の入力になる。
     /// 丸め方は `calc書体の物理画素へ丸めた1行の高さ` と同じである。
     pub(crate) fn 文字の1行の高さ(&self, ui: &egui::Ui) -> 論理画素 {
+        calc書体の物理画素へ丸めた1行の高さ(ui, &self.ボタンの文字の書体(ui.style()))
+    }
+
+    /// この装飾で描くボタンの文字の書体。等幅の指定なら等幅の書体、そうでなければボタンの文字の書体であり、文字サイズの指定があればその大きさにする。
+    /// 描くときの `文字の1行の高さ` と、描く前に大きさを見積もるときが、同じ書体を読むために使う。
+    pub(crate) fn ボタンの文字の書体(&self, 様式: &egui::Style) -> egui::FontId {
         let 文字の様式 = if self.等幅 == Some(true) {
             egui::TextStyle::Monospace
         } else {
             egui::TextStyle::Button
         };
-        let mut 書体 = 文字の様式.resolve(ui.style());
+        let mut 書体 = 文字の様式.resolve(様式);
         if let Some(大きさ) = self.文字サイズ {
             書体.size = 大きさ.eguiへ渡す値();
         }
-        calc書体の物理画素へ丸めた1行の高さ(ui, &書体)
+        書体
     }
 
     fn 文字の飾りを適用する(&self, 文字: egui::RichText) -> egui::RichText {
