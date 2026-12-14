@@ -7,7 +7,7 @@ use std::hash::{Hash, Hasher};
 
 use crate::icon::render;
 use crate::icon::table;
-use crate::measure::論理画素;
+use crate::measure::{縦横の論理画素, 論理画素};
 use crate::texture::{画素の並びの不正, 登録したテクスチャの参照};
 
 /// アイコンとは、SVG の本文から描く、色を持たない形の絵のことである。
@@ -37,6 +37,26 @@ impl アイコン {
         大きさ: 論理画素,
     ) -> Result<登録したテクスチャの参照, アイコンの不正> {
         table::テクスチャを得る(eguiの本体, *self, 大きさ)
+    }
+
+    /// 描くと画面に出る大きさを、描かずに求める。論理の大きさの正方形へ、縦横比を保って収めた大きさである(テクスチャの画素の寸法を正方形へ収める、egui の画像の式と同じ)。
+    /// SVG の寸法だけを読み、テクスチャは作らず、egui の記憶へ書かない。SVG が読めなければ、描くときと同じく読めない理由を返す。
+    pub(crate) fn 収めた論理の大きさ(
+        &self,
+        大きさ: 論理画素,
+        表示倍率: f32,
+    ) -> Result<縦横の論理画素, アイコンの不正> {
+        let 寸法 = render::描く寸法(self.本文, render::長辺の画素の個数(大きさ, 表示倍率))?;
+        let 辺 = 大きさ.eguiへ渡す値();
+        let (幅, 高さ) = (
+            <f32 as egui::emath::Numeric>::from_f64(f64::from(寸法.幅())),
+            <f32 as egui::emath::Numeric>::from_f64(f64::from(寸法.高さ())),
+        );
+        let 倍率 = (辺 / 幅).min(辺 / 高さ);
+        Ok(縦横の論理画素::生成する(
+            論理画素::生成する(幅 * 倍率),
+            論理画素::生成する(高さ * 倍率),
+        ))
     }
 
     pub(crate) fn 本文(&self) -> &'static str {

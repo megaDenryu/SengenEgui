@@ -102,11 +102,7 @@ pub(super) fn テクスチャを得る(
     アイコン: アイコン,
     大きさ: 論理画素,
 ) -> Result<登録したテクスチャの参照, アイコンの不正> {
-    let 画素の個数 = <u32 as egui::emath::Numeric>::from_f64(
-        (f64::from(大きさ.eguiへ渡す値()) * f64::from(eguiの本体.pixels_per_point()))
-            .round()
-            .max(1.0),
-    );
+    let 画素の個数 = render::長辺の画素の個数(大きさ, eguiの本体.pixels_per_point());
     // 注意: egui の記憶域の錠を持ったままテクスチャを登録しない。登録は egui の本体の内部の錠を取るため、記憶域からは表への共有の参照だけを取り出して錠を手放す。
     let 表 = 表を取り出す(eguiの本体);
     let mut 表の中 = 表.lock().unwrap_or_else(PoisonError::into_inner);
