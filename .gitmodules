@@ -1,0 +1,7 @@
+# .claude/GlobalAI は update = none にしてある。SengenEgui を git 依存で使う側の cargo が、サブモジュールまで再帰で取り、非公開の GlobalAI まで取りに行かないようにするためである。
+# 取り込むときは、リポジトリのルートで git submodule update --init --checkout .claude/GlobalAI を実行する(GlobalAI の規約 GlobalAIをサブモジュールで持つとき)。
+[submodule ".claude/GlobalAI"]
+	path = .claude/GlobalAI
+	url = https://github.com/megaDenryu/GlobalAI.git
+	branch = main
+	update = none
