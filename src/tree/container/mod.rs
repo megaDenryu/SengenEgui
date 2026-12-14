@@ -31,6 +31,18 @@ mod wrapping;
 mod 最大指定で絞る;
 #[path = "横並びの行の高さ.rs"]
 mod 横並びの行の高さ;
+#[path = "並べる軸def.rs"]
+mod 並べる軸def;
+#[path = "並べ方の共通の指定def.rs"]
+mod 並べ方の共通の指定def;
+#[path = "縦積みdef.rs"]
+mod 縦積みdef;
+#[path = "横並びdef.rs"]
+mod 横並びdef;
+#[path = "折り返す横並びdef.rs"]
+mod 折り返す横並びdef;
+#[path = "順に並べた子の見積もり.rs"]
+mod 順に並べた子の見積もり;
 
 pub use anchored_overlay::矩形の近くに重ねる領域型;
 pub use available_size::使える大きさから組む型;
@@ -53,6 +65,9 @@ pub use panel_side::パネルの位置;
 pub use ratio_place::割合の矩形へ置く型;
 pub use scroll::{スクロールの向き, スクロール型};
 pub use stack::積み型;
+pub use 縦積みdef::縦積み型;
+pub use 横並びdef::横並び型;
+pub use 折り返す横並びdef::折り返す横並び型;
 pub use tabs::タブ列型;
 pub use virtual_list::仮想列型;
 pub use visible_rows::見えている行の範囲;
@@ -136,7 +151,7 @@ impl<M> 容器<M> {
         範囲: 置ける範囲,
     ) -> 大きさの見積もり {
         match self {
-            Self::積み(_) => 大きさの見積もり::見積もれない,
+            Self::積み(中身) => 中身.大きさを見積もる(材料, 範囲),
             Self::スクロール(中身) => 中身.大きさを見積もる(材料, 範囲),
             Self::仮想列(中身) => 中身.大きさを見積もる(材料, 範囲),
             Self::折り畳み見出し(_) => 大きさの見積もり::見積もれない,
