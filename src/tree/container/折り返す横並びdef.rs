@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::container::layout::{寄せ, 積む向き};
-use crate::tree::container::wrapping::{子の配置, 折り返した子を見積もる, 折り返して描く};
+use crate::tree::container::wrapping::{子の配置, 折り返して並べる子を見積もる, 折り返して描く};
 use crate::tree::container::並べ方の共通の指定def::{
     並べ方の共通の指定, 並べ方の共通の指定のメソッドを足す
 };
@@ -56,7 +56,7 @@ impl<M: Clone> 折り返す横並び型<M> {
     fn 並べる(&self, ui: &mut egui::Ui, 発行した応答: &mut Vec<M>) -> egui::Response {
         let 寄せ = self.共通.寄せ指定;
         let 配置 = 積む向き::折り返す横.配置を決める(寄せ);
-        let 大きさ = 積む向き::行の初めの大きさ(ui, None);
+        let 大きさ = 積む向き::calc行の初期の大きさ(ui, None);
         ui.allocate_ui_with_layout(大きさ, 配置, |内側| {
             self.共通.幅を適用する(内側);
             if 寄せ.子の大きさで折り返せるか() {
@@ -80,10 +80,10 @@ impl<M> 折り返す横並び型<M> {
         if !self.共通.寄せ指定.子の大きさで折り返せるか() {
             return 大きさの見積もり::見積もれない;
         }
-        let 一行の高さ = 積む向き::行の初めの高さ(材料.押せる部品の最小の高さ(), None);
+        let 一行の高さ = 積む向き::calc行の初期の高さ(材料.押せる部品の最小の高さ(), None);
         self.共通.枠と幅を適用して見積もる(材料, 範囲, |中身の材料, 内側の範囲| {
             let 子の材料 = 中身の材料.to並びの中の材料(子の配置());
-            折り返した子を見積もる(
+            折り返して並べる子を見積もる(
                 &self.共通.子一覧,
                 &子の材料,
                 内側の範囲,
