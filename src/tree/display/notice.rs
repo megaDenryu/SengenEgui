@@ -1,4 +1,4 @@
-//! 一定時間で消える通知。画面の下の中央に、他の部品の上へ重ねて文を出し、表示する長さが過ぎたら消す。
+//! 一定時間で消える通知。浮かぶ物を置ける領域の下の中央に、他の部品の上へ重ねて文を出し、表示する長さが過ぎたら消す。
 //! 複数の通知を渡すと、渡した順に上から縦に並べ、通知ごとに表示の時間を数えて過ぎたものから消す。
 //! 続けて出た通知が、前の通知を読む前に置き換えないためである。
 //!
@@ -13,11 +13,12 @@ use std::time::Duration;
 use crate::layer::重なりの層;
 use crate::measure::{画素, 大きさの見積もり, 論理画素};
 use crate::style::スタイル;
+use crate::tree::container::浮かぶ物を置ける領域;
 
 pub use super::notice_item::{並べる通知, 通知の回};
 
 const 既定の表示する長さ: Duration = Duration::from_secs(3);
-const 画面の下端からの間隔: 論理画素 = 画素(18.0);
+const 領域の下端からの間隔: 論理画素 = 画素(18.0);
 
 /// 一定時間で消える通知型とは、並べる通知の列と、表示する長さの記述のことである。
 pub struct 一定時間で消える通知型 {
@@ -74,11 +75,14 @@ impl 一定時間で消える通知型 {
         let 枠 = self
             .装飾値
             .枠の指定を重ねる(egui::Frame::popup(ui.style()), ui.visuals());
+        let 領域 = 浮かぶ物を置ける領域::残りの範囲から取る(ui.ctx()).矩形();
         egui::Area::new(egui::Id::new(("一定時間で消える通知", &self.識別子)))
-            .anchor(
-                egui::Align2::CENTER_BOTTOM,
-                egui::vec2(0.0, -画面の下端からの間隔.eguiへ渡す値()),
-            )
+            .pivot(egui::Align2::CENTER_BOTTOM)
+            .fixed_pos(egui::pos2(
+                領域.center().x,
+                領域.bottom() - 領域の下端からの間隔.eguiへ渡す値(),
+            ))
+            .constrain_to(領域)
             .order(重なりの層::吹き出しとお知らせ.eguiへ渡す順位())
             .interactable(false)
             .show(ui.ctx(), |内側| {

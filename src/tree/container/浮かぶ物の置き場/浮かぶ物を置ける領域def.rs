@@ -1,0 +1,84 @@
+//! 浮かぶ物を置ける領域。egui がパネルを置いた後の残りの範囲から取る。
+
+use super::{浮かぶ物の基準, 置き場所の候補::候補を作る};
+
+/// 浮かぶ物を置ける領域とは、画面から固定したツールバーとパネルを除いた、浮かぶ物を置いてよい範囲のことである。
+/// egui がパネルを置いた後に返す残りの範囲から取り、前の描画の値を覚えない。
+/// 注意: 取る時点までに描いたパネルだけが除かれる。浮かぶ物は、パネルを描いた後に描く順で使う。
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct 浮かぶ物を置ける領域 {
+    矩形: egui::Rect,
+}
+
+impl 浮かぶ物を置ける領域 {
+    /// egui の残りの範囲から取る。パネルが画面を使い切った回は、置く場所を失わないよう画面の全体を領域にする。
+    pub(crate) fn 残りの範囲から取る(eguiの本体: &egui::Context) -> Self {
+        let 残り = eguiの本体.available_rect();
+        let 矩形 = if 残り.is_positive() {
+            残り
+        } else {
+            eguiの本体.screen_rect()
+        };
+        Self { 矩形 }
+    }
+
+    /// 領域の矩形。
+    pub(crate) fn 矩形(self) -> egui::Rect {
+        self.矩形
+    }
+
+    /// 領域の中央の点。
+    pub(crate) fn 中央(self) -> egui::Pos2 {
+        self.矩形.center()
+    }
+
+    /// 矩形を、領域の内側へ平行移動する。領域より大きい軸は、領域の左か上に合わせる。
+    pub(crate) fn 収める(self, 矩形: egui::Rect) -> egui::Rect {
+        let 左 = (self.矩形.max.x - 矩形.width()).min(矩形.min.x).max(self.矩形.min.x);
+        let 上 = (self.矩形.max.y - 矩形.height()).min(矩形.min.y).max(self.矩形.min.y);
+        egui::Rect::from_min_size(egui::pos2(左, 上), 矩形.size())
+    }
+
+    // 矩形が領域の内側に収まっているか。
+    fn 収まるか(self, 矩形: egui::Rect) -> bool {
+        self.矩形.contains_rect(矩形)
+    }
+
+    /// 基準の近くに、大きさの浮かぶ物を置く矩形を決める。
+    pub(crate) fn 基準から置く(self, 基準: 浮かぶ物の基準, 大きさ: egui::Vec2) -> egui::Rect {
+        match 基準 {
+            浮かぶ物の基準::ポインタの位置(位置) => {
+                self.点の近くに置く(位置.eguiの位置へ渡す値(), 大きさ, None)
+            }
+            浮かぶ物の基準::部品の矩形(矩形) => {
+                let 部品 = 矩形.eguiへ渡す値();
+                self.点の近くに置く(部品.left_top(), 大きさ, Some(部品))
+            }
+            浮かぶ物の基準::領域の中央 => {
+                self.点の近くに置く(self.中央() - 大きさ * 0.5, 大きさ, None)
+            }
+        }
+    }
+
+    /// 点の近くに、浮かぶ物を置く矩形を決める。避ける矩形が無ければ点を左上にして開く候補から、あれば避ける矩形の外へ開く候補から選ぶ(候補の並びは `候補を作る`)。
+    /// 領域に収まる候補の最初を採る。収まる候補が無いときは、候補を領域へ寄せた結果のうち、避ける矩形と重ならない最初を採り、
+    /// それも無ければ第1候補を領域へ寄せる。
+    pub(crate) fn 点の近くに置く(
+        self,
+        点: egui::Pos2,
+        大きさ: egui::Vec2,
+        避ける矩形: Option<egui::Rect>,
+    ) -> egui::Rect {
+        let 候補 = 候補を作る(点, 大きさ, 避ける矩形);
+        候補
+            .into_iter()
+            .find(|矩形| self.収まるか(*矩形))
+            .or_else(|| {
+                候補
+                    .into_iter()
+                    .map(|矩形| self.収める(矩形))
+                    .find(|矩形| 避ける矩形.is_none_or(|避ける| !避ける.intersects(*矩形)))
+            })
+            .unwrap_or_else(|| self.収める(候補[0]))
+    }
+}

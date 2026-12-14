@@ -27,6 +27,10 @@ mod virtual_list;
 mod visible_rows;
 mod window;
 mod wrapping;
+#[path = "ウィンドウの開く場所def.rs"]
+mod ウィンドウの開く場所def;
+#[path = "浮かぶ物の置き場/mod.rs"]
+mod 浮かぶ物の置き場;
 #[path = "最大指定で絞る.rs"]
 mod 最大指定で絞る;
 #[path = "横並びの行の高さ.rs"]
@@ -57,6 +61,8 @@ pub use grid::格子型;
 pub use layout::積む向き;
 pub use menu::{メニューバー型, メニュー型};
 pub use modal::モーダル型;
+pub use 浮かぶ物の置き場::浮かぶ物の基準;
+pub(crate) use 浮かぶ物の置き場::浮かぶ物を置ける領域;
 pub use overlay::{
     ポインタが止まると隠す指定, ポインタが止まると隠す組, 重ねる位置, 重ね型
 };

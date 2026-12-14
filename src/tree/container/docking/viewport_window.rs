@@ -127,6 +127,7 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
         let mut 開いているか = true;
         let 描いた = egui::Window::new(self.中身.最初の枠の題名(self.ウインドウ.木()))
             .id(self.部品.eguiの識別子().with(("重ねたウインドウ", 番号)))
+            .order(crate::layer::重なりの層::浮かぶウィンドウ.eguiへ渡す順位())
             .default_pos(位置と大きさ.外側の左上().eguiの位置へ渡す値())
             .default_size(位置と大きさ.中の大きさ().eguiへ渡す値())
             .open(&mut 開いているか)
