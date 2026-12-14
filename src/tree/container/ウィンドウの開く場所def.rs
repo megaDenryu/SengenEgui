@@ -120,7 +120,7 @@ fn 子から見積もる<M>(
 // そのため、egui 0.32.3 の `containers/window.rs` の式(題の文字の行の高さと押せる部品の最小の高さの大きいほうに、枠線の太さと枠の内側の余白の縦の和を足す)を、
 // 同じ値で書き写している。egui を上げるときは、この式との食い違いを確かめる。
 fn 題の行の高さ(材料: &大きさを見積もる材料, 枠: &egui::Frame, 様式: &egui::Style) -> 論理画素 {
-    let 題の文字の高さ = 材料.calc書体の行の高さ(&egui::TextStyle::Heading.resolve(様式));
+    let 題の文字の高さ = 材料.文字の計測().calc書体の行の高さ(&egui::TextStyle::Heading.resolve(様式));
     let 枠の縦の余白 = 論理画素::生成する(枠.stroke.width + 枠.inner_margin.sum().y);
     題の文字の高さ.大きい方(材料.押せる部品の最小の高さ()) + 枠の縦の余白
 }

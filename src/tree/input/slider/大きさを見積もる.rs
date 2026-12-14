@@ -20,7 +20,7 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
             return 大きさの見積もり::見積もれない;
         }
         let 様式 = 材料.eguiのスタイル();
-        let 本文の行の高さ = 材料.calc書体の行の高さ(&egui::TextStyle::Body.resolve(様式));
+        let 本文の行の高さ = 材料.文字の計測().calc書体の行の高さ(&egui::TextStyle::Body.resolve(様式));
         let 太さ = 本文の行の高さ.大きい方(材料.押せる部品の最小の高さ());
         let 既定の軌道の長さ = 論理画素::生成する(様式.spacing.slider_width);
         match (self.向き, self.添える文字.as_deref()) {

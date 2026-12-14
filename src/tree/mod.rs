@@ -47,8 +47,14 @@ mod map;
 mod node;
 #[path = "ノードを見積もる.rs"]
 mod ノードを見積もる;
+#[path = "アイコンの寸法の計測def.rs"]
+mod アイコンの寸法の計測def;
 #[path = "大きさを見積もる材料def.rs"]
 mod 大きさを見積もる材料def;
+#[path = "描き手への問いdef.rs"]
+mod 描き手への問いdef;
+#[path = "文字の計測def.rs"]
+mod 文字の計測def;
 #[path = "入りきらない子の扱いkind.rs"]
 mod 入りきらない子の扱いkind;
 #[path = "文字の折り返し方kind.rs"]
