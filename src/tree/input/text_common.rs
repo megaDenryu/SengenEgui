@@ -20,6 +20,7 @@ use crate::measure::{上下左右の余白, 論理画素};
 use crate::style::スタイル;
 use crate::theme::選ばれた項目と範囲選択の色;
 use crate::tree::typing_parts::文字を打つ部品の集まり;
+use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::部品の描き手の差し替え::{
     取った場所, 指定された面, 部品の種類
 };
@@ -36,6 +37,7 @@ pub(super) struct テキスト入力の共通<M> {
     案内文指定: Option<String>,
     確定時識別子: Option<String>,
     装飾値: スタイル,
+    読み上げの名前指定: Option<String>,
 }
 
 impl<M> テキスト入力の共通<M> {
@@ -49,6 +51,7 @@ impl<M> テキスト入力の共通<M> {
             案内文指定: None,
             確定時識別子: None,
             装飾値: スタイル::無指定,
+            読み上げの名前指定: None,
         }
     }
 
@@ -70,6 +73,18 @@ impl<M> テキスト入力の共通<M> {
 
     pub(super) fn 案内文を指定する(&mut self, 案内: String) {
         self.案内文指定 = Some(案内);
+    }
+
+    pub(super) fn 読み上げの名前を指定する(&mut self, 名前: String) {
+        self.読み上げの名前指定 = Some(名前);
+    }
+
+    /// 画面の読み上げの道具へ出す名前。指定が無ければ案内文を使い、案内文も無ければ名前を出さない。
+    fn 読み上げの名前(&self) -> Option<読み上げの名前> {
+        self.読み上げの名前指定
+            .as_ref()
+            .or(self.案内文指定.as_ref())
+            .map(|名前| 読み上げの名前::新規(名前.clone()))
     }
 
     pub(super) fn 確定時識別子を指定する(&mut self, 識別子: String) {
@@ -124,6 +139,9 @@ impl<M> テキスト入力の共通<M> {
                 &見た目,
             )
         });
+        if let Some(名前) = self.読み上げの名前() {
+            名前.反応へ付ける(&反応, egui::WidgetType::TextEdit);
+        }
         場所.反応から入れる(
             部品の種類::入力欄,
             &反応,
@@ -190,6 +208,7 @@ impl<M: 'static> テキスト入力の共通<M> {
             案内文指定: self.案内文指定,
             確定時識別子: self.確定時識別子,
             装飾値: self.装飾値,
+            読み上げの名前指定: self.読み上げの名前指定,
         }
     }
 }

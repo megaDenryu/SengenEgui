@@ -5,6 +5,7 @@
 use super::combo_size_key::開いた一覧の鍵;
 use crate::measure::論理画素;
 use crate::style::スタイル;
+use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::theme::{
     入力欄の面, 押せる部品の上のカーソル, 選ばれた項目と範囲選択の色
 };
@@ -41,6 +42,7 @@ pub struct 選択欄型<M> {
     幅指定: Option<論理画素>,
     一覧の高さ指定: Option<論理画素>,
     装飾値: スタイル,
+    読み上げの名前指定: Option<読み上げの名前>,
 }
 
 impl<M> 選択欄型<M> {
@@ -56,7 +58,14 @@ impl<M> 選択欄型<M> {
             幅指定: None,
             一覧の高さ指定: None,
             装飾値: スタイル::無指定,
+            読み上げの名前指定: None,
         }
+    }
+
+    /// 画面の読み上げの道具が、この欄を呼ぶ名前を指定する。指定しなければ名前を出さない。
+    pub fn 読み上げの名前(mut self, 名前: impl Into<String>) -> Self {
+        self.読み上げの名前指定 = Some(読み上げの名前::新規(名前));
+        self
     }
 
     /// 閉じているときの欄の幅を指定する。
@@ -92,6 +101,7 @@ impl<M> 選択欄型<M> {
             幅指定: self.幅指定,
             一覧の高さ指定: self.一覧の高さ指定,
             装飾値: self.装飾値,
+            読み上げの名前指定: self.読み上げの名前指定,
         }
     }
 }
@@ -106,6 +116,9 @@ impl<M: Clone> 選択欄型<M> {
     ) -> egui::Response {
         let 場所 = 取った場所::取る(ui);
         let 結果 = self.欄を置く(ui, 発行した応答, 場所.任せるか());
+        if let Some(名前) = &self.読み上げの名前指定 {
+            名前.反応へ付ける(&結果.response, egui::WidgetType::ComboBox);
+        }
         場所.反応から入れる(
             部品の種類::選択欄,
             &結果.response,

@@ -45,6 +45,8 @@ pub mod input;
 pub mod invisible;
 mod map;
 mod node;
+#[path = "読み上げの名前def.rs"]
+pub(crate) mod 読み上げの名前def;
 pub(crate) mod typing_parts;
 
 pub use node::ノード;

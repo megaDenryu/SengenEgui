@@ -10,6 +10,7 @@ use crate::tree::input::erased::{型を消した入力型, 描画の結果};
 use crate::tree::input::入力の部品;
 use crate::tree::typing_parts::文字を打つ部品の集まり;
 use crate::tree::ノード;
+use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::部品の描き手の差し替え::{
     取った場所, 指定された面, 見た目を変えて描く, 部品の種類, 部品の置き方, 部品の面を消す,
 };
@@ -24,6 +25,7 @@ pub struct 数値入力型<M, 数: egui::emath::Numeric> {
     後置き指定: Option<String>,
     小数点以下の桁数指定: Option<usize>,
     操作を終えた値から応答を作る: Option<Box<dyn Fn(数) -> M>>,
+    読み上げの名前指定: Option<読み上げの名前>,
 }
 
 impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
@@ -41,6 +43,7 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
             後置き指定: None,
             小数点以下の桁数指定: None,
             操作を終えた値から応答を作る: None,
+            読み上げの名前指定: None,
         }
     }
 
@@ -77,6 +80,12 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         値から応答を作る: impl Fn(数) -> M + 'static,
     ) -> Self {
         self.操作を終えた値から応答を作る = Some(Box::new(値から応答を作る));
+        self
+    }
+
+    /// 画面の読み上げの道具が、この欄を呼ぶ名前を指定する。数値入力は、指定しなければ値だけを出し、名前を出さない。
+    pub fn 読み上げの名前(mut self, 名前: impl Into<String>) -> Self {
+        self.読み上げの名前指定 = Some(読み上げの名前::新規(名前));
         self
     }
 
@@ -122,6 +131,9 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         };
         // 数値入力はフォーカスを持つ間、直接入力の欄になるため、文字を打つ部品として知らせる。
         文字を打つ部品の集まり::知らせる(ui.ctx(), &反応);
+        if let Some(名前) = &self.読み上げの名前指定 {
+            名前.反応へ付ける(&反応, egui::WidgetType::DragValue);
+        }
         // 直接入力の編集中は、値が変わらなくても文字の変更で egui が変更の印を付けるため、値そのものも比べる。
         let 値が変わった = 反応.changed() && 値 != self.値;
         let mut 発行する応答: Vec<M> = 値が変わった
