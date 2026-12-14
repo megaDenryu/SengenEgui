@@ -61,6 +61,11 @@ impl 論理画素 {
         Self(self.0.max(相手.0))
     }
 
+    /// 2つの論理画素のうち小さい方を返す。
+    pub fn 小さい方(self, 相手: Self) -> Self {
+        Self(self.0.min(相手.0))
+    }
+
     // 整数の論理画素へ切り上げた長さ。egui が余白を整数へ丸めて使うため、余白を下回らせないときに使う。
     pub(crate) fn 整数へ切り上げる(self) -> Self {
         Self(self.0.ceil())
