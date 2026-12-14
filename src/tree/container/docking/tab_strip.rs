@@ -10,33 +10,24 @@ use super::title_bar::題の帯の役;
 use super::タブを足すメニュー::タブを足す候補;
 use super::枠の寸法def::枠の寸法;
 use super::枠の描き手def::枠の描き手;
-use super::置いたタブdef::置いたタブ;
 use crate::panel_layout::{パネルの識別子, 枠};
 
+#[path = "tab_strip/タブの出来事def.rs"]
+mod タブの出来事def;
 #[path = "tab_strip/タブの帯の指定def.rs"]
 mod タブの帯の指定def;
+#[path = "tab_strip/タブバーの描画結果def.rs"]
+mod タブバーの描画結果def;
 #[path = "tab_strip/入りきらないタブの扱いdef.rs"]
 mod 入りきらないタブの扱いdef;
 #[path = "tab_strip/入りきらないタブのメニュー.rs"]
 mod 入りきらないタブのメニュー;
 
+pub(super) use タブの出来事def::タブの出来事;
 pub(super) use タブの帯の指定def::タブの帯の指定;
+pub(super) use タブバーの描画結果def::タブバーの描画結果;
 
 const タブを足すボタンの幅: f32 = 24.0;
-
-/// タブの出来事とは、タブの帯の上で利用者がしたことの区別のことである。
-pub(super) enum タブの出来事<P> {
-    前に出した(P),
-    閉じた(P),
-    ドラッグを始めた(P, egui::Pos2),
-}
-
-/// タブバーの描画結果とは、タブの帯を描いて得た、タブの出来事と、前に出ているタブと、奥のタブ（左から）の組のことである。
-pub(super) struct タブバーの描画結果<'描画, P> {
-    pub(super) 出来事list: Vec<タブの出来事<P>>,
-    pub(super) 前のタブ: Option<置いたタブ<'描画, P>>,
-    pub(super) 奥のタブlist: Vec<置いたタブ<'描画, P>>,
-}
 
 /// タブの帯とは、1つの枠のタブを描くための、部品の識別子と、枠の描き手と、枠と、帯の矩形と、題名を探す中身と、タブの帯の指定の組のことである。
 pub(super) struct タブの帯<'描画, M, P> {
