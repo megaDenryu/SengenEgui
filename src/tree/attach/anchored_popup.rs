@@ -67,13 +67,13 @@ impl<M: Clone> 結び付いた浮き窓型<M> {
         基準: egui::Rect,
         発行した応答: &mut Vec<M>,
     ) {
-        let 識別子 = egui::Id::new(&self.識別子);
+        let eguiの識別子 = egui::Id::new(&self.識別子);
         let 前の回の大きさ = eguiの本体
-            .memory(|記憶| 記憶.area_rect(識別子))
+            .memory(|記憶| 記憶.area_rect(eguiの識別子))
             .map(|矩形| 矩形.size());
         let 領域 = 浮かぶ物を置ける領域::残りの範囲から取る(eguiの本体);
         let 置く矩形 = 領域.上か下の中央に置く(基準, 前の回の大きさ.unwrap_or(egui::Vec2::ZERO));
-        egui::Area::new(識別子)
+        egui::Area::new(eguiの識別子)
             .order(重なりの層::吹き出しとお知らせ.eguiへ渡す順位())
             .fixed_pos(置く矩形.min)
             .constrain_to(領域.矩形())
