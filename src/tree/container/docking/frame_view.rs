@@ -6,7 +6,7 @@ use super::content_usage::中身が使った範囲;
 use super::contents::{パネルの中身List, 中身の見せ方};
 use super::drag_memory::タブのドラッグ;
 use super::screen_place::ビューポートの置き場所;
-use super::tab_strip::{タブの出来事, タブの帯, タブバーの描画結果};
+use super::tab_strip::{タブの出来事, タブの帯, タブの帯の指定, タブバーの描画結果};
 use super::title_bar::題の帯の役;
 use super::タブを足すメニュー::タブを足す候補;
 use super::枠の描き手def::枠の描き手;
@@ -25,6 +25,7 @@ pub(super) struct 枠の描き方<'描画, M, P> {
     pub(super) 置いた: &'描画 置いた枠<'描画, P>,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
     pub(super) タブを足す候補: &'描画 タブを足す候補<M, P>,
+    pub(super) 帯の指定: タブの帯の指定,
     pub(super) 題の帯の役: 題の帯の役,
     pub(super) 描き手: &'描画 dyn 枠の描き手<P>,
 }
@@ -98,6 +99,7 @@ impl<'描画, M: Clone, P: パネルの識別子> 枠の描き方<'描画, M, P>
             矩形: 帯の矩形,
             中身: self.中身,
             タブを足す候補: self.タブを足す候補,
+            帯の指定: self.帯の指定,
             題の帯の役: self.題の帯の役,
         };
         帯.描く(ui, 発行した応答)

@@ -13,12 +13,14 @@ use super::枠の描き手def::枠の描き手;
 use super::置いたタブdef::置いたタブ;
 use crate::panel_layout::{パネルの識別子, 枠};
 
+#[path = "tab_strip/タブの帯の指定def.rs"]
+mod タブの帯の指定def;
 #[path = "tab_strip/入りきらないタブの扱いdef.rs"]
 mod 入りきらないタブの扱いdef;
 #[path = "tab_strip/入りきらないタブのメニュー.rs"]
 mod 入りきらないタブのメニュー;
 
-pub(super) use 入りきらないタブの扱いdef::タブの帯の入りきらない子の扱い;
+pub(super) use タブの帯の指定def::タブの帯の指定;
 
 const タブを足すボタンの幅: f32 = 24.0;
 
@@ -36,7 +38,7 @@ pub(super) struct タブバーの描画結果<'描画, P> {
     pub(super) 奥のタブlist: Vec<置いたタブ<'描画, P>>,
 }
 
-/// タブの帯とは、1つの枠のタブを描くための、部品の識別子と、枠の描き手と、枠と、帯の矩形と、題名を探す中身の組のことである。
+/// タブの帯とは、1つの枠のタブを描くための、部品の識別子と、枠の描き手と、枠と、帯の矩形と、題名を探す中身と、タブの帯の指定の組のことである。
 pub(super) struct タブの帯<'描画, M, P> {
     pub(super) 部品の識別子: egui::Id,
     pub(super) 枠の描き手: &'描画 dyn 枠の描き手<P>,
@@ -44,6 +46,7 @@ pub(super) struct タブの帯<'描画, M, P> {
     pub(super) 矩形: egui::Rect,
     pub(super) 中身: &'描画 パネルの中身List<M, P>,
     pub(super) タブを足す候補: &'描画 タブを足す候補<M, P>,
+    pub(super) 帯の指定: タブの帯の指定,
     pub(super) 題の帯の役: 題の帯の役,
 }
 
