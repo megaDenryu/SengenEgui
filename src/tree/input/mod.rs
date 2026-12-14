@@ -84,6 +84,7 @@ pub use time_rows::{
 };
 pub use 切り替えの群::切り替えの群型;
 pub use 連結したボタン::連結したボタン型;
+pub(crate) use 文字つきボタンの見積もりdef::文字だけのボタンを見積もる;
 
 use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::大きさを見積もる材料;
