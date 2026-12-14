@@ -1,0 +1,4 @@
+[submodule ".claude/GlobalAI"]
+	path = .claude/GlobalAI
+	url = https://github.com/megaDenryu/GlobalAI.git
+	branch = main
