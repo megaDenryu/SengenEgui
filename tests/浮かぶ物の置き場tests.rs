@@ -29,11 +29,16 @@ fn 右下の隅に置く領域() -> egui::Rect {
 }
 
 fn 右クリックメニュー付きのボタン() -> ノード<()> {
-    縦積み(子![ボタン("押す", ()).右クリックメニュー(子![ボタン("消す", ())])]).into()
+    縦積み(子![
+        ボタン("押す", ()).右クリックメニュー(子![ボタン("消す", ())])
+    ])
+    .into()
 }
 
 // 上と下と左のパネルを描いた後、中央のパネルの中の右下の隅へ、木を描いて1フレーム進める。
-fn 一回描く(eguiの本体: &egui::Context, 出来事一覧: Vec<egui::Event>) -> egui::FullOutput {
+fn 一回描く(
+    eguiの本体: &egui::Context, 出来事一覧: Vec<egui::Event>
+) -> egui::FullOutput {
     let 入力 = egui::RawInput {
         screen_rect: Some(egui::Rect::from_min_size(
             egui::Pos2::ZERO,

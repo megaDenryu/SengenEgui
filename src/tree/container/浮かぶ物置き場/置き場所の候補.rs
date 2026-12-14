@@ -6,7 +6,10 @@ use crate::measure::{画素, 論理画素};
 const 避ける矩形との間隔: 論理画素 = 画素(4.0);
 
 /// 基準の矩形の上の中央と下の中央に開く候補を、上を先にして返す。基準の矩形との間は `避ける矩形との間隔` を空ける。
-pub(super) fn 上か下の中央の候補を作る(基準: egui::Rect, 大きさ: egui::Vec2) -> [egui::Rect; 2] {
+pub(super) fn 上か下の中央の候補を作る(
+    基準: egui::Rect,
+    大きさ: egui::Vec2,
+) -> [egui::Rect; 2] {
     let 間隔 = 避ける矩形との間隔.eguiへ渡す値();
     let 左 = 基準.center().x - 大きさ.x * 0.5;
     [

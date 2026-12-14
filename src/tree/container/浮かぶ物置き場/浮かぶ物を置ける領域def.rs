@@ -44,8 +44,12 @@ impl 浮かぶ物を置ける領域 {
 
     /// 矩形を、領域の内側へ平行移動した矩形を返す。領域より大きい軸は、領域の左か上に合わせる。
     pub(crate) fn calc領域へ収めた矩形(self, 矩形: egui::Rect) -> egui::Rect {
-        let 左 = (self.矩形.max.x - 矩形.width()).min(矩形.min.x).max(self.矩形.min.x);
-        let 上 = (self.矩形.max.y - 矩形.height()).min(矩形.min.y).max(self.矩形.min.y);
+        let 左 = (self.矩形.max.x - 矩形.width())
+            .min(矩形.min.x)
+            .max(self.矩形.min.x);
+        let 上 = (self.矩形.max.y - 矩形.height())
+            .min(矩形.min.y)
+            .max(self.矩形.min.y);
         egui::Rect::from_min_size(egui::pos2(左, 上), 矩形.size())
     }
 
@@ -55,7 +59,11 @@ impl 浮かぶ物を置ける領域 {
     }
 
     /// 基準の近くに、指定した大きさの浮かぶ物を置く矩形を計算する。
-    pub(crate) fn calc基準から置く矩形(self, 基準: 浮かぶ物を開く基準, 大きさ: egui::Vec2) -> egui::Rect {
+    pub(crate) fn calc基準から置く矩形(
+        self,
+        基準: 浮かぶ物を開く基準,
+        大きさ: egui::Vec2,
+    ) -> egui::Rect {
         match 基準 {
             浮かぶ物を開く基準::ポインタの位置(位置) => {
                 self.calc点の近くに置く矩形(位置.eguiの位置へ渡す値(), 大きさ, None)
@@ -83,7 +91,11 @@ impl 浮かぶ物を置ける領域 {
 
     /// 基準の矩形の上の中央に、浮かぶ物を置く矩形を計算する。領域に収まらないときは下の中央に置く(候補の順は `上か下の中央の候補を作る`)。
     /// どちらも収まらないときの選び方は、`calc点の近くに置く矩形` と同じである。
-    pub(crate) fn calc上か下の中央に置く矩形(self, 基準: egui::Rect, 大きさ: egui::Vec2) -> egui::Rect {
+    pub(crate) fn calc上か下の中央に置く矩形(
+        self,
+        基準: egui::Rect,
+        大きさ: egui::Vec2,
+    ) -> egui::Rect {
         self.候補から選ぶ(上か下の中央の候補を作る(基準, 大きさ), Some(基準))
     }
 

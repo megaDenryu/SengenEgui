@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::style::スタイル;
-use crate::tree::大きさを見積もる材料;
 use crate::tree::input::印つきの文字の見積もり::印つきの文字の大きさを見積もる;
+use crate::tree::大きさを見積もる材料;
 use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::部品の描き手の差し替え::{
     取った場所, 指定された面, 見た目を変えて描く, 部品の状態, 部品の種類, 部品の面を消す,

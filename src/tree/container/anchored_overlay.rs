@@ -42,7 +42,11 @@ impl<M: Clone> 矩形の近くに重ねる領域型<M> {
         let 識別子 = ui.make_persistent_id(("矩形の近くに重ねる領域", &self.識別子));
         let 前の大きさ = ui.data(|記憶| 記憶.get_temp::<egui::Vec2>(識別子));
         let 左上 = 置ける領域
-            .calc点の近くに置く矩形(基準.left_top(), 前の大きさ.unwrap_or_default(), Some(基準))
+            .calc点の近くに置く矩形(
+                基準.left_top(),
+                前の大きさ.unwrap_or_default(),
+                Some(基準),
+            )
             .min;
         let mut 設定 = egui::UiBuilder::new()
             .id_salt(識別子)

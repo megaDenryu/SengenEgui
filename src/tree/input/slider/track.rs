@@ -32,7 +32,9 @@ impl 軌道の幅 {
         let 幅 = match self {
             Self::既定 => return,
             Self::指定(幅) => 幅.eguiへ渡す値(),
-            Self::使える幅いっぱい => ui.available_width() - 横に並ぶもの.calc占める幅(ui),
+            Self::使える幅いっぱい => {
+                ui.available_width() - 横に並ぶもの.calc占める幅(ui)
+            }
         };
         ui.spacing_mut().slider_width = 幅.max(0.0);
     }
@@ -78,7 +80,10 @@ impl 軌道の横に並ぶもの<'_> {
     }
 
     /// `calc占める幅` と同じ式を、描く Ui を持たずに材料から求める。
-    pub(super) fn calc見積もりの占める幅(&self, 材料: &大きさを見積もる材料) -> 論理画素 {
+    pub(super) fn calc見積もりの占める幅(
+        &self,
+        材料: &大きさを見積もる材料,
+    ) -> 論理画素 {
         let 間隔 = 材料.部品の間隔().横;
         let 数値の欄 = if self.数値を表示する {
             論理画素::生成する(材料.eguiのスタイル().spacing.interact_size.x) + 間隔
@@ -87,7 +92,12 @@ impl 軌道の横に並ぶもの<'_> {
         };
         let 文字 = self.添える文字.map_or(論理画素::ゼロ, |文字| {
             材料
-                .calcボタンの文字の大きさ(文字, &スタイル::無指定, 文字の折り返し方Kind::折り返さない, 長さの上限::上限無し)
+                .calcボタンの文字の大きさ(
+                    文字,
+                    &スタイル::無指定,
+                    文字の折り返し方Kind::折り返さない,
+                    長さの上限::上限無し,
+                )
                 .横
                 + 間隔
         });

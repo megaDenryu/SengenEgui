@@ -2,7 +2,7 @@
 //! egui の `Margin` が辺ごとに i8 で受けるため、1辺の長さには範囲を型で保証した `余白の画素` を使う。
 //! 全部の API が const であり、スタイルの名前付き定数の中で組める。
 
-use crate::measure::{縦横の論理画素, 余白の画素};
+use crate::measure::{余白の画素, 縦横の論理画素};
 
 /// 上下左右の余白とは、枠の上・下・左・右の4辺それぞれに空ける余白の画素の組のことである。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

@@ -35,20 +35,20 @@ mod slider;
 mod text_common;
 mod text_field;
 mod time_rows;
+#[path = "切り替えの群.rs"]
+mod 切り替えの群;
 #[path = "印つきの文字の見積もり.rs"]
 mod 印つきの文字の見積もり;
 #[path = "文字つきボタンの見積もりdef.rs"]
 mod 文字つきボタンの見積もりdef;
 #[path = "範囲いっぱいの見積もり.rs"]
 mod 範囲いっぱいの見積もり;
-#[path = "選択欄の閉じた欄の見積もり.rs"]
-mod 選択欄の閉じた欄の見積もり;
-#[path = "切り替えの群.rs"]
-mod 切り替えの群;
 #[path = "群の描画.rs"]
 mod 群の描画;
 #[path = "連結したボタン.rs"]
 mod 連結したボタン;
+#[path = "選択欄の閉じた欄の見積もり.rs"]
+mod 選択欄の閉じた欄の見積もり;
 
 pub use button::ボタン型;
 pub use checkbox::チェックボックス型;
@@ -83,8 +83,8 @@ pub use time_rows::{
     時間の行の差, 時間の行の番号, 時間の行型,
 };
 pub use 切り替えの群::切り替えの群型;
-pub use 連結したボタン::連結したボタン型;
 pub(crate) use 文字つきボタンの見積もりdef::文字だけのボタンを見積もる;
+pub use 連結したボタン::連結したボタン型;
 
 use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::大きさを見積もる材料;

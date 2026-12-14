@@ -23,8 +23,10 @@ impl 閉じるボタン {
         題名の矩形: egui::Rect,
         帯の矩形: egui::Rect,
     ) -> Self {
-        let 矩形 =
-            egui::Rect::from_min_size(題名の矩形.right_top(), egui::vec2(閉じるボタンの幅, 題名の矩形.height()));
+        let 矩形 = egui::Rect::from_min_size(
+            題名の矩形.right_top(),
+            egui::vec2(閉じるボタンの幅, 題名の矩形.height()),
+        );
         let 反応 = ui.interact(矩形.intersect(帯の矩形), 識別子, egui::Sense::click());
         Self { 矩形, 反応 }
     }

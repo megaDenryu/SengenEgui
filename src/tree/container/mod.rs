@@ -29,36 +29,36 @@ mod window;
 mod wrapping;
 #[path = "ウィンドウの開く場所def.rs"]
 mod ウィンドウの開く場所def;
-#[path = "浮かぶ物置き場/mod.rs"]
-mod 浮かぶ物置き場;
-#[path = "最大指定で絞る.rs"]
-mod 最大指定で絞る;
 #[path = "メニューを開くボタンを描く.rs"]
 mod メニューを開くボタンを描く;
-#[path = "横並びの行の高さ.rs"]
-mod 横並びの行の高さ;
+#[path = "並べた長さdef.rs"]
+mod 並べた長さdef;
+#[path = "並べる容器の中の子def.rs"]
+mod 並べる容器の中の子def;
 #[path = "並べる軸def.rs"]
 mod 並べる軸def;
 #[path = "並べ方の共通の指定def.rs"]
 mod 並べ方の共通の指定def;
-#[path = "縦積みdef.rs"]
-mod 縦積みdef;
-#[path = "横並びdef.rs"]
-mod 横並びdef;
 #[path = "折り返す横並びdef.rs"]
 mod 折り返す横並びdef;
-#[path = "順に並べた子の見積もり.rs"]
-mod 順に並べた子の見積もり;
-#[path = "並べる容器の中の子def.rs"]
-mod 並べる容器の中の子def;
-#[path = "並べた長さdef.rs"]
-mod 並べた長さdef;
-#[path = "置き終えた位置def.rs"]
-mod 置き終えた位置def;
+#[path = "最大指定で絞る.rs"]
+mod 最大指定で絞る;
 #[path = "末尾をまとめる詰め込みdef.rs"]
 mod 末尾をまとめる詰め込みdef;
 #[path = "横にスクロールさせる領域def.rs"]
 mod 横にスクロールさせる領域def;
+#[path = "横並びdef.rs"]
+mod 横並びdef;
+#[path = "横並びの行の高さ.rs"]
+mod 横並びの行の高さ;
+#[path = "浮かぶ物置き場/mod.rs"]
+mod 浮かぶ物置き場;
+#[path = "縦積みdef.rs"]
+mod 縦積みdef;
+#[path = "置き終えた位置def.rs"]
+mod 置き終えた位置def;
+#[path = "順に並べた子の見積もり.rs"]
+mod 順に並べた子の見積もり;
 
 pub use anchored_overlay::矩形の近くに重ねる領域型;
 pub use available_size::使える大きさから組む型;
@@ -73,8 +73,6 @@ pub use grid::格子型;
 pub use layout::積む向き;
 pub use menu::{メニューバー型, メニュー型};
 pub use modal::モーダル型;
-pub use 浮かぶ物置き場::浮かぶ物を開く基準;
-pub(crate) use 浮かぶ物置き場::浮かぶ物を置ける領域;
 pub use overlay::{
     ポインタが止まると隠す指定, ポインタが止まると隠す組, 重ねる位置, 重ね型
 };
@@ -83,13 +81,15 @@ pub use panel_side::パネルの位置;
 pub use ratio_place::割合の矩形へ置く型;
 pub use scroll::{スクロールの向き, スクロール型};
 pub use stack::積み型;
-pub use 縦積みdef::縦積み型;
-pub use 横並びdef::{横並び型, 横並びの入りきらない子の扱い};
-pub use 折り返す横並びdef::折り返す横並び型;
 pub use tabs::タブ列型;
 pub use virtual_list::仮想列型;
 pub use visible_rows::見えている行の範囲;
 pub use window::ウィンドウ型;
+pub use 折り返す横並びdef::折り返す横並び型;
+pub use 横並びdef::{横並びの入りきらない子の扱い, 横並び型};
+pub(crate) use 浮かぶ物置き場::浮かぶ物を置ける領域;
+pub use 浮かぶ物置き場::浮かぶ物を開く基準;
+pub use 縦積みdef::縦積み型;
 
 use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::大きさを見積もる材料;
@@ -180,10 +180,14 @@ impl<M> 容器<M> {
             Self::メニューバー(_) => 大きさの見積もり::見積もれない,
             Self::メニュー(_) => 大きさの見積もり::見積もれない,
             Self::モーダル(_) => 大きさの見積もり::見積もれない,
-            Self::使える大きさから組む(中身) => 中身.大きさを見積もる(材料, 範囲),
+            Self::使える大きさから組む(中身) => {
+                中身.大きさを見積もる(材料, 範囲)
+            }
             Self::重ね(_) => 大きさの見積もり::見積もれない,
             Self::大きさを決めた領域(中身) => 中身.大きさを見積もる(材料, 範囲),
-            Self::矩形の近くに重ねる領域(_) => 大きさの見積もり::見積もれない,
+            Self::矩形の近くに重ねる領域(_) => {
+                大きさの見積もり::見積もれない
+            }
             Self::割合の矩形へ置く(中身) => 中身.大きさを見積もる(材料, 範囲),
             Self::パネルを並べる(_) => 大きさの見積もり::見積もれない,
         }

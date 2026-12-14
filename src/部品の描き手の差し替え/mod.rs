@@ -29,14 +29,14 @@ mod 行のボタンの高さ;
 mod 見た目の表を固定中の状態へ入れ替え直す;
 #[path = "適用中の描き手def.rs"]
 mod 適用中の描き手def;
-#[path = "部品の置き方def.rs"]
-mod 部品の置き方def;
 #[path = "部品の描き手def.rs"]
 mod 部品の描き手def;
 #[path = "部品の状態def.rs"]
 mod 部品の状態def;
 #[path = "部品の種類def.rs"]
 mod 部品の種類def;
+#[path = "部品の置き方def.rs"]
+mod 部品の置き方def;
 #[path = "部品の見た目の状態def.rs"]
 mod 部品の見た目の状態def;
 #[path = "部品を描く材料def.rs"]
@@ -46,7 +46,6 @@ mod 面を消す;
 
 pub(crate) use ダイアログの描き手def::ダイアログの描き手;
 pub(crate) use テキスト入力の縦の材料def::テキスト入力の縦の材料;
-pub(crate) use 部品の置き方def::部品の置き方;
 pub(crate) use 取った場所def::取った場所;
 pub(crate) use 図形の場所def::図形の場所;
 pub(crate) use 固定中の見た目の状態def::{
@@ -56,13 +55,14 @@ pub use 指定された面def::指定された面;
 pub use 群の項目def::群の項目;
 pub(crate) use 行のボタンの高さ::calc行のボタンの高さ;
 pub(crate) use 見た目の表を固定中の状態へ入れ替え直す::見た目の表を固定中の状態へ入れ替え直す;
-pub(crate) use 適用中の描き手def::{適用中の描き手, 描き手の置き換え};
+pub(crate) use 適用中の描き手def::{描き手の置き換え, 適用中の描き手};
 pub use 適用中の描き手def::{
     部品の描き手を外す, 部品の描き手を適用する
 };
 pub use 部品の描き手def::部品の描き手;
 pub use 部品の状態def::部品の状態;
 pub use 部品の種類def::部品の種類;
+pub(crate) use 部品の置き方def::部品の置き方;
 pub use 部品の見た目の状態def::部品の見た目の状態Kind;
 pub use 部品を描く材料def::部品を描く材料;
 pub(crate) use 面を消す::{

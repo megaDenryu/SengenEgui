@@ -2,8 +2,8 @@
 
 use resvg::{tiny_skia, usvg};
 
-use crate::icon::元の寸法def::SVGの元の寸法;
 use crate::icon::アイコンの不正;
+use crate::icon::元の寸法def::SVGの元の寸法;
 use crate::measure::論理画素;
 use crate::texture::画素数の寸法;
 

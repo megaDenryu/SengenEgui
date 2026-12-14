@@ -11,7 +11,7 @@
 use std::time::Duration;
 
 use crate::layer::重なりの層;
-use crate::measure::{画素, 大きさの見積もり, 論理画素};
+use crate::measure::{大きさの見積もり, 画素, 論理画素};
 use crate::style::スタイル;
 use crate::tree::container::浮かぶ物を置ける領域;
 
@@ -64,8 +64,7 @@ impl 一定時間で消える通知型 {
             .iter()
             .zip(&出した時刻)
             .filter_map(|(通知, (_, 時刻))| {
-                self.calc残りの表示時間(*時刻, 今)
-                    .map(|残り| (通知, 残り))
+                self.calc残りの表示時間(*時刻, 今).map(|残り| (通知, 残り))
             })
             .collect();
         let Some(最も短い残り) = 出ている.iter().map(|(_, 残り)| *残り).min() else {
@@ -120,9 +119,7 @@ impl 一定時間で消える通知型 {
     }
 
     /// 初めて描いた時刻から、表示の残り時間を計算する。表示する長さを過ぎていれば None を返す。
-    fn calc残りの表示時間(
-        &self, 出した時刻: f64, 今: f64
-    ) -> Option<Duration> {
+    fn calc残りの表示時間(&self, 出した時刻: f64, 今: f64) -> Option<Duration> {
         let 残りの秒 = self.表示する長さ.as_secs_f64() - (今 - 出した時刻);
         (残りの秒 > 0.0).then(|| Duration::from_secs_f64(残りの秒))
     }

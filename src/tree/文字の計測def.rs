@@ -4,7 +4,9 @@
 use std::sync::Arc;
 
 use crate::measure::{縦横の論理画素, 論理画素, 長さの上限};
-use crate::style::{calc_eguiの本体で書体の物理画素へ丸めた1行の高さ, スタイル};
+use crate::style::{
+    calc_eguiの本体で書体の物理画素へ丸めた1行の高さ, スタイル
+};
 use crate::tree::文字の折り返し方Kind;
 
 /// 文字の計測とは、描く Ui から写し取った egui の本体とスタイルと文字の折り返し方の既定の組であり、文字を並べた大きさと書体の行の高さを計算するものである。
@@ -59,7 +61,9 @@ impl 文字の計測 {
 
     /// 文字の折り返し方の既定。`外のUiの折り返し方に従う` を返すことはない。
     pub(super) fn 文字の折り返し方の既定(&self) -> 文字の折り返し方Kind {
-        文字の折り返し方Kind::eguiの折り返し方から作る(self.文字の折り返し方の既定)
+        文字の折り返し方Kind::eguiの折り返し方から作る(
+            self.文字の折り返し方の既定,
+        )
     }
 
     /// 書体の行の高さ。描くときと同じ読み方(egui の `Fonts::row_height`)で求め、物理画素へは丸めない。
@@ -68,7 +72,10 @@ impl 文字の計測 {
     }
 
     /// 書体の行の高さを、描くときのボタンの文字と同じく物理画素へ丸めた高さ。数値入力のボタンの姿の高さの式が使う。
-    pub(crate) fn calc書体の物理画素へ丸めた1行の高さ(&self, 書体: &egui::FontId) -> 論理画素 {
+    pub(crate) fn calc書体の物理画素へ丸めた1行の高さ(
+        &self,
+        書体: &egui::FontId,
+    ) -> 論理画素 {
         calc_eguiの本体で書体の物理画素へ丸めた1行の高さ(&self.eguiの本体, 書体)
     }
 
@@ -91,7 +98,9 @@ impl 文字の計測 {
             egui::Color32::PLACEHOLDER,
             折り返す幅.eguiへ渡す値(),
         );
-        let 並べた文字 = self.eguiの本体.fonts(|書体の表| 書体の表.layout_job(組み方));
+        let 並べた文字 = self
+            .eguiの本体
+            .fonts(|書体の表| 書体の表.layout_job(組み方));
         縦横の論理画素::eguiの大きさから作る(並べた文字.size())
     }
 
@@ -125,7 +134,9 @@ impl 文字の計測 {
             }
             egui::TextWrapMode::Extend => 組み方.wrap.max_width = f32::INFINITY,
         }
-        let 並べた文字 = self.eguiの本体.fonts(|書体の表| 書体の表.layout_job(組み方));
+        let 並べた文字 = self
+            .eguiの本体
+            .fonts(|書体の表| 書体の表.layout_job(組み方));
         縦横の論理画素::eguiの大きさから作る(並べた文字.size())
     }
 }

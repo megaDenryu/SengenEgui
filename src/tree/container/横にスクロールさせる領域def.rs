@@ -4,14 +4,18 @@
 //! スクロールの棒が場所を取る見た目(egui の `ScrollStyle` が浮かぶ棒でない)では、棒を出すかが前の回の中身の大きさで決まり、
 //! 描く前に大きさを決められないので、見積もれない。
 
-use crate::measure::{大きさの見積もり, 縦横の論理画素, 置ける範囲, 論理画素, 長さの上限};
+use crate::measure::{
+    大きさの見積もり, 縦横の論理画素, 置ける範囲, 論理画素, 長さの上限
+};
 use crate::tree::大きさを見積もる材料;
 
 // 横にスクロールさせる領域が、中身が入りきらないときにも保つ最小の幅。egui の `ScrollArea` の既定と同じ値を、描くときに明示して渡す。
 const 最小の幅: 論理画素 = 論理画素::生成する(64.0);
 
 // 横にスクロールさせる領域を作る。識別子は、領域の状態(スクロールした位置)を覚える egui の識別子の元である。
-pub(super) fn 横にスクロールさせる領域を作る(識別子: impl std::hash::Hash) -> egui::ScrollArea {
+pub(super) fn 横にスクロールさせる領域を作る(
+    識別子: impl std::hash::Hash,
+) -> egui::ScrollArea {
     egui::ScrollArea::horizontal()
         .id_salt(識別子)
         .min_scrolled_width(最小の幅.eguiへ渡す値())
@@ -24,7 +28,10 @@ pub(super) struct 横にスクロールさせる領域の見積もり {
 
 impl 横にスクロールさせる領域の見積もり {
     // 置ける範囲から作る。スクロールの棒が場所を取る見た目では、見積もれないので None を返す。
-    pub(super) fn from置ける範囲(材料: &大きさを見積もる材料, 範囲: 置ける範囲) -> Option<Self> {
+    pub(super) fn from置ける範囲(
+        材料: &大きさを見積もる材料,
+        範囲: 置ける範囲,
+    ) -> Option<Self> {
         if 材料.eguiのスタイル().spacing.scroll.allocated_width() > 0.0 {
             return None;
         }
@@ -43,7 +50,9 @@ impl 横にスクロールさせる領域の見積もり {
     }
 
     // 中身の見積もりから、領域の大きさを見積もる。幅は中身の幅と中身へ渡す幅の小さい方、高さは中身の高さである。
-    pub(super) fn 領域を見積もる(&self, 中身: 大きさの見積もり) -> 大きさの見積もり {
+    pub(super) fn 領域を見積もる(
+        &self, 中身: 大きさの見積もり
+    ) -> 大きさの見積もり {
         let 大きさの見積もり::大きさ(中身) = 中身 else {
             return 大きさの見積もり::見積もれない;
         };

@@ -4,8 +4,8 @@
 
 use super::選択ボタン型;
 use crate::measure::{大きさの見積もり, 置ける範囲};
-use crate::tree::大きさを見積もる材料;
 use crate::tree::input::文字つきボタンの見積もりdef::文字つきボタン;
+use crate::tree::大きさを見積もる材料;
 
 impl<M> 選択ボタン型<M> {
     /// 単独の選択ボタンの大きさを見積もる。

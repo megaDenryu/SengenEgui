@@ -18,10 +18,10 @@ mod タブの出来事def;
 mod タブの帯の指定def;
 #[path = "tab_strip/タブバーの描画結果def.rs"]
 mod タブバーの描画結果def;
-#[path = "tab_strip/入りきらないタブの扱いdef.rs"]
-mod 入りきらないタブの扱いdef;
 #[path = "tab_strip/入りきらないタブのメニュー.rs"]
 mod 入りきらないタブのメニュー;
+#[path = "tab_strip/入りきらないタブの扱いdef.rs"]
+mod 入りきらないタブの扱いdef;
 
 pub(super) use タブの出来事def::タブの出来事;
 pub(super) use タブの帯の指定def::タブの帯の指定;
@@ -74,7 +74,11 @@ impl<'描画, M, P: パネルの識別子> タブの帯<'描画, M, P> {
             let まとめるボタンの矩形 = self.末尾のボタンの矩形(左端);
             タブバーの描画結果
                 .出来事list
-                .extend(self.まとめたタブのメニューを描く(ui, まとめるボタンの矩形, 並べる数));
+                .extend(self.まとめたタブのメニューを描く(
+                    ui,
+                    まとめるボタンの矩形,
+                    並べる数,
+                ));
             左端 = まとめるボタンの矩形.right();
         }
         if let Some((候補を作る, 前のパネル)) = 足す候補 {

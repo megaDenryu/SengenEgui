@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use crate::measure::{大きさの見積もり, 置ける範囲, 縦横の論理画素};
+use crate::measure::{大きさの見積もり, 縦横の論理画素, 置ける範囲};
 use crate::tree::大きさを見積もる材料;
 
 /// 色選択型とは、色を編集する部品の記述のことである。

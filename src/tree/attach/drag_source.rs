@@ -5,8 +5,8 @@
 use std::any::Any;
 use std::rc::Rc;
 
-use crate::tree::ノード;
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
 
 type 運びながら描画する手続き =

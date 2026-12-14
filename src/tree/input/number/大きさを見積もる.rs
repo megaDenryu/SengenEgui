@@ -5,7 +5,9 @@
 use egui::emath::Numeric;
 
 use super::数値入力型;
-use crate::measure::{余白の画素, 大きさの見積もり, 置ける範囲, 縦横の論理画素, 論理画素, 長さの上限};
+use crate::measure::{
+    余白の画素, 大きさの見積もり, 縦横の論理画素, 置ける範囲, 論理画素, 長さの上限,
+};
 use crate::style::スタイル;
 use crate::tree::大きさを見積もる材料;
 use crate::tree::文字の折り返し方Kind;
@@ -52,9 +54,16 @@ impl<M, 数: Numeric> 数値入力型<M, 数> {
             .刻み指定
             .map_or(if 数::INTEGRAL { 0.25 } else { 1.0 }, |刻み| 刻み.to_f64());
         let 最小の桁数 = self.小数点以下の桁数指定.unwrap_or(0);
-        let 最大の桁数 = self.小数点以下の桁数指定.or(if 数::INTEGRAL { Some(0) } else { None });
+        let 最大の桁数 = self
+            .小数点以下の桁数指定
+            .or(if 数::INTEGRAL { Some(0) } else { None });
         let 物理画素1つの長さ = 材料.文字の計測().物理画素1つの長さ().倍精度の小数にする();
-        let 自動の桁数 = usize::from_f64((物理画素1つの長さ / 刻み.abs()).log10().ceil().clamp(0.0, 15.0));
+        let 自動の桁数 = usize::from_f64(
+            (物理画素1つの長さ / 刻み.abs())
+                .log10()
+                .ceil()
+                .clamp(0.0, 15.0),
+        );
         let 最大の桁数 = 最大の桁数.unwrap_or(自動の桁数 + 2).max(最小の桁数);
         let 自動の桁数 = 自動の桁数.clamp(最小の桁数, 最大の桁数);
         let 範囲の始め = self.範囲.start().to_f64();
@@ -64,7 +73,10 @@ impl<M, 数: Numeric> 数値入力型<M, 数> {
             .to_f64()
             .max(範囲の始め.min(範囲の終わり))
             .min(範囲の始め.max(範囲の終わり));
-        let 数の文字 = 材料.eguiのスタイル().number_formatter.format(値, 自動の桁数..=最大の桁数);
+        let 数の文字 = 材料
+            .eguiのスタイル()
+            .number_formatter
+            .format(値, 自動の桁数..=最大の桁数);
         format!(
             "{}{}{}",
             self.前置き指定.as_deref().unwrap_or(""),

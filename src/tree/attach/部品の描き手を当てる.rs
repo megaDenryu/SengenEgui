@@ -5,8 +5,8 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::tree::ノード;
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
 use crate::部品の描き手の差し替え::{描き手の置き換え, 部品の描き手};
 

@@ -63,7 +63,12 @@ impl<M: Clone> メニュー型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        メニューを開くボタンを描く(self.表示文字列.as_str(), &self.子一覧, ui, 発行した応答)
+        メニューを開くボタンを描く(
+            self.表示文字列.as_str(),
+            &self.子一覧,
+            ui,
+            発行した応答,
+        )
     }
 }
 

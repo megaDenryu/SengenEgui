@@ -17,11 +17,10 @@ impl スタイル {
 
     /// この装飾を適用した Ui の、ボタンの文字と縁の間の余白。装飾にボタンの内余白があればその値、無ければ Ui の `button_padding` である。
     /// `ボタンのスタイルを適用して描く` が内側の領域へ設定する余白と同じ値を、領域を作らずに読むために使う。
-    pub(crate) fn calcボタンの内余白(
-        &self,
-        ui: &egui::Ui,
-    ) -> 縦横の論理画素 {
-        self.calcボタンの内余白または既定(縦横の論理画素::eguiの大きさから作る(ui.spacing().button_padding))
+    pub(crate) fn calcボタンの内余白(&self, ui: &egui::Ui) -> 縦横の論理画素 {
+        self.calcボタンの内余白または既定(縦横の論理画素::eguiの大きさから作る(
+            ui.spacing().button_padding,
+        ))
     }
 
     /// `calcボタンの内余白` を、描く Ui の既定の内余白を渡して計算する。Ui を持たない見積もりが使う。

@@ -3,8 +3,8 @@
 
 use super::super::タブを足す印を描く;
 use super::super::枠の描き手def::枠の描き手;
-use super::{タブの出来事, タブの帯, 末尾のボタンの幅};
 use super::入りきらないタブの扱いdef::入りきらないタブの扱い;
+use super::{タブの出来事, タブの帯, 末尾のボタンの幅};
 use crate::measure::論理画素;
 use crate::panel_layout::{パネルの識別子, 枠};
 use crate::theme::押せる部品の上のカーソル;
@@ -16,10 +16,13 @@ const まとめたメニューの印: &str = "…";
 impl<'描画, M, P: パネルの識別子> タブの帯<'描画, M, P> {
     // 帯の幅に並べるタブの数。切り取る扱いのときと、全部が入るときは、タブの数を返す。
     // 入りきらないときは、前から足していき、「…」のボタンがタブの直後に残る幅まで並べる。
-    pub(super) fn calc並べるタブの数(&self, ui: &egui::Ui, タブの矩形: egui::Rect) -> usize {
+    pub(super) fn calc並べるタブの数(
+        &self, ui: &egui::Ui, タブの矩形: egui::Rect
+    ) -> usize {
         let 枠: &'描画 枠<P> = self.枠;
         let 全部の数 = 枠.タブ().len();
-        if self.帯の指定.入りきらないタブの扱い == 入りきらないタブの扱い::切り取る {
+        if self.帯の指定.入りきらないタブの扱い == 入りきらないタブの扱い::切り取る
+        {
             return 全部の数;
         }
         let 間隔 = self.枠の描き手.枠の寸法().タブの間隔().eguiへ渡す値();
@@ -27,7 +30,10 @@ impl<'描画, M, P: パネルの識別子> タブの帯<'描画, M, P> {
         let 幅list: Vec<f32> = 枠
             .タブ()
             .iter()
-            .map(|パネル| self.タブを作る(パネル, self.矩形.left(), タブの矩形).幅を測る(ui, ui.painter()))
+            .map(|パネル| {
+                self.タブを作る(パネル, self.矩形.left(), タブの矩形)
+                    .幅を測る(ui, ui.painter())
+            })
             .collect();
         let mut 右端 = 0.0;
         let mut 置き終えた位置list = Vec::with_capacity(幅list.len());
@@ -80,7 +86,12 @@ fn メニューを描く<P: パネルの識別子>(
     let mut 出来事list = Vec::new();
     let mut 内側 = ui.new_child(egui::UiBuilder::new().id_salt(識別子).max_rect(矩形));
     内側.set_clip_rect(矩形.intersect(ui.clip_rect()));
-    let ボタン = タブを足す印を描く::ボタンを描く(&mut 内側, 矩形, 描き手, まとめたメニューの印);
+    let ボタン = タブを足す印を描く::ボタンを描く(
+        &mut 内側,
+        矩形,
+        描き手,
+        まとめたメニューの印,
+    );
     押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(&内側, &ボタン);
     egui::Popup::menu(&ボタン).show(|メニュー| {
         for (パネル, 題名) in まとめたタブ {

@@ -8,8 +8,8 @@ use std::any::Any;
 use std::rc::Rc;
 
 use crate::measure::上下左右の余白;
-use crate::tree::ノード;
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
 
 use super::drop_zone_look::{落とし先の枠の描き方, 運ばれている様子};
@@ -68,9 +68,7 @@ impl<M> 落とし先型<M> {
         材料: &大きさを見積もる材料,
         範囲: 置ける範囲,
     ) -> 大きさの見積もり {
-        let 余白 = self
-            .内余白指定
-            .unwrap_or_else(|| 材料.メニューの内余白());
+        let 余白 = self.内余白指定.unwrap_or_else(|| 材料.メニューの内余白());
         self.子
             .大きさを見積もる(材料, 範囲.内余白を除く(余白))
             .内余白を足す(余白)

@@ -8,10 +8,10 @@
 use std::rc::Rc;
 
 use crate::layer::重なりの層;
-use crate::tree::container::浮かぶ物を置ける領域;
-use crate::tree::{ノード, 子を順に描画する};
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::container::浮かぶ物を置ける領域;
 use crate::tree::大きさを見積もる材料;
+use crate::tree::{ノード, 子を順に描画する};
 
 /// 結び付いた浮き窓型とは、子の部品と、その部品のすぐ上に重ねて出す浮き窓の子一覧の組の記述のことである。
 pub struct 結び付いた浮き窓型<M> {
@@ -72,7 +72,10 @@ impl<M: Clone> 結び付いた浮き窓型<M> {
             .memory(|記憶| 記憶.area_rect(eguiの識別子))
             .map(|矩形| 矩形.size());
         let 領域 = 浮かぶ物を置ける領域::from残りの範囲(eguiの本体);
-        let 置く矩形 = 領域.calc上か下の中央に置く矩形(基準, 前の回の大きさ.unwrap_or(egui::Vec2::ZERO));
+        let 置く矩形 = 領域.calc上か下の中央に置く矩形(
+            基準,
+            前の回の大きさ.unwrap_or(egui::Vec2::ZERO),
+        );
         egui::Area::new(eguiの識別子)
             .order(重なりの層::吹き出しとお知らせ.eguiへ渡す順位())
             .fixed_pos(置く矩形.min)

@@ -17,7 +17,11 @@ impl 読み上げの名前 {
     }
 
     /// チェックボックスの反応に、名前と、入っているかを持つ節点を足す。
-    pub(crate) fn チェックボックスへ付ける(&self, 反応: &egui::Response, 入っているか: bool) {
+    pub(crate) fn チェックボックスへ付ける(
+        &self,
+        反応: &egui::Response,
+        入っているか: bool,
+    ) {
         反応.widget_info(|| {
             egui::WidgetInfo::selected(
                 egui::WidgetType::Checkbox,
@@ -29,7 +33,9 @@ impl 読み上げの名前 {
     }
 
     /// 区画(押せない矩形)に、名前と矩形だけを持つ節点を1つ出す。押すことも掴むことも受けないので、下の部品の操作を邪魔しない。
-    pub(crate) fn 区画として出す(&self, ui: &egui::Ui, 識別子: egui::Id, 矩形: egui::Rect) {
+    pub(crate) fn 区画として出す(
+        &self, ui: &egui::Ui, 識別子: egui::Id, 矩形: egui::Rect
+    ) {
         let 反応 = ui.interact(矩形, 識別子, egui::Sense::hover());
         self.反応へ付ける(&反応, egui::WidgetType::Other);
     }

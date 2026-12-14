@@ -7,8 +7,8 @@
 
 use std::rc::Rc;
 
-use crate::tree::ノード;
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
 
 /// ポインタが乗ったときのカーソル型とは、子と、子の上にポインタがある間のカーソルの形の組の記述のことである。

@@ -3,7 +3,9 @@
 //!
 //! 観測するのは、egui が描いた文字の図形・egui の出力の読み上げの出来事・発した応答だけである。
 
-use sengen_egui::{ノード, ボタン, 子, 横並び, 横並びの入りきらない子の扱い, 画素};
+use sengen_egui::{
+    ノード, ボタン, 子, 横並び, 横並びの入りきらない子の扱い, 画素
+};
 
 /// 応答とは、ボタンを押して発する値のことである。
 #[derive(Clone, Debug, PartialEq)]
@@ -31,10 +33,15 @@ fn 幅の足りない横並び() -> ノード<応答> {
 }
 
 /// 1フレーム描いて、発した応答と egui の出力を返す。
-fn 描く(eguiの本体: &egui::Context, 出来事: Vec<egui::Event>) -> (Vec<応答>, egui::FullOutput) {
+fn 描く(
+    eguiの本体: &egui::Context, 出来事: Vec<egui::Event>
+) -> (Vec<応答>, egui::FullOutput) {
     let mut 応答の一覧 = Vec::new();
     let 入力 = egui::RawInput {
-        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 400.0))),
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(600.0, 400.0),
+        )),
         events: 出来事,
         ..Default::default()
     };
@@ -48,7 +55,10 @@ fn 描く(eguiの本体: &egui::Context, 出来事: Vec<egui::Event>) -> (Vec<�
 
 /// 出力の図形の中で、指定の文字列をそのまま描いた文字の中心。
 fn 文字の中心(出力: &egui::FullOutput, 文字列: &str) -> Option<egui::Pos2> {
-    出力.shapes.iter().find_map(|切り抜いた図形| 図形の文字の中心(&切り抜いた図形.shape, 文字列))
+    出力
+        .shapes
+        .iter()
+        .find_map(|切り抜いた図形| 図形の文字の中心(&切り抜いた図形.shape, 文字列))
 }
 
 fn 図形の文字の中心(図形: &egui::Shape, 文字列: &str) -> Option<egui::Pos2> {
@@ -56,7 +66,9 @@ fn 図形の文字の中心(図形: &egui::Shape, 文字列: &str) -> Option<egu
         egui::Shape::Text(文字の図形) if 文字の図形.galley.text() == 文字列 => {
             Some(文字の図形.visual_bounding_rect().center())
         }
-        egui::Shape::Vec(図形一覧) => 図形一覧.iter().find_map(|中| 図形の文字の中心(中, 文字列)),
+        egui::Shape::Vec(図形一覧) => {
+            図形一覧.iter().find_map(|中| 図形の文字の中心(中, 文字列))
+        }
         _ => None,
     }
 }
@@ -72,8 +84,10 @@ fn 左クリックする(
         pressed: 押した,
         modifiers: egui::Modifiers::default(),
     };
-    let (mut 応答の一覧, 押した出力) =
-        描く(eguiの本体, vec![egui::Event::PointerMoved(位置), ボタンの出来事(true)]);
+    let (mut 応答の一覧, 押した出力) = 描く(
+        eguiの本体,
+        vec![egui::Event::PointerMoved(位置), ボタンの出来事(true)],
+    );
     let (放した応答, 放した出力) = 描く(eguiの本体, vec![ボタンの出来事(false)]);
     応答の一覧.extend(放した応答);
     let mut 出来事の一覧 = 押した出力.platform_output.events;
@@ -82,7 +96,8 @@ fn 左クリックする(
 }
 
 #[test]
-fn 幅の足りない横並びで末尾をメニューにまとめると入りきらない子がメニューに同じ読み上げの名前で入り押すと同じ応答を発する() {
+fn 幅の足りない横並びで末尾をメニューにまとめると入りきらない子がメニューに同じ読み上げの名前で入り押すと同じ応答を発する()
+ {
     let eguiの本体 = egui::Context::default();
     let mut 出力 = 描く(&eguiの本体, vec![]).1;
     for _ in 0..2 {
@@ -92,14 +107,16 @@ fn 幅の足りない横並びで末尾をメニューにまとめると入り�
         文字の中心(&出力, 入りきらない末尾のボタンの文字).is_none(),
         "入りきらない子が、メニューを開く前に並びへ描かれた"
     );
-    let Some(メニューのボタンの中心) = 文字の中心(&出力, まとめたメニューの文字) else {
+    let Some(メニューのボタンの中心) = 文字の中心(&出力, まとめたメニューの文字)
+    else {
         panic!("入りきらない子をまとめる「…」のボタンが描かれていない");
     };
     let _ = 左クリックする(&eguiの本体, メニューのボタンの中心);
     for _ in 0..2 {
         出力 = 描く(&eguiの本体, vec![]).1;
     }
-    let Some(項目の中心) = 文字の中心(&出力, 入りきらない末尾のボタンの文字) else {
+    let Some(項目の中心) = 文字の中心(&出力, 入りきらない末尾のボタンの文字)
+    else {
         panic!("メニューを開いても、入りきらない子が項目として描かれていない");
     };
     let (応答の一覧, 出来事の一覧) = 左クリックする(&eguiの本体, 項目の中心);

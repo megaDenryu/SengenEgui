@@ -5,7 +5,9 @@
 
 use std::rc::Rc;
 
-use crate::measure::{割合で表した矩形, 大きさの見積もり, 縦横の論理画素, 置ける範囲};
+use crate::measure::{
+    割合で表した矩形, 大きさの見積もり, 縦横の論理画素, 置ける範囲
+};
 use crate::style::スタイル;
 use crate::tree::{ノード, 大きさを見積もる材料};
 

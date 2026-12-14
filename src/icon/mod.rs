@@ -10,7 +10,7 @@ mod table;
 mod 元の寸法def;
 
 pub use definition::{アイコン, アイコンの不正};
-pub(crate) use 元の寸法def::SVGの元の寸法;
 pub use table::{
     アイコンを捨てるまでの描画の回数, 覚えているアイコンの数
 };
+pub(crate) use 元の寸法def::SVGの元の寸法;

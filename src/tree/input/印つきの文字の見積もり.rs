@@ -1,7 +1,9 @@
 //! 印つきの文字の大きさの見積もり。チェックボックスとラジオボタンが共有する、左に丸か箱の印を置いて右に文字を置く egui の部品の大きさの式である。
 //! egui の式(0.32.3 の `checkbox.rs`・`radio_button.rs` と `atom_layout.rs` の `allocate`)を、描く Ui を持たずに写す。
 
-use crate::measure::{大きさの見積もり, 縦横の論理画素, 置ける範囲, 論理画素};
+use crate::measure::{
+    大きさの見積もり, 縦横の論理画素, 置ける範囲, 論理画素
+};
 use crate::style::スタイル;
 use crate::tree::大きさを見積もる材料;
 

@@ -100,10 +100,9 @@ impl<M: Clone> モーダル型<M> {
         let 領域の大きさ = 浮かぶ物を置ける領域::from残りの範囲(内側.ctx())
             .矩形()
             .size();
-        let 収まる大きさ = (領域の大きさ
-            - egui::Vec2::splat(2.0 * 間.eguiへ渡す値())
-            - 枠の余白)
-            .max(egui::Vec2::ZERO);
+        let 収まる大きさ =
+            (領域の大きさ - egui::Vec2::splat(2.0 * 間.eguiへ渡す値()) - 枠の余白)
+                .max(egui::Vec2::ZERO);
         内側.set_max_width(収まる大きさ.x);
         内側.set_max_height(収まる大きさ.y);
         egui::ScrollArea::vertical()

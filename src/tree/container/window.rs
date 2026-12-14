@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use super::ウィンドウの開く場所def::ウィンドウの開く場所;
-use super::浮かぶ物置き場::{浮かぶ物を開く基準, 浮かぶ物を置ける領域};
+use super::浮かぶ物置き場::{浮かぶ物を置ける領域, 浮かぶ物を開く基準};
 use crate::layer::重なりの層;
 use crate::measure::縦横の論理画素;
 use crate::tree::{ノード, 子を順に描画する};

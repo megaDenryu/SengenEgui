@@ -11,8 +11,8 @@ use super::pointer_input::欄のポインタの読み取り;
 use super::shapes::図形;
 use super::view::二次元の視点;
 use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素の矩形};
-use crate::tree::大きさを見積もる材料;
 use crate::tree::input::範囲いっぱいの見積もり::範囲いっぱいの大きさを見積もる;
+use crate::tree::大きさを見積もる材料;
 
 type 出来事から応答を作る手続き<M> = Box<dyn Fn(二次元の描画の欄の出来事) -> M>;
 

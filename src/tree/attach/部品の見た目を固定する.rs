@@ -6,8 +6,8 @@
 
 use std::rc::Rc;
 
-use crate::tree::ノード;
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
 use crate::部品の描き手の差し替え::{
     固定中の状態の一時切り替え, 見た目を変えて描く, 部品の見た目の状態Kind,

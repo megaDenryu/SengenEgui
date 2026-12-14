@@ -2,8 +2,8 @@
 
 use std::rc::Rc;
 
-use crate::tree::ノード;
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
 
 /// 説明型とは、子とその上に出す説明の文の組の記述のことである。

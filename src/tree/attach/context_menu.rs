@@ -11,10 +11,10 @@
 
 use std::rc::Rc;
 
-use crate::tree::container::浮かぶ物を置ける領域;
-use crate::tree::{ノード, 子を順に描画する};
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::container::浮かぶ物を置ける領域;
 use crate::tree::大きさを見積もる材料;
+use crate::tree::{ノード, 子を順に描画する};
 
 /// 右クリックメニュー型とは、子と、右クリックで開くメニューの子一覧の組の記述のことである。
 pub struct 右クリックメニュー型<M> {
@@ -70,7 +70,10 @@ impl<M: Clone> 右クリックメニュー型<M> {
 
 // メニューを置く矩形を決める。開いた位置は、右クリックしたフレームのポインタの位置を一時記憶へ置いて覚える。
 // メニューの大きさは、前の描画で測った大きさである(最初の描画は、egui が大きさを測るだけで見えない)。
-fn メニューを置く矩形を決める(eguiの本体: &egui::Context, 子の反応: &egui::Response) -> egui::Rect {
+fn メニューを置く矩形を決める(
+    eguiの本体: &egui::Context,
+    子の反応: &egui::Response,
+) -> egui::Rect {
     let ポップアップの識別子 = egui::Popup::default_response_id(子の反応);
     if let Some(位置) = 子の反応
         .interact_pointer_pos()

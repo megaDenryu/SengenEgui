@@ -6,9 +6,9 @@
 
 use std::rc::Rc;
 
+use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::theme::押せる部品の上のカーソル;
 use crate::tree::ノード;
-use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::大きさを見積もる材料;
 
 /// 押せる領域型とは、子と、子の範囲が押されたときの応答の組の記述のことである。

@@ -8,6 +8,7 @@ use super::component_id::容器の部品の識別子;
 use super::contents::パネルの中身List;
 use super::os_window::OSのウインドウの様子;
 use super::place_after_open::{置き直しの結果, 開いた後の置き直し};
+use super::tab_strip::タブの帯の指定;
 use super::title_bar::メインのウインドウの題の帯;
 use super::viewport_builder::{
     ビューポートの設定の作り方, メインでないウインドウの重なり
@@ -15,7 +16,6 @@ use super::viewport_builder::{
 use super::window_area::{
     ウインドウの矩形の取り方, 一つのウインドウの描き方
 };
-use super::tab_strip::タブの帯の指定;
 use super::タブを足すメニュー::タブを足す候補;
 use super::枠の描き手def::枠の描き手;
 use crate::panel_layout::{

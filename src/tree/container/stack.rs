@@ -5,9 +5,9 @@
 use std::rc::Rc;
 
 use crate::measure::{大きさの見積もり, 置ける範囲};
-use crate::tree::container::縦積みdef::縦積み型;
 use crate::tree::container::折り返す横並びdef::折り返す横並び型;
 use crate::tree::container::横並びdef::横並び型;
+use crate::tree::container::縦積みdef::縦積み型;
 use crate::tree::{ノード, 大きさを見積もる材料};
 
 /// 積み型とは、子を縦または横に順に並べる容器の、向きごとの区別のことである。

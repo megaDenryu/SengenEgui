@@ -3,8 +3,8 @@
 
 use super::ボタン型;
 use crate::measure::{大きさの見積もり, 置ける範囲};
-use crate::tree::大きさを見積もる材料;
 use crate::tree::input::文字つきボタンの見積もりdef::文字つきボタン;
+use crate::tree::大きさを見積もる材料;
 
 impl<M> ボタン型<M> {
     /// 単独のボタンの大きさを見積もる。アイコンを持つボタンは、アイコンの大きさを SVG の寸法から求めて、文字の前に並べた大きさにする。

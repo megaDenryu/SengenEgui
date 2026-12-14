@@ -4,8 +4,8 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use crate::measure::論理画素の矩形;
-use crate::tree::ノード;
 use crate::measure::{大きさの見積もり, 置ける範囲};
+use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
 
 /// 部品の矩形の記録とは、1つの部品の描画結果を受け取る書き込み先のことである。
