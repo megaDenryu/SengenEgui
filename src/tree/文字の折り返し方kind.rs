@@ -21,4 +21,13 @@ impl 文字の折り返し方Kind {
             egui::TextWrapMode::Extend => Self::折り返さない,
         }
     }
+
+    // egui の折り返し方へ写す。egui へ渡す境界でだけ使う。
+    pub(crate) fn to_egui(self) -> egui::TextWrapMode {
+        match self {
+            Self::語の切れ目で折り返す => egui::TextWrapMode::Wrap,
+            Self::折り返さず末尾を省く => egui::TextWrapMode::Truncate,
+            Self::折り返さない => egui::TextWrapMode::Extend,
+        }
+    }
 }

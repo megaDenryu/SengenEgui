@@ -7,7 +7,7 @@ use crate::icon::アイコン;
 use crate::measure::{余白の画素, 大きさの見積もり, 縦横の論理画素, 置ける範囲, 論理画素};
 use crate::style::スタイル;
 use crate::tree::display::icon::見積もりの一辺の大きさ;
-use crate::tree::大きさを見積もる材料;
+use crate::tree::{大きさを見積もる材料, 文字の折り返し方Kind};
 use crate::部品の描き手の差し替え::{部品の種類, 部品の置き方};
 
 /// 文字つきボタンとは、文字と、文字の前に置くアイコン(あれば)を持つ egui のボタンの、大きさを決める指定の組のことである。
@@ -19,6 +19,7 @@ pub(super) struct 文字つきボタン<'a> {
     pub(super) 小さい: bool,
     pub(super) 枠なし: bool,
     pub(super) 前のアイコン: Option<アイコン>,
+    pub(super) 折り返し方: 文字の折り返し方Kind,
     pub(super) 描き手へ問うか: bool,
 }
 
@@ -39,7 +40,7 @@ impl 文字つきボタン<'_> {
             材料.calcボタンの文字の大きさ(
                 文字,
                 self.装飾,
-                材料.文字の折り返し方の既定(),
+                self.折り返し方,
                 範囲.幅.長さを除く(横の余白 * 2.0 + 画像の大きさ.横 + 間),
             )
         });
