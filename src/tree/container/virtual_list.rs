@@ -11,6 +11,9 @@ use super::visible_rows::見えている行の範囲;
 use crate::measure::論理画素;
 use crate::tree::ノード;
 
+#[path = "virtual_list/仮想列の見積もり.rs"]
+mod 仮想列の見積もり;
+
 type 見えている行から応答を作る手続き<M> = Box<dyn Fn(見えている行の範囲) -> M>;
 
 /// 仮想列型とは、見えている行だけを行番号から組んで描画する縦のリストの記述のことである。

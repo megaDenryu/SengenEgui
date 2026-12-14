@@ -5,6 +5,9 @@ use std::rc::Rc;
 use crate::measure::論理画素;
 use crate::tree::ノード;
 
+#[path = "grid/格子の見積もり.rs"]
+mod 格子の見積もり;
+
 /// 格子型とは、子を列数で折り返して表の形に並べる容器の記述のことである。
 pub struct 格子型<M> {
     識別子: String,
