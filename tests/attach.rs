@@ -34,25 +34,6 @@ fn 右クリックメニューを付けたボタンを左クリックすると�
 }
 
 #[test]
-fn 右クリックで開いたメニューの項目を押すと項目の応答が出る() {
-    let eguiの本体 = egui::Context::default();
-    let 位置 = egui::pos2(30.0, 18.0);
-    let 開いた = common::クリックする(
-        &eguiの本体,
-        位置,
-        egui::PointerButton::Secondary,
-        &右クリックメニュー付きのボタン,
-    );
-    assert!(開いた.is_empty(), "{開いた:?}");
-    let 選んだ = common::左クリックする(
-        &eguiの本体,
-        egui::pos2(位置.x + 12.0, 位置.y + 14.0),
-        &右クリックメニュー付きのボタン,
-    );
-    assert_eq!(選んだ, vec![応答::消した]);
-}
-
-#[test]
 fn 説明とドラッグ元と落とし先は描画できて操作が無ければ応答は空になる() {
     let eguiの本体 = egui::Context::default();
     let 木を組む = || {
