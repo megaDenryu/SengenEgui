@@ -7,8 +7,11 @@
 mod draw;
 mod orientation;
 mod track;
+#[path = "大きさを見積もる.rs"]
+mod 大きさを見積もる;
 
 use std::ops::RangeInclusive;
+use std::rc::Rc;
 
 use crate::measure::論理画素;
 use crate::tree::input::erased::型を消した入力型;
@@ -112,10 +115,12 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
 
 impl<M: 'static, 数: egui::emath::Numeric> From<スライダー型<M, 数>> for 入力の部品<M> {
     fn from(値: スライダー型<M, 数>) -> Self {
-        let 消去済み =
-            型を消した入力型::新規(
-                Box::new(move |ui| ui.scope(|内側| 値.描画する(内側)).inner),
-            );
+        let 値 = Rc::new(値);
+        let 見積もる値 = Rc::clone(&値);
+        let 消去済み = 型を消した入力型::新規(
+            Box::new(move |ui| ui.scope(|内側| 値.描画する(内側)).inner),
+            Box::new(move |材料, 範囲| 見積もる値.大きさを見積もる(材料, 範囲)),
+        );
         Self::スライダー(消去済み)
     }
 }

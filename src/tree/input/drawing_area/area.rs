@@ -10,7 +10,9 @@ use super::placement::欄の置き場;
 use super::pointer_input::欄のポインタの読み取り;
 use super::shapes::図形;
 use super::view::二次元の視点;
-use crate::measure::論理画素の矩形;
+use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素の矩形};
+use crate::tree::大きさを見積もる材料;
+use crate::tree::input::範囲いっぱいの見積もり::範囲いっぱいの大きさを見積もる;
 
 type 出来事から応答を作る手続き<M> = Box<dyn Fn(二次元の描画の欄の出来事) -> M>;
 
@@ -54,6 +56,15 @@ impl<M> 二次元の描画の欄型<M> {
     ) -> Self {
         self.図形の並び.extend(並び.into_iter().map(Into::into));
         self
+    }
+
+    /// 欄の大きさを、描く前に見積もる。欄は使える領域の全体を占める部品なので、置ける範囲の上限の長さを返す。上限無しなら最小の大きさを返す。
+    pub(crate) fn 大きさを見積もる(
+        &self,
+        _材料: &大きさを見積もる材料,
+        範囲: 置ける範囲,
+    ) -> 大きさの見積もり {
+        範囲いっぱいの大きさを見積もる(範囲)
     }
 }
 

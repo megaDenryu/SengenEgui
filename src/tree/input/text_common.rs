@@ -13,6 +13,8 @@ mod width;
 mod 文字入力の枠線を固定に合わせて描く;
 #[path = "text_common/欄の組み方def.rs"]
 mod 欄の組み方def;
+#[path = "text_common/大きさを見積もる.rs"]
+mod 大きさを見積もる;
 
 use std::rc::Rc;
 

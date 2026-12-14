@@ -4,7 +4,10 @@
 
 use super::combo_full_height::全項目の高さの記憶;
 use super::combo_size_key::開いた一覧の鍵;
-use crate::measure::論理画素;
+use super::選択欄の閉じた欄の見積もり::閉じた欄の大きさを見積もる;
+use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素};
+use crate::style::スタイル;
+use crate::tree::大きさを見積もる材料;
 use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と範囲選択の色};
 use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::tree::input::combo::選択肢;
@@ -72,6 +75,15 @@ impl<M> 検索つき選択欄型<M> {
     pub fn 一覧の高さ(mut self, 高さ: 論理画素) -> Self {
         self.一覧の高さ = 高さ;
         self
+    }
+
+    /// 閉じた欄の枠を含めた大きさを、描く前に見積もる。開いた一覧は浮かぶ物なので、見積もりに入れない。
+    pub(crate) fn 大きさを見積もる(
+        &self,
+        材料: &大きさを見積もる材料,
+        _範囲: 置ける範囲,
+    ) -> 大きさの見積もり {
+        閉じた欄の大きさを見積もる(材料, &self.現在の表示文字列, &スタイル::無指定, self.幅指定)
     }
 
     /// 応答型を別の型へ写す。ノードの `写す` から呼ばれる。

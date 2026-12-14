@@ -13,9 +13,10 @@ use std::rc::Rc;
 
 pub use operation::{範囲枠の掴んだ部分, 範囲枠の操作};
 
-use crate::measure::{割合で表した矩形, 画素, 縦横の論理画素, 論理画素};
+use crate::measure::{割合で表した矩形, 大きさの見積もり, 画素, 置ける範囲, 縦横の論理画素, 論理画素};
 use crate::style::スタイル;
 use crate::texture::登録したテクスチャの参照;
+use crate::tree::大きさを見積もる材料;
 use drag::範囲枠のドラッグ;
 use paint::範囲枠の描き方;
 
@@ -60,15 +61,35 @@ impl<M> 範囲枠付き画像型<M> {
         self
     }
 
+    // 表示寸法へ縦横比を保って収めて描く画像の部品。描くときと、描く前の見積もりが、同じ部品から大きさを求める。
+    fn 画像の部品(&self) -> egui::Image<'_> {
+        egui::Image::from_texture(self.テクスチャ.eguiへ渡す値())
+            .fit_to_exact_size(self.表示寸法.eguiへ渡す値())
+    }
+
+    // 画像の部品が描かれる大きさ。表示寸法を指定しているので、使える大きさには左右されない。
+    fn calc画像の大きさ(&self, 部品: &egui::Image<'_>, 使える大きさ: egui::Vec2) -> egui::Vec2 {
+        部品.calc_size(使える大きさ, Some(self.テクスチャ.eguiへ渡す値().size_vec2()))
+    }
+
+    /// 部品が占める大きさを、描く前に見積もる。画像の大きさに、画像の周りの余白の2倍を足した大きさであり、置ける範囲には左右されない。
+    pub(crate) fn 大きさを見積もる(
+        &self,
+        _材料: &大きさを見積もる材料,
+        _範囲: 置ける範囲,
+    ) -> 大きさの見積もり {
+        let 大きさ = self.calc画像の大きさ(&self.画像の部品(), egui::Vec2::INFINITY);
+        let 余白 = egui::Vec2::splat(範囲枠付き画像の周りの余白.eguiへ渡す値());
+        大きさの見積もり::大きさ(縦横の論理画素::eguiの大きさから作る(大きさ + 余白 * 2.0))
+    }
+
     pub(crate) fn 描画する(
         &self,
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        let テクスチャ = self.テクスチャ.eguiへ渡す値();
-        let 部品 =
-            egui::Image::from_texture(テクスチャ).fit_to_exact_size(self.表示寸法.eguiへ渡す値());
-        let 大きさ = 部品.calc_size(ui.available_size(), Some(テクスチャ.size_vec2()));
+        let 部品 = self.画像の部品();
+        let 大きさ = self.calc画像の大きさ(&部品, ui.available_size());
         let 余白 = egui::Vec2::splat(範囲枠付き画像の周りの余白.eguiへ渡す値());
         let (確保した矩形, 反応) = ui.allocate_exact_size(大きさ + 余白 * 2.0, egui::Sense::drag());
         let 画像の矩形 = 確保した矩形.shrink2(余白);

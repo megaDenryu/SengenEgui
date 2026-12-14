@@ -120,8 +120,16 @@ pub(crate) fn calc書体の物理画素へ丸めた1行の高さ(
     ui: &egui::Ui,
     書体: &egui::FontId,
 ) -> 論理画素 {
-    let 拡大率 = 拡大率::範囲外なら等倍にして生成する(ui.ctx().pixels_per_point()).eguiへ渡す値();
-    let 書体の行の高さ = ui.fonts(|文字の書体| 文字の書体.row_height(書体));
+    calc文脈で書体の物理画素へ丸めた1行の高さ(ui.ctx(), 書体)
+}
+
+/// `calc書体の物理画素へ丸めた1行の高さ` と同じ式を、Ui を持たずに egui の文脈から求める。描く前の見積もりが、描くときと同じ丸めを通すために使う。
+pub(crate) fn calc文脈で書体の物理画素へ丸めた1行の高さ(
+    文脈: &egui::Context,
+    書体: &egui::FontId,
+) -> 論理画素 {
+    let 拡大率 = 拡大率::範囲外なら等倍にして生成する(文脈.pixels_per_point()).eguiへ渡す値();
+    let 書体の行の高さ = 文脈.fonts(|文字の書体| 文字の書体.row_height(書体));
     let 物理画素へ丸めた高さ = (書体の行の高さ * 拡大率).round() / 拡大率;
     論理画素::生成する(egui::emath::GuiRounding::round_ui(物理画素へ丸めた高さ))
 }
