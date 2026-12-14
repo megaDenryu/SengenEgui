@@ -115,7 +115,10 @@ impl<M: Clone> パネル型<M> {
             }
         };
         if 種類.画面の縁に付くか(ui, 反応.rect) {
-            パネルを置いた後の残り::今の描画の矩形を狭める(ui.ctx(), ui.available_rect_before_wrap());
+            パネルを置いた後の残り::今の描画の矩形を狭める(
+                ui.ctx(),
+                ui.available_rect_before_wrap(),
+            );
         }
         self.装飾値
             .辺の線と破線の枠を描く(ui.painter(), 反応.rect, ui.visuals());
