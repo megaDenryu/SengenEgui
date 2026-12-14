@@ -11,14 +11,14 @@ pub(in crate::tree::input) enum 帯の幅 {
 
 impl 帯の幅 {
     // このフレームで横に占める幅。egui へ確保を頼む境界でだけ使う。
-    pub(in crate::tree::input) fn 占める幅(self, ui: &egui::Ui) -> f32 {
+    pub(in crate::tree::input) fn calc占める幅(self, ui: &egui::Ui) -> f32 {
         match self {
             Self::使える幅いっぱい => ui.available_width(),
             Self::指定(幅) => 幅.eguiへ渡す値(),
         }
     }
 
-    // `占める幅` と同じ決め方を、描く Ui を持たずに求める。使える幅いっぱいは、使える幅の上限の長さで、上限無しなら最小の幅(長さ0)である。
+    // `calc占める幅` と同じ決め方で、描く Ui を持たずに幅を計算する。使える幅いっぱいは、使える幅の上限の長さで、上限無しなら最小の幅(長さ0)である。
     pub(in crate::tree::input) fn 見積もる(self, 使える幅: 長さの上限) -> 論理画素 {
         match (self, 使える幅) {
             (Self::指定(幅), _) => 幅,

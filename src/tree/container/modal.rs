@@ -6,7 +6,7 @@
 
 use std::rc::Rc;
 
-use super::浮かぶ物の置き場::浮かぶ物を置ける領域;
+use super::浮かぶ物置き場::浮かぶ物を置ける領域;
 use crate::layer::重なりの層;
 use crate::measure::論理画素;
 use crate::tree::{ノード, 子を順に描画する};
@@ -62,7 +62,7 @@ impl<M: Clone> モーダル型<M> {
         let ダイアログ =
             ダイアログの描き手::読む(ui, egui::Frame::popup(&ui.ctx().style()));
         let 識別子 = egui::Id::new(&self.識別子);
-        let 領域 = 浮かぶ物を置ける領域::残りの範囲から取る(ui.ctx());
+        let 領域 = 浮かぶ物を置ける領域::from残りの範囲(ui.ctx());
         let モーダル = ダイアログ.モーダルへ当てる(
             egui::Modal::new(識別子).area(領域の中央に置く面(識別子, 領域.中央())),
         );
@@ -97,7 +97,7 @@ impl<M: Clone> モーダル型<M> {
         発行した応答: &mut Vec<M>,
     ) {
         let 枠の余白 = egui::Frame::popup(内側.style()).total_margin().sum();
-        let 領域の大きさ = 浮かぶ物を置ける領域::残りの範囲から取る(内側.ctx())
+        let 領域の大きさ = 浮かぶ物を置ける領域::from残りの範囲(内側.ctx())
             .矩形()
             .size();
         let 収まる大きさ = (領域の大きさ

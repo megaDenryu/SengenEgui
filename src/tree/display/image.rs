@@ -134,7 +134,7 @@ impl 画像型 {
     pub(crate) fn egui部品を組む(&self) -> egui::Image<'static> {
         let 部分 = self.描く部分指定.unwrap_or(割合で表した矩形::全体);
         let mut 部品 = match &self.出所 {
-            画像の出所::URI(綴り) => egui::Image::from_uri(綴り.clone()),
+            画像の出所::URI(文字列) => egui::Image::from_uri(文字列.clone()),
             画像の出所::テクスチャ(テクスチャ) => egui::Image::from_texture(
                 部分.描く部分の大きさを持つテクスチャ(テクスチャ.eguiへ渡す値()),
             ),

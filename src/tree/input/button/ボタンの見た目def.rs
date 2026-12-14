@@ -104,14 +104,14 @@ impl ボタンの見た目 {
             }
             Err(不正) => (None, Some(不正)),
         };
-        let 文字の有無 = (!self.表示文字列.is_empty() || 画像.is_none()).then(|| {
+        let 置く文字 = (!self.表示文字列.is_empty() || 画像.is_none()).then(|| {
             if self.表示文字列.is_empty() {
                 装飾.文字へ適用する(egui::RichText::new("?")).into()
             } else {
                 文字.into()
             }
         });
-        let 部品 = egui::Button::opt_image_and_text(画像, 文字の有無)
+        let 部品 = egui::Button::opt_image_and_text(画像, 置く文字)
             .image_tint_follows_text_color(文字色.is_none());
         (部品, 不正)
     }

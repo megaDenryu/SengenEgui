@@ -34,7 +34,7 @@ impl<M> 格子型<M> {
         }
         let 既定の間隔 = 材料.部品の間隔();
         let 列の間隔 = self.列の間隔指定.unwrap_or(既定の間隔.横);
-        let 子の材料 = 材料.to並びの中の材料(self.子の配置());
+        let 子の材料 = 材料.to並べ方の中の材料(self.子の配置());
         let 最小の幅 = 論理画素::生成する(材料.eguiのスタイル().spacing.interact_size.x);
         let mut 列の幅list: Vec<論理画素> = Vec::new();
         let mut 行の高さlist = vec![材料.押せる部品の最小の高さ(); self.子一覧.len().div_ceil(self.列数)];

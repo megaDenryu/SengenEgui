@@ -49,7 +49,7 @@ pub(super) fn 折り返して描く<M: Clone>(
     発行した応答: &mut Vec<M>,
 ) {
     let mut 置く手順 = 子を折り返して置く手順 {
-        材料: 大きさを見積もる材料::from描くui(ui).to並びの中の材料(子の配置()),
+        材料: 大きさを見積もる材料::from描くui(ui).to並べ方の中の材料(子の配置()),
         送り: 行の送り::new(ui.max_rect(), 一行の高さ, ui.spacing().item_spacing),
     };
     for (番号, 子) in 子一覧.iter().enumerate() {

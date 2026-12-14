@@ -32,7 +32,7 @@ impl 軌道の幅 {
         let 幅 = match self {
             Self::既定 => return,
             Self::指定(幅) => 幅.eguiへ渡す値(),
-            Self::使える幅いっぱい => ui.available_width() - 横に並ぶもの.占める幅(ui),
+            Self::使える幅いっぱい => ui.available_width() - 横に並ぶもの.calc占める幅(ui),
         };
         ui.spacing_mut().slider_width = 幅.max(0.0);
     }
@@ -58,7 +58,7 @@ impl 軌道の幅 {
 
 impl 軌道の横に並ぶもの<'_> {
     /// 数値の欄は egui の操作部品の標準の幅で、添える文字は描いたときの幅で見積もり、それぞれ部品の間隔を足す。
-    fn 占める幅(&self, ui: &egui::Ui) -> f32 {
+    fn calc占める幅(&self, ui: &egui::Ui) -> f32 {
         let 間隔 = ui.spacing().item_spacing.x;
         let 数値の欄 = if self.数値を表示する {
             ui.spacing().interact_size.x + 間隔
@@ -77,8 +77,8 @@ impl 軌道の横に並ぶもの<'_> {
         数値の欄 + 文字
     }
 
-    /// `占める幅` と同じ式を、描く Ui を持たずに材料から求める。
-    pub(super) fn 見積もりの占める幅(&self, 材料: &大きさを見積もる材料) -> 論理画素 {
+    /// `calc占める幅` と同じ式を、描く Ui を持たずに材料から求める。
+    pub(super) fn calc見積もりの占める幅(&self, 材料: &大きさを見積もる材料) -> 論理画素 {
         let 間隔 = 材料.部品の間隔().横;
         let 数値の欄 = if self.数値を表示する {
             論理画素::生成する(材料.eguiのスタイル().spacing.interact_size.x) + 間隔

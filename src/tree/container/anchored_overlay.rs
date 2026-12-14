@@ -1,5 +1,5 @@
 //! 指定された矩形の近くへ、親の並びに場所を取らずに子を描く。
-//! 置き場所は、浮かぶ物を置ける領域が決める(`点の近くに置く`)。子の大きさは、egui が最初の1回を測るための見えない描画にする都合で、
+//! 置き場所は、浮かぶ物を置ける領域が決める(`calc点の近くに置く矩形`)。子の大きさは、egui が最初の1回を測るための見えない描画にする都合で、
 //! 見積もりでなく前の描画で測った値を使う。まだ測っていない最初の回は、大きさ0として置く。
 
 use std::rc::Rc;
@@ -37,12 +37,12 @@ impl<M: Clone> 矩形の近くに重ねる領域型<M> {
         let 画面 = ui.ctx().screen_rect();
         let 基準 = self.基準.eguiへ渡す値();
         let 変換 = ui.ctx().layer_transform_from_global(ui.layer_id());
-        let 置ける領域 = 浮かぶ物を置ける領域::残りの範囲から取る(ui.ctx()).to層の座標(変換);
+        let 置ける領域 = 浮かぶ物を置ける領域::from残りの範囲(ui.ctx()).to層の座標(変換);
         let (画面, 基準) = 変換.map_or((画面, 基準), |変換| (変換 * 画面, 変換 * 基準));
         let 識別子 = ui.make_persistent_id(("矩形の近くに重ねる領域", &self.識別子));
         let 前の大きさ = ui.data(|記憶| 記憶.get_temp::<egui::Vec2>(識別子));
         let 左上 = 置ける領域
-            .点の近くに置く(基準.left_top(), 前の大きさ.unwrap_or_default(), Some(基準))
+            .calc点の近くに置く矩形(基準.left_top(), 前の大きさ.unwrap_or_default(), Some(基準))
             .min;
         let mut 設定 = egui::UiBuilder::new()
             .id_salt(識別子)

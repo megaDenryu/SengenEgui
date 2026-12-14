@@ -38,7 +38,7 @@ impl 文字の計測 {
 
     /// 並べ方(egui の配置)の Ui の中で描かれる子のための計測。スタイルが文字の折り返し方を指定していれば元の計測のまま、
     /// 指定していなければ、egui の規則(縦か折り返す横の並びなら折り返す、折り返さない横の並びなら折り返さない)で、文字の折り返し方の既定を決め直す。
-    pub(super) fn to並びの中の計測(&self, 配置: egui::Layout) -> Self {
+    pub(super) fn to並べ方の中の計測(&self, 配置: egui::Layout) -> Self {
         let 折り返し方 = match self.eguiのスタイル.wrap_mode {
             Some(指定) => 指定,
             None if 配置.is_vertical() || (配置.is_horizontal() && 配置.main_wrap()) => {

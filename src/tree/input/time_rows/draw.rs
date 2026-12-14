@@ -39,7 +39,7 @@ impl<M: Clone, 鍵: 時間の塊の鍵> タイムライン型<M, 鍵> {
     }
 
     fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
-        let 幅 = self.幅.占める幅(ui);
+        let 幅 = self.幅.calc占める幅(ui);
         let (軸の形, 高さ) = self.軸の形と部品の高さ();
         let 高さ = 高さ.eguiへ渡す値();
         let (矩形, 反応) = ui.allocate_exact_size(egui::vec2(幅, 高さ), egui::Sense::drag());

@@ -84,7 +84,7 @@ fn メニューを置く矩形を決める(eguiの本体: &egui::Context, 子の
     let 大きさ = eguiの本体
         .memory(|記憶| 記憶.area_rect(ポップアップの識別子))
         .map_or(egui::Vec2::ZERO, |矩形| 矩形.size());
-    浮かぶ物を置ける領域::残りの範囲から取る(eguiの本体).点の近くに置く(
+    浮かぶ物を置ける領域::from残りの範囲(eguiの本体).calc点の近くに置く矩形(
         開いた位置,
         大きさ,
         Some(子の反応.rect),
