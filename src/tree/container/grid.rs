@@ -3,6 +3,7 @@
 use std::rc::Rc;
 
 use crate::measure::論理画素;
+use crate::tree::container::横にスクロールさせる領域def::横にスクロールさせる領域を作る;
 use crate::tree::ノード;
 
 #[path = "grid/格子の見積もり.rs"]
@@ -72,8 +73,7 @@ impl<M: Clone> 格子型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         if self.横にスクロールするか() {
-            return egui::ScrollArea::horizontal()
-                .id_salt(format!("{}の横スクロール", self.識別子))
+            return 横にスクロールさせる領域を作る(format!("{}の横スクロール", self.識別子))
                 .show(ui, |内側| self.格子を描く(内側, 発行した応答))
                 .inner;
         }

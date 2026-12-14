@@ -53,6 +53,8 @@ mod 順に並べた子の見積もり;
 mod 並べる容器の中の子def;
 #[path = "並べた長さdef.rs"]
 mod 並べた長さdef;
+#[path = "横にスクロールさせる領域def.rs"]
+mod 横にスクロールさせる領域def;
 
 pub use anchored_overlay::矩形の近くに重ねる領域型;
 pub use available_size::使える大きさから組む型;
