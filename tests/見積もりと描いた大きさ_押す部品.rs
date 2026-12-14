@@ -267,11 +267,11 @@ fn 見積もりと描いた大きさ(
 }
 
 /// 表示倍率と文字の折り返し方と部品の描き手を設定し、文字の書体が整うまで空の描画を回した egui の本体を作る。
-fn 条件を設定した本体(倍率: f32, 折り返し方: egui::TextWrapMode, 描き手を当てる: bool) -> egui::Context {
+fn 条件を設定した本体(倍率: f32, 折り返し方: egui::TextWrapMode, 描き手を当てるか: bool) -> egui::Context {
     let eguiの本体 = egui::Context::default();
     eguiの本体.set_pixels_per_point(倍率);
     eguiの本体.style_mut(|様式| 様式.wrap_mode = Some(折り返し方));
-    if 描き手を当てる {
+    if 描き手を当てるか {
         部品の描き手を適用する(&eguiの本体, Arc::new(内余白を答える描き手));
     }
     for _ in 0..2 {
@@ -280,10 +280,10 @@ fn 条件を設定した本体(倍率: f32, 折り返し方: egui::TextWrapMode,
     eguiの本体
 }
 
-fn 行を検査する(行: &部品の行, 倍率: f32, 折り返し方: egui::TextWrapMode, 描き手を当てる: bool) {
-    let eguiの本体 = 条件を設定した本体(倍率, 折り返し方, 描き手を当てる);
+fn 行を検査する(行: &部品の行, 倍率: f32, 折り返し方: egui::TextWrapMode, 描き手を当てるか: bool) {
+    let eguiの本体 = 条件を設定した本体(倍率, 折り返し方, 描き手を当てるか);
     let 木 = (行.木を組む)();
-    let 場面 = format!("倍率 {倍率}・折り返し方 {折り返し方:?}・描き手 {描き手を当てる}");
+    let 場面 = format!("倍率 {倍率}・折り返し方 {折り返し方:?}・描き手 {描き手を当てるか}");
     match &行.期待 {
         見積もりの期待::見積もれない(理由) => {
             let (見積もり, _) = 見積もりと描いた大きさ(&eguiの本体, &木, 幅の条件::十分に広い);

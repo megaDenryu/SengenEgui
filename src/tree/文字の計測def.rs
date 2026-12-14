@@ -1,5 +1,5 @@
 //! 文字の計測。見積もりに使う、egui の書体で文字を並べた大きさと、書体の行の高さを計算する。
-//! 描く Ui から写し取った egui の文脈とスタイルと、文字の折り返し方の既定だけを持ち、文字を並べる以外の副作用は無い。
+//! 描く Ui から写し取った egui の本体とスタイルと、文字の折り返し方の既定だけを持ち、文字を並べる以外の副作用は無い。
 
 use std::sync::Arc;
 
@@ -64,7 +64,7 @@ impl 文字の計測 {
 
     /// 書体の行の高さ。描くときと同じ読み方(egui の `Fonts::row_height`)で求め、物理画素へは丸めない。
     pub(crate) fn calc書体の行の高さ(&self, 書体: &egui::FontId) -> 論理画素 {
-        論理画素::生成する(self.eguiの本体.fonts(|文字の書体| 文字の書体.row_height(書体)))
+        論理画素::生成する(self.eguiの本体.fonts(|書体の表| 書体の表.row_height(書体)))
     }
 
     /// 書体の行の高さを、描くときのボタンの文字と同じく物理画素へ丸めた高さ。数値入力のボタンの姿の高さの式が使う。
@@ -125,7 +125,7 @@ impl 文字の計測 {
             }
             egui::TextWrapMode::Extend => 組み方.wrap.max_width = f32::INFINITY,
         }
-        let 並べた文字 = self.eguiの本体.fonts(|書体| 書体.layout_job(組み方));
+        let 並べた文字 = self.eguiの本体.fonts(|書体の表| 書体の表.layout_job(組み方));
         縦横の論理画素::eguiの大きさから作る(並べた文字.size())
     }
 }

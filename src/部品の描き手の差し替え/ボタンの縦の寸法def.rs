@@ -37,11 +37,11 @@ impl ボタンの縦の材料 {
     /// `小さい` ボタンは、描き手が縦を答えれば切り上げた答えを縦の余白にして高さの下限を外し、答えなければ egui の `small` と同じ
     /// 縦の余白0・下限なしにする。
     pub(crate) fn calc縦の寸法(self, ui: &egui::Ui) -> ボタンの縦の寸法 {
-        self.calc縦の寸法を最小の高さから(論理画素::生成する(ui.spacing().interact_size.y))
+        self.calc最小の高さからの縦の寸法(論理画素::生成する(ui.spacing().interact_size.y))
     }
 
     /// `calc縦の寸法` と同じ式を、押せる部品の最小の高さを渡して通す。Ui を持たない見積もりが使う。
-    pub(crate) fn calc縦の寸法を最小の高さから(self, 最小の高さ: 論理画素) -> ボタンの縦の寸法 {
+    pub(crate) fn calc最小の高さからの縦の寸法(self, 最小の高さ: 論理画素) -> ボタンの縦の寸法 {
         let 余白の下限 = if self.小さいか {
             論理画素::ゼロ
         } else {
