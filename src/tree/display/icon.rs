@@ -2,7 +2,7 @@
 //! 色はテクスチャへ焼き込まないため、色を変えても描き直さない。SVG が読めなければ、失敗の印を出して理由を見せる。
 
 use crate::icon::{アイコン, アイコンの不正};
-use crate::measure::{縦横の論理画素, 論理画素};
+use crate::measure::{大きさの見積もり, 縦横の論理画素, 論理画素};
 use crate::style::スタイル;
 use crate::theme::選ばれた項目と範囲選択の色;
 use crate::tree::display::画像型;
@@ -34,6 +34,12 @@ impl アイコン型 {
     pub fn 強調色の上に置く(mut self) -> Self {
         self.強調色の上 = true;
         self
+    }
+
+    // 大きさの見積もり。描く大きさは SVG の縦横比で1辺の正方形に収めた画素の大きさであり、SVG の大きさを読まないと分からない。
+    // 見積もりは描くための記憶(テクスチャの表)へ書けないため、見積もれない。
+    pub(crate) fn 大きさを見積もる(&self) -> 大きさの見積もり {
+        大きさの見積もり::見積もれない
     }
 
     pub(crate) fn 描画する(&self, ui: &mut egui::Ui) -> egui::Response {
