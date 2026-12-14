@@ -2,7 +2,6 @@
 //! 子の操作を横取りしないことを設計の条件にする（右クリックメニューの説明を参照）。
 
 mod anchored_popup;
-mod anchored_popup_place;
 mod context_menu;
 mod cursor;
 mod drag_source;
