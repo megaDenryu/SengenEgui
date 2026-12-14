@@ -64,6 +64,16 @@ impl 大きさを見積もる材料 {
         self.文字の折り返し方の既定
     }
 
+    /// 描く Ui のスタイル。間隔(`text_edit_width`・`slider_width`・`combo_width` など)と書体の表を読むために使う。読むだけの共有参照である。
+    pub(crate) fn eguiのスタイル(&self) -> &egui::Style {
+        &self.eguiのスタイル
+    }
+
+    /// 書体の行の高さ。描くときと同じ読み方(egui の `Fonts::row_height`)で求め、物理画素へは丸めない。
+    pub(crate) fn calc書体の行の高さ(&self, 書体: &egui::FontId) -> 論理画素 {
+        論理画素::生成する(self.eguiの本体.fonts(|文字の書体| 文字の書体.row_height(書体)))
+    }
+
     /// 当たっている部品の描き手が答える、部品の文字周りの縦の内余白。描き手が当たっていないか、答えない種類なら None を返す。
     pub fn 描き手の縦の内余白(&self, 種類: 部品の種類<'_>) -> Option<論理画素> {
         self.部品の描き手.as_ref().and_then(|描き手| 描き手.文字周りの縦の内余白(種類))
