@@ -45,11 +45,19 @@ pub mod input;
 pub mod invisible;
 mod map;
 mod node;
+#[path = "ノードを見積もる.rs"]
+mod ノードを見積もる;
+#[path = "大きさを見積もる材料def.rs"]
+mod 大きさを見積もる材料def;
+#[path = "文字の折り返し方kind.rs"]
+mod 文字の折り返し方kind;
 #[path = "読み上げの名前def.rs"]
 pub(crate) mod 読み上げの名前def;
 pub(crate) mod typing_parts;
 
 pub use node::ノード;
+pub use 大きさを見積もる材料def::大きさを見積もる材料;
+pub use 文字の折り返し方kind::文字の折り返し方Kind;
 
 /// 子ノード列を順に描画する。各容器の `描画する` が使う共通部。
 pub(crate) fn 子を順に描画する<M: Clone>(

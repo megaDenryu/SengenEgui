@@ -15,8 +15,14 @@ mod ratio_rect;
 mod ratio_rect_error;
 mod side_margin;
 mod zoom;
+#[path = "大きさの見積もりdef.rs"]
+mod 大きさの見積もりdef;
 #[path = "帯の全体の範囲の刻み.rs"]
 mod 帯の全体の範囲の刻み;
+#[path = "置ける範囲def.rs"]
+mod 置ける範囲def;
+#[path = "長さの上限def.rs"]
+mod 長さの上限def;
 #[path = "物理画素def.rs"]
 mod 物理画素def;
 #[path = "物理画素の位置def.rs"]
@@ -41,10 +47,13 @@ pub use ratio_rect::割合で表した矩形;
 pub use ratio_rect_error::割合で表した矩形の不正;
 pub use side_margin::{上下左右の余白, 余白画素};
 pub use zoom::{拡大率, 拡大率の範囲外};
+pub use 大きさの見積もりdef::大きさの見積もり;
+pub use 置ける範囲def::置ける範囲;
 pub use 物理画素def::物理画素;
 pub use 物理画素の位置def::物理画素の位置;
 pub use 物理画素の大きさdef::物理画素の大きさ;
 pub use 物理画素の矩形def::物理画素の矩形;
+pub use 長さの上限def::長さの上限;
 
 /// 倍精度の小数（f64）を、egui が使う単精度の小数（f32）の最も近い値へ丸める。単精度の範囲を超える値は無限大になる。
 /// lint が `as` による変換を禁じているため、egui の数の変換を使う。
