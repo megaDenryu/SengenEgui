@@ -52,6 +52,7 @@
 
 mod font;
 mod icon;
+mod layer;
 mod measure;
 mod panel_layout;
 mod style;

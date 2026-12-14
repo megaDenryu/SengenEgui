@@ -10,7 +10,8 @@
 
 use std::time::Duration;
 
-use crate::measure::{画素, 論理画素};
+use crate::layer::重なりの層;
+use crate::measure::{画素, 大きさの見積もり, 論理画素};
 use crate::style::スタイル;
 
 pub use super::notice_item::{並べる通知, 通知の回};
@@ -48,6 +49,12 @@ impl 一定時間で消える通知型 {
         self
     }
 
+    // 大きさの見積もり。通知は重ねる領域へ描き、親の並びに場所を取らない。どの通知が出ているかは時計と egui の記憶で決まり、
+    // 読むだけの材料からは分からないため、見積もれない。置き場所に要る大きさは、浮かぶ物の置き場(S6)が求める。
+    pub(crate) fn 大きさを見積もる(&self) -> 大きさの見積もり {
+        大きさの見積もり::見積もれない
+    }
+
     pub(crate) fn 描画する(&self, ui: &mut egui::Ui) -> egui::Response {
         let 今 = ui.input(|入力| 入力.time);
         let 出した時刻 = self.出した時刻を覚え直す(ui, 今);
@@ -72,7 +79,7 @@ impl 一定時間で消える通知型 {
                 egui::Align2::CENTER_BOTTOM,
                 egui::vec2(0.0, -画面の下端からの間隔.eguiへ渡す値()),
             )
-            .order(egui::Order::Foreground)
+            .order(重なりの層::吹き出しとお知らせ.eguiへ渡す順位())
             .interactable(false)
             .show(ui.ctx(), |内側| {
                 for (通知, _) in &出ている {

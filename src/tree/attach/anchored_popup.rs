@@ -6,6 +6,7 @@
 use std::rc::Rc;
 
 use super::anchored_popup_place::置き場所を決める;
+use crate::layer::重なりの層;
 use crate::tree::{ノード, 子を順に描画する};
 use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::大きさを見積もる材料;
@@ -70,7 +71,7 @@ impl<M: Clone> 結び付いた浮き窓型<M> {
             .map(|矩形| 矩形.size());
         let 置き場所 = 置き場所を決める(基準, eguiの本体.screen_rect(), 前の回の大きさ);
         egui::Area::new(面)
-            .order(egui::Order::Foreground)
+            .order(重なりの層::吹き出しとお知らせ.eguiへ渡す順位())
             .pivot(置き場所.軸足)
             .fixed_pos(置き場所.点)
             .constrain(true)
