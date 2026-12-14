@@ -3,10 +3,13 @@
 
 #[path = "浮かぶ物を置ける領域def.rs"]
 mod 浮かぶ物を置ける領域def;
+#[path = "パネルを置いた後の残りdef.rs"]
+mod パネルを置いた後の残りdef;
 #[path = "浮かぶ物を開く基準def.rs"]
 mod 浮かぶ物を開く基準def;
 #[path = "置き場所の候補.rs"]
 mod 置き場所の候補;
 
+pub(crate) use パネルを置いた後の残りdef::パネルを置いた後の残り;
 pub(crate) use 浮かぶ物を置ける領域def::浮かぶ物を置ける領域;
 pub use 浮かぶ物を開く基準def::浮かぶ物を開く基準;
