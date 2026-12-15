@@ -9,6 +9,9 @@ pub enum 背景色のテーマ指定 {
     /// テーマの選択時の背景色（選ばれたものの地を塗る色。egui の `selection.bg_fill`）で塗る。
     /// テーマが強調色を決めていなければ、egui の既定の選択時の背景色である。
     選択時の背景色,
+    /// テーマの部品の面の色（ボタン等の触っていないときの面の色。egui の `widgets.inactive.weak_bg_fill`）で塗る。
+    /// テーマが部品の面の色を決めていなければ、egui の既定のその項目の色である。
+    部品の面の色,
 }
 
 impl 背景色のテーマ指定 {
@@ -18,6 +21,7 @@ impl 背景色のテーマ指定 {
     ) -> egui::Color32 {
         match self {
             Self::選択時の背景色 => 見た目.selection.bg_fill,
+            Self::部品の面の色 => 見た目.widgets.inactive.weak_bg_fill,
         }
     }
 }
