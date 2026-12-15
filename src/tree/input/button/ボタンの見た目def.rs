@@ -19,6 +19,7 @@ pub(super) struct ボタンの見た目 {
     pub(super) 前のアイコン: Option<アイコン>,
     pub(super) 強調色の上: bool,
     pub(super) 折り返し方: 文字の折り返し方Kind,
+    pub(super) アイコンの説明: Option<String>, // アイコンだけのボタンが必ず持つ説明。文字つきのボタンは持たない
 }
 
 impl ボタンの見た目 {
@@ -33,6 +34,18 @@ impl ボタンの見た目 {
             前のアイコン: None,
             強調色の上: false,
             折り返し方: 文字の折り返し方Kind::折り返さない,
+            アイコンの説明: None,
+        }
+    }
+
+    /// アイコンの説明を、ポインタが乗ったときに出す。egui の `on_hover_text`(押せるときだけ出る)と `on_disabled_hover_text`(押せないときだけ出る)を両方呼ぶので、どちらの状態でも読める。
+    /// 説明を持たないボタン(文字つきのボタン)には何もしない。
+    pub(super) fn アイコンの説明を付ける(&self, 反応: egui::Response) -> egui::Response {
+        match &self.アイコンの説明 {
+            Some(文) => 反応
+                .on_hover_text(文.clone())
+                .on_disabled_hover_text(文.clone()),
+            None => 反応,
         }
     }
 
