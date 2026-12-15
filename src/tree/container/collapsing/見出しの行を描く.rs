@@ -2,6 +2,7 @@
 //! 受け取るのは描く Ui と、地を塗るかである。返すのは、1行の反応と、egui の折り畳みの状態である。
 //! egui の `CollapsingHeader` は、意味の記号を開閉の印と文字の間に置けず、地を行の幅いっぱいに塗るかを egui の全体の設定（`collapsing_header_frame`）に任せている。
 //! そのため、egui の折り畳みの状態（`CollapsingState`）を使い、1行を `CollapsingHeader` と同じ置き方で自分で組む。行のどこを押しても開閉する。
+//! 見出しの地と幅は `装飾` だけで決め、egui の全体の設定 `collapsing_header_frame` には従わない。
 //! 1行へ描く手順は `見出しの行を塗る.rs` にある。
 
 use std::sync::Arc;
@@ -66,11 +67,11 @@ impl 見出しの見た目 {
     }
 
     /// 置く1行の大きさ。内容の大きさを、操作部品の最小の大きさより小さくしない。
-    /// 地を塗る装飾があるか、egui の全体の設定が見出しの枠を描くなら、幅は使える幅いっぱいにする。
+    /// 地を塗る装飾があるときだけ、幅は使える幅いっぱいにする。
     fn 行の大きさ(&self, ui: &egui::Ui, 中身: &行の中身, 利用できる幅: f32) -> egui::Vec2 {
         let 内容 = 中身.内容の大きさ(ui);
         let 地を塗るか = self.装飾値.塗る色を取得する(ui.visuals()).is_some();
-        let 幅 = if 地を塗るか || ui.visuals().collapsing_header_frame {
+        let 幅 = if 地を塗るか {
             内容.x.max(利用できる幅)
         } else {
             内容.x
