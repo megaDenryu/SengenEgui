@@ -35,7 +35,12 @@ impl<M> 落とし先型<M> {
             受け取れる型が運ばれているか: Rc::new(|eguiの本体| {
                 egui::DragAndDrop::has_payload_of_type::<運ぶ値>(eguiの本体)
             }),
+            // 運ばれている値の型を先に見る。egui の `dnd_release_payload` は値を取り出してから型を比べるので、
+            // 型の合わない落とし先がポインタを含んでいると、ほかの落とし先が受け取るはずの値を捨ててしまう。
             落とされた値から応答を作る: Box::new(move |反応| {
+                if !egui::DragAndDrop::has_payload_of_type::<運ぶ値>(&反応.ctx) {
+                    return None;
+                }
                 反応
                     .dnd_release_payload::<運ぶ値>()
                     .map(|値| 落とされた値から応答を作る((*値).clone()))
