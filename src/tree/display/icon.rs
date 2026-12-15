@@ -116,10 +116,16 @@ pub(crate) fn 失敗の印を描く(
 ) -> egui::Response {
     let 辺 = 大きさ.eguiへ渡す値();
     let (矩形, 反応) = ui.allocate_exact_size(egui::vec2(辺, 辺), egui::Sense::hover());
+    失敗の印を矩形へ描く(ui, 矩形);
+    反応.on_hover_text(不正.to_string())
+}
+
+/// 描けなかったアイコンの代わりに、エラー色の枠とばつ印を、渡された矩形へ描く。場所は取らず、理由の表示も付けない。
+/// 見出しの行のように、自分で矩形を決めて置く部品が使う。
+pub(crate) fn 失敗の印を矩形へ描く(ui: &egui::Ui, 矩形: egui::Rect) {
     let 線 = egui::Stroke::new(1.0, ui.visuals().error_fg_color);
     let 描き手 = ui.painter();
     描き手.rect_stroke(矩形, 0.0, 線, egui::StrokeKind::Inside);
     描き手.line_segment([矩形.left_top(), 矩形.right_bottom()], 線);
     描き手.line_segment([矩形.right_top(), 矩形.left_bottom()], 線);
-    反応.on_hover_text(不正.to_string())
 }
