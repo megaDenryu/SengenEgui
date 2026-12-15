@@ -134,3 +134,42 @@ fn 一行テキスト入力の地もテーマ指定の色で塗る() {
     });
     assert!(塗りlist.contains(&見た目.selection.bg_fill), "{塗りlist:?}");
 }
+
+const 部品の面を決めたテーマ: テーマ = テーマ {
+    地の色: Some(色::from_rgb(20, 30, 60)),
+    部品の面の色: Some(色::from_rgb(70, 40, 90)),
+    強調色: Some(色::from_rgb(240, 160, 40)),
+    ..テーマ::基調から作る(明暗::濃色)
+};
+
+const 部品の面の色で塗る指定: スタイル = スタイル {
+    背景色のテーマ指定: Some(背景色のテーマ指定::部品の面の色),
+    ..スタイル::無指定
+};
+
+#[test]
+fn 部品の面の色を名指した枠はテーマの部品の面の色で塗り_選択時の背景色では塗らない() {
+    let (塗りlist, 見た目) = 縦積みを描く(部品の面を決めたテーマ, 部品の面の色で塗る指定);
+    assert_eq!(見た目.widgets.inactive.weak_bg_fill, 色::from_rgb(70, 40, 90));
+    assert!(塗りlist.contains(&色::from_rgb(70, 40, 90)), "{塗りlist:?}");
+    assert!(!塗りlist.contains(&見た目.selection.bg_fill));
+}
+
+#[test]
+fn 部品の面の色を決めていないテーマでは_eguiの既定の部品の面の色で塗る() {
+    let (塗りlist, 見た目) =
+        縦積みを描く(テーマ::基調から作る(明暗::濃色), 部品の面の色で塗る指定);
+    assert!(塗りlist.contains(&見た目.widgets.inactive.weak_bg_fill), "{塗りlist:?}");
+}
+
+#[test]
+fn テーマの部品の面の色を変えると部品の面の色で塗った地も連動して変わる() {
+    let (青みの塗りlist, _) = 縦積みを描く(部品の面を決めたテーマ, 部品の面の色で塗る指定);
+    let 別のテーマ = テーマ {
+        部品の面の色: Some(色::from_rgb(10, 120, 60)),
+        ..部品の面を決めたテーマ
+    };
+    let (別の塗りlist, _) = 縦積みを描く(別のテーマ, 部品の面の色で塗る指定);
+    assert!(青みの塗りlist.contains(&色::from_rgb(70, 40, 90)));
+    assert!(別の塗りlist.contains(&色::from_rgb(10, 120, 60)));
+}
