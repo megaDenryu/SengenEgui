@@ -73,9 +73,15 @@ impl ボタンの見た目 {
         ui: &egui::Ui,
         アイコン: &アイコン,
         文字色: Option<egui::Color32>,
-    ) -> (Option<egui::Image<'static>>, Option<前のアイコンの描画Error>) {
+    ) -> (
+        Option<egui::Image<'static>>,
+        Option<前のアイコンの描画Error>,
+    ) {
         if self.説明の無いアイコンだけか() {
-            return (None, Some(前のアイコンの描画Error::説明の無いアイコンだけのボタン));
+            return (
+                None,
+                Some(前のアイコンの描画Error::説明の無いアイコンだけのボタン),
+            );
         }
         let 大きさ = 一辺の大きさ(ui, &self.装飾値);
         match アイコン.テクスチャを得る(ui.ctx(), 大きさ) {
@@ -87,7 +93,10 @@ impl ボタンの見た目 {
                 };
                 (Some(画像), None)
             }
-            Err(不正) => (None, Some(前のアイコンの描画Error::アイコンを描けない(不正))),
+            Err(不正) => (
+                None,
+                Some(前のアイコンの描画Error::アイコンを描けない(不正)),
+            ),
         }
     }
 

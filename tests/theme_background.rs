@@ -150,7 +150,10 @@ const 部品の面の色で塗る指定: スタイル = スタイル {
 #[test]
 fn 部品の面の色を名指した枠はテーマの部品の面の色で塗り_選択時の背景色では塗らない() {
     let (塗りlist, 見た目) = 縦積みを描く(部品の面を決めたテーマ, 部品の面の色で塗る指定);
-    assert_eq!(見た目.widgets.inactive.weak_bg_fill, 色::from_rgb(70, 40, 90));
+    assert_eq!(
+        見た目.widgets.inactive.weak_bg_fill,
+        色::from_rgb(70, 40, 90)
+    );
     assert!(塗りlist.contains(&色::from_rgb(70, 40, 90)), "{塗りlist:?}");
     assert!(!塗りlist.contains(&見た目.selection.bg_fill));
 }
@@ -159,7 +162,10 @@ fn 部品の面の色を名指した枠はテーマの部品の面の色で塗�
 fn 部品の面の色を決めていないテーマでは_eguiの既定の部品の面の色で塗る() {
     let (塗りlist, 見た目) =
         縦積みを描く(テーマ::基調から作る(明暗::濃色), 部品の面の色で塗る指定);
-    assert!(塗りlist.contains(&見た目.widgets.inactive.weak_bg_fill), "{塗りlist:?}");
+    assert!(
+        塗りlist.contains(&見た目.widgets.inactive.weak_bg_fill),
+        "{塗りlist:?}"
+    );
 }
 
 #[test]

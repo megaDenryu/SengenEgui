@@ -39,7 +39,9 @@ impl ボタンの見た目 {
 
     /// アイコンの説明を、ポインタが乗ったときに出す。egui の `on_hover_text`(押せるときだけ出る)と `on_disabled_hover_text`(押せないときだけ出る)を両方呼ぶので、どちらの状態でも読める。
     /// 説明を持たないボタン(文字つきのボタン)には何もしない。
-    pub(super) fn アイコンの説明を付ける(&self, 反応: egui::Response) -> egui::Response {
+    pub(super) fn アイコンの説明を付ける(
+        &self, 反応: egui::Response
+    ) -> egui::Response {
         match &self.アイコンの説明 {
             Some(文) => 反応
                 .on_hover_text(文.clone())

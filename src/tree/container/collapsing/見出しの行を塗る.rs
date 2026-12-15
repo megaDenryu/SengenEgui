@@ -14,9 +14,12 @@ impl 見出しの見た目 {
         let Some(色) = self.装飾値.塗る色を取得する(ui.visuals()) else {
             return;
         };
-        let 角丸 = self.装飾値.角丸.map_or(ui.style().interact(反応).corner_radius, |丸み| {
-            egui::CornerRadius::same(丸み.eguiへ渡す値())
-        });
+        let 角丸 = self
+            .装飾値
+            .角丸
+            .map_or(ui.style().interact(反応).corner_radius, |丸み| {
+                egui::CornerRadius::same(丸み.eguiへ渡す値())
+            });
         ui.painter().rect_filled(反応.rect, 角丸, 色);
     }
 
