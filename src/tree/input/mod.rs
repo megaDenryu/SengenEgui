@@ -37,8 +37,16 @@ mod text_field;
 mod time_rows;
 #[path = "切り替えの群.rs"]
 mod 切り替えの群;
+#[path = "前のアイコンの描画error.rs"]
+mod 前のアイコンの描画error;
+#[path = "前のアイコンの画像を描く.rs"]
+mod 前のアイコンの画像を描く;
+#[path = "前のアイコン付きの文字def.rs"]
+mod 前のアイコン付きの文字def;
 #[path = "印つきの文字の見積もり.rs"]
 mod 印つきの文字の見積もり;
+#[path = "印のアイコンのボタンの土台.rs"]
+mod 印のアイコンのボタンの土台;
 #[path = "文字つきボタンの見積もりdef.rs"]
 mod 文字つきボタンの見積もりdef;
 #[path = "範囲いっぱいの見積もり.rs"]
@@ -83,7 +91,11 @@ pub use time_rows::{
     時間の行の差, 時間の行の番号, 時間の行型,
 };
 pub use 切り替えの群::切り替えの群型;
-pub(crate) use 文字つきボタンの見積もりdef::文字だけのボタンを見積もる;
+pub(crate) use 前のアイコンの描画error::前のアイコンの描画Error;
+pub(crate) use 印のアイコンのボタンの土台::印のアイコンのボタンの土台を組む;
+pub(crate) use 文字つきボタンの見積もりdef::{
+    アイコンだけのボタンを見積もる, 文字だけのボタンを見積もる,
+};
 pub use 連結したボタン::連結したボタン型;
 
 use crate::measure::{大きさの見積もり, 置ける範囲};

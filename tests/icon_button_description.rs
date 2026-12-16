@@ -5,40 +5,13 @@ mod common;
 
 use common::icon::見本;
 use common::output::{
-    入力を指定して描画する, 文字を描いたか, 見えている文字の数
+    ポインタを置いて描いた出力, 文字を描いたか, 見えている文字の数
 };
 use sengen_egui::{アイコンのボタン, ノード, ボタン, 連結したボタン};
 
 const 説明の文: &str = "設定を開く";
 /// 説明の無いアイコンだけのボタンへ出す理由の文の書き出し。
 const 理由の文の書き出し: &str = "文字も説明も無いボタンへアイコンだけを付けても組めない";
-
-/// ポインタを指定の位置へ置いたまま10フレーム描き、最後のフレームの出力を返す。
-/// 説明がすぐ出るよう、出るまでの待ちと、ポインタが止まるまでの待ちを無くす。
-fn ポインタを置いて描いた出力(
-    位置: egui::Pos2,
-    木を組む: &dyn Fn() -> ノード<()>,
-) -> egui::FullOutput {
-    let eguiの本体 = egui::Context::default();
-    eguiの本体.style_mut(|様式| {
-        様式.interaction.tooltip_delay = 0.0;
-        様式.interaction.show_tooltips_only_when_still = false;
-    });
-    let mut 出力 = egui::FullOutput::default();
-    for 番号 in 0..10 {
-        let 出来事 = if 番号 == 0 {
-            vec![egui::Event::PointerMoved(位置)]
-        } else {
-            vec![]
-        };
-        let 入力 = egui::RawInput {
-            events: 出来事,
-            ..Default::default()
-        };
-        出力 = 入力を指定して描画する(&eguiの本体, 入力, 木を組む).1;
-    }
-    出力
-}
 
 fn ボタンの上() -> egui::Pos2 {
     egui::pos2(14.0, 14.0)
@@ -85,10 +58,7 @@ fn 連結したボタンの中のアイコンのボタンも乗ると説明を�
 
 /// 出力のうち、画像（テクスチャ）で塗った矩形の数。アイコンは画像で描くため、描いたアイコンの数になる。
 fn 描いた画像の数(出力: &egui::FullOutput) -> usize {
-    common::shapes::平らな図形(出力)
-        .into_iter()
-        .filter(|図形| matches!(図形, egui::Shape::Rect(矩形) if 矩形.brush.is_some()))
-        .count()
+    common::shapes::画像を貼った矩形(出力).len()
 }
 
 fn 空の文字のボタン() -> ノード<()> {

@@ -101,3 +101,30 @@ fn 図形の見えている文字の数(
         _ => 0,
     }
 }
+
+/// ポインタを指定の位置へ置いたまま10フレーム描き、最後のフレームの出力を返す。
+/// 説明がすぐ出るよう、出るまでの待ちと、ポインタが止まるまでの待ちを無くす。
+pub fn ポインタを置いて描いた出力<M: Clone>(
+    位置: egui::Pos2,
+    木を組む: &dyn Fn() -> ノード<M>,
+) -> egui::FullOutput {
+    let eguiの本体 = egui::Context::default();
+    eguiの本体.style_mut(|様式| {
+        様式.interaction.tooltip_delay = 0.0;
+        様式.interaction.show_tooltips_only_when_still = false;
+    });
+    let mut 出力 = egui::FullOutput::default();
+    for 番号 in 0..10 {
+        let 出来事 = if 番号 == 0 {
+            vec![egui::Event::PointerMoved(位置)]
+        } else {
+            vec![]
+        };
+        let 入力 = egui::RawInput {
+            events: 出来事,
+            ..Default::default()
+        };
+        出力 = 入力を指定して描画する(&eguiの本体, 入力, 木を組む).1;
+    }
+    出力
+}

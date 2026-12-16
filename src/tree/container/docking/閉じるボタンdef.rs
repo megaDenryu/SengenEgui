@@ -1,5 +1,7 @@
 //! 閉じるボタン。タブの題名の右にある「×」の矩形と反応を持ち、「×」を描き、押したかを答える。
 
+use super::tab_icon;
+use crate::icon::アイコン;
 use crate::theme::押せる部品の上のカーソル;
 use crate::部品の描き手の差し替え::部品の状態;
 
@@ -57,12 +59,14 @@ impl 閉じるボタン {
     }
 
     /// 「×」を描く。ポインタが乗っていれば「×」の下に小さな地を塗り、カーソルを押せる形にする。地は帯の矩形で切り取る。
+    /// アイコンを渡したときは、字の「×」の代わりに、矩形の中央へ本文の文字の大きさのアイコンを同じ印の色で描く。
     pub(super) fn 描く(
         &self,
         ui: &egui::Ui,
         描き手: &egui::Painter,
         帯の矩形: egui::Rect,
         印の色: egui::Color32,
+        アイコン: Option<アイコン>,
     ) {
         if let Some(色) = self.地の色(ui) {
             let 地 = egui::Rect::from_center_size(
@@ -72,6 +76,18 @@ impl 閉じるボタン {
             描き手.rect_filled(地.intersect(帯の矩形), 地の角丸, 色);
         }
         押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &self.反応);
+        if let Some(アイコン) = アイコン {
+            let 中心 = self.矩形.center();
+            tab_icon::描く(
+                ui,
+                描き手,
+                アイコン,
+                中心.x - tab_icon::一辺(ui) / 2.0,
+                中心.y,
+                印の色,
+            );
+            return;
+        }
         let フォント = egui::TextStyle::Body.resolve(ui.style());
         描き手.text(
             self.矩形.center(),

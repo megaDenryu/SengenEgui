@@ -57,6 +57,8 @@ mod 浮かぶ物置き場;
 mod 縦積みdef;
 #[path = "置き終えた位置def.rs"]
 mod 置き終えた位置def;
+#[path = "説明つきの印のアイコンdef.rs"]
+mod 説明つきの印のアイコンdef;
 #[path = "順に並べた子の見積もり.rs"]
 mod 順に並べた子の見積もり;
 

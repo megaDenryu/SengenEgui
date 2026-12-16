@@ -10,6 +10,7 @@ mod container_page;
 mod display_page;
 mod icon_section;
 mod input_page;
+mod panel_dock_section;
 mod panel_section;
 mod player_clip;
 mod player_key;
@@ -65,6 +66,13 @@ impl eframe::App for 見本帳アプリ {
 }
 
 fn main() -> std::process::ExitCode {
+    let 印の見本の並べ方 = match panel_dock_section::初めの並べ方() {
+        Ok(並べ方) => 並べ方,
+        Err(原因) => {
+            eprintln!("印の見本の並べ方を作れなかった: {原因}");
+            return std::process::ExitCode::FAILURE;
+        }
+    };
     let 選択肢 = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size(egui::vec2(960.0, 720.0)),
         ..Default::default()
@@ -94,6 +102,7 @@ fn main() -> std::process::ExitCode {
                     画像,
                     再生,
                     sample_time_rows::見本のタイムライン::新規()?,
+                    印の見本の並べ方,
                 ),
             }))
         }),

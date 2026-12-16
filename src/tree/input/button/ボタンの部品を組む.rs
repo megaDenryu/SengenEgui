@@ -2,10 +2,9 @@
 //! 前のアイコンを描けなかった理由を返す1つの計算である。応答の型には依存しない。
 
 use super::ボタンの見た目def::ボタンの見た目;
-use super::前のアイコンの描画error::前のアイコンの描画Error;
-use crate::icon::アイコン;
 use crate::style::スタイル;
-use crate::tree::display::icon::{アイコンの色, 一辺の大きさ, 画像を組む};
+use crate::tree::display::icon::アイコンの色;
+use crate::tree::input::前のアイコンの描画error::前のアイコンの描画Error;
 use crate::部品の描き手の差し替え::部品の置き方;
 
 impl ボタンの見た目 {
@@ -37,67 +36,19 @@ impl ボタンの見た目 {
     }
 
     /// 文字とアイコンを組んだ egui のボタンを返す。アイコンを描けなかったときは、アイコン無しのボタンと、ホバーで見せる理由を返す。
-    /// アイコンを描けず文字も空のボタンは、押す場所が見えなくならないよう失敗の印の「?」を出す。
+    /// 文字とアイコンの組み方は選択ボタンと共有する(`前のアイコン付きの文字::土台を組む`)。固定の文字色があれば、装飾の文字色へ入れて渡す。
     fn 部品を組む(
         &self,
         ui: &egui::Ui,
     ) -> (egui::Button<'static>, Option<前のアイコンの描画Error>) {
-        let 文字色 = self.文字の色指定(ui);
-        let 装飾 = match 文字色 {
+        let 装飾 = match self.文字の色指定(ui) {
             Some(色) => スタイル {
                 文字色: Some(色),
                 ..self.装飾値
             },
             None => self.装飾値,
         };
-        let 文字 = 装飾.文字へ適用する(egui::RichText::new(self.表示文字列.clone()));
-        let Some(アイコン) = self.前のアイコン else {
-            return (egui::Button::new(文字), None);
-        };
-        let (画像, 描けなかった理由) = self.前のアイコンを描く(ui, &アイコン, 文字色);
-        let 置く文字 = (!self.表示文字列.is_empty() || 画像.is_none()).then(|| {
-            if self.表示文字列.is_empty() {
-                装飾.文字へ適用する(egui::RichText::new("?")).into()
-            } else {
-                文字.into()
-            }
-        });
-        let 部品 = egui::Button::opt_image_and_text(画像, 置く文字)
-            .image_tint_follows_text_color(文字色.is_none());
-        (部品, 描けなかった理由)
-    }
-
-    /// 前のアイコンを描いた画像を返す。描けなかったときと、文字も説明も無いボタンのアイコンは、画像を作らず理由を返す。
-    fn 前のアイコンを描く(
-        &self,
-        ui: &egui::Ui,
-        アイコン: &アイコン,
-        文字色: Option<egui::Color32>,
-    ) -> (
-        Option<egui::Image<'static>>,
-        Option<前のアイコンの描画Error>,
-    ) {
-        if self.説明の無いアイコンだけか() {
-            return (
-                None,
-                Some(前のアイコンの描画Error::説明の無いアイコンだけのボタン),
-            );
-        }
-        let 大きさ = 一辺の大きさ(ui, &self.装飾値);
-        match アイコン.テクスチャを得る(ui.ctx(), 大きさ) {
-            Ok(参照) => {
-                let 画像 = 画像を組む(参照.into(), 大きさ);
-                let 画像 = match 文字色 {
-                    Some(色) => 画像.tint(色),
-                    None => 画像,
-                };
-                (Some(画像), None)
-            }
-            Err(不正) => (
-                None,
-                Some(前のアイコンの描画Error::アイコンを描けない(不正)),
-            ),
-        }
+        self.前のアイコン付き().土台を組む(ui, &装飾)
     }
 
     /// 文字とアイコンを固定の色で塗る指定。装飾の文字色か、強調色の上に置く指定から決まる。どちらも無ければ None（状態に応じた既定の色）。
