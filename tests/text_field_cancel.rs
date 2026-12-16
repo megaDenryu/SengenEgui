@@ -81,9 +81,7 @@ fn 値を変えた焦点の喪失の確定では値の応答だけが出て取�
 #[test]
 fn 値を変えずにenterを押したフレームに取り消しの応答が1回だけ出る() {
     let eguiの本体 = egui::Context::default();
-    assert!(
-        common::左クリックする(&eguiの本体, 入力欄の位置, &確定時のみ発行の欄の木).is_empty()
-    );
+    assert!(common::左クリックする(&eguiの本体, 入力欄の位置, &確定時のみ発行の欄の木).is_empty());
     let 離れた = common::描画する(
         &eguiの本体,
         キーを押す(egui::Key::Enter),
@@ -96,9 +94,7 @@ fn 値を変えずにenterを押したフレームに取り消しの応答が1�
 #[test]
 fn 値を変えずに焦点が外れたフレームに取り消しの応答が1回だけ出る() {
     let eguiの本体 = egui::Context::default();
-    assert!(
-        common::左クリックする(&eguiの本体, 入力欄の位置, &確定時のみ発行の欄の木).is_empty()
-    );
+    assert!(common::左クリックする(&eguiの本体, 入力欄の位置, &確定時のみ発行の欄の木).is_empty());
     let 離れた = common::左クリックする(&eguiの本体, 何も無い位置, &確定時のみ発行の欄の木);
     assert_eq!(離れた, vec![応答::取り消した]);
 }
