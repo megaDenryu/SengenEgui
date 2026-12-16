@@ -30,7 +30,7 @@ pub(super) fn メニューを開くボタンを描く<M: Clone>(
 ) -> egui::Response {
     let 場所 = 取った場所::取る(ui);
     let mut 描けなかった理由: Option<前のアイコンの描画Error> = None;
-    let 描く = |ui: &mut egui::Ui| {
+    let mut 描く = |ui: &mut egui::Ui| {
         let 中身 = |内側: &mut egui::Ui| {
             let 開く前の件数 = 発行した応答.len();
             子を順に描画する(子一覧, 内側, 発行した応答);
