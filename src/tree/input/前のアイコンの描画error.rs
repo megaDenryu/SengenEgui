@@ -1,11 +1,11 @@
-//! ボタンと選択ボタンの前のアイコンを描けなかった理由。ポインタが乗ったときに見せる文を持つ。
+//! 前のアイコンと印のアイコンを描けなかった理由。ポインタが乗ったときに見せる文を持つ。
 
 use std::fmt;
 
 use crate::icon::アイコンの不正;
 
-/// 前のアイコンの描画Errorとは、ボタンか選択ボタンの前のアイコンを描けなかった理由の区別のことである。
-pub(super) enum 前のアイコンの描画Error {
+/// 前のアイコンの描画Errorとは、ボタンか選択ボタンの前のアイコン、または部品が自分で描く印のアイコンを描けなかった理由の区別のことである。
+pub(crate) enum 前のアイコンの描画Error {
     /// アイコンそのものを描けない。中身はアイコンを描けない理由である。
     アイコンを描けない(アイコンの不正),
     /// 文字も説明も無いボタンへ、アイコンだけを付けた。説明を持たない押せるアイコンになるため、描かない。
@@ -26,7 +26,7 @@ impl fmt::Display for 前のアイコンの描画Error {
 
 impl 前のアイコンの描画Error {
     /// 理由を、ポインタが乗ったときに出す。押せるときも押せないときも出す。
-    pub(super) fn 反応へ付ける(&self, 反応: egui::Response) -> egui::Response {
+    pub(crate) fn 反応へ付ける(&self, 反応: egui::Response) -> egui::Response {
         反応
             .on_hover_text(self.to_string())
             .on_disabled_hover_text(self.to_string())

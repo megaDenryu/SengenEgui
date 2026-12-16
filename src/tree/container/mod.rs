@@ -31,6 +31,8 @@ mod wrapping;
 mod ウィンドウの開く場所def;
 #[path = "メニューを開くボタンを描く.rs"]
 mod メニューを開くボタンを描く;
+#[path = "説明つきの印のアイコンdef.rs"]
+mod 説明つきの印のアイコンdef;
 #[path = "並べた長さdef.rs"]
 mod 並べた長さdef;
 #[path = "並べる容器の中の子def.rs"]

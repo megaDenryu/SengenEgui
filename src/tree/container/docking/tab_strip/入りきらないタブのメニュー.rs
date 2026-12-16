@@ -4,15 +4,16 @@
 use super::super::タブを足す印を描く;
 use super::super::枠の描き手def::枠の描き手;
 use super::入りきらないタブの扱いdef::入りきらないタブの扱い;
-use super::印のアイコンdef::まとめたメニューの印のアイコン;
 use super::{タブの出来事, タブの帯, 末尾のボタンの幅};
 use crate::measure::論理画素;
 use crate::panel_layout::{パネルの識別子, 枠};
 use crate::theme::押せる部品の上のカーソル;
 use crate::tree::container::末尾をまとめる詰め込みdef::末尾をまとめる詰め込み;
 use crate::tree::container::置き終えた位置def::置き終えた位置;
+use crate::tree::container::メニューを開くボタンを描く::メニューの印;
+use crate::tree::container::説明つきの印のアイコンdef::説明つきの印のアイコン;
 
-const まとめたメニューの印: &str = "…";
+const まとめたメニューの文字: &str = "…";
 
 impl<'描画, M, P: パネルの識別子> タブの帯<'描画, M, P> {
     // 帯の幅に並べるタブの数。切り取る扱いのときと、全部が入るときは、タブの数を返す。
@@ -84,7 +85,7 @@ fn メニューを描く<P: パネルの識別子>(
     矩形: egui::Rect,
     まとめたタブ: &[(&P, &str)],
     描き手: &dyn 枠の描き手<P>,
-    印のアイコン: Option<&まとめたメニューの印のアイコン>,
+    印のアイコン: Option<&説明つきの印のアイコン>,
 ) -> Vec<タブの出来事<P>> {
     let mut 出来事list = Vec::new();
     let mut 内側 = ui.new_child(egui::UiBuilder::new().id_salt(識別子).max_rect(矩形));
@@ -93,8 +94,7 @@ fn メニューを描く<P: パネルの識別子>(
         &mut 内側,
         矩形,
         描き手,
-        まとめたメニューの印,
-        印のアイコン.map(|印| 印.アイコン),
+        印のアイコン.map_or(メニューの印::文字(まとめたメニューの文字), メニューの印::アイコン),
     );
     let ボタン = match 印のアイコン {
         Some(印) => ボタン.on_hover_text(印.説明.to_string()),

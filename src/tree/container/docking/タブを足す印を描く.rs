@@ -6,26 +6,28 @@ use super::タブの色を決める材料def::{
     タブの印が載る地, タブの色を決める材料
 };
 use super::枠の描き手def::枠の描き手;
-use crate::icon::アイコン;
-use crate::tree::input::印のボタンの土台を組む;
+use crate::tree::container::メニューを開くボタンを描く::メニューの印;
+use crate::tree::input::印のアイコンのボタンの土台を組む;
 
 pub(super) fn ボタンを描く<P>(
     ui: &mut egui::Ui,
     矩形: egui::Rect,
     描き手: &dyn 枠の描き手<P>,
-    印: &str,
-    印のアイコン: Option<アイコン>,
+    印: メニューの印<'_>,
 ) -> egui::Response {
     let 層 = ui.layer_id();
     let 図形の始まり = ui
         .ctx()
         .graphics(|描画層| 描画層.get(層).map_or(0, |図形| 図形.next_idx().0));
-    let (土台, 描けなかった理由) = 印のボタンの土台を組む(ui, 印, 印のアイコン);
+    let (土台, 描けなかった理由) = match 印 {
+        メニューの印::文字(文字) => (egui::Button::new(egui::RichText::new(文字)), None),
+        メニューの印::アイコン(印のアイコン) => {
+            印のアイコンのボタンの土台を組む(ui, &印のアイコン.アイコン)
+        }
+    };
     let mut 反応 = ui.put(矩形, 土台.frame_when_inactive(false));
     if let Some(理由) = 描けなかった理由 {
-        反応 = 反応
-            .on_hover_text(理由.clone())
-            .on_disabled_hover_text(理由);
+        反応 = 理由.反応へ付ける(反応);
     }
     let 地を塗るか = ui.visuals().button_frame
         && (反応.hovered() || 反応.is_pointer_button_down_on() || 反応.has_focus());
