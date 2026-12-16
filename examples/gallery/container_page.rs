@@ -7,7 +7,7 @@ use sengen_egui::{
 
 use crate::sample_icon::設定;
 use crate::state::{応答, 状態};
-use crate::{panel_section, ratio_place_section, styles};
+use crate::{panel_dock_section, panel_section, ratio_place_section, styles};
 
 pub fn ページ(状態: &状態) -> ノード<応答> {
     縦積み(子![
@@ -67,6 +67,8 @@ pub fn ページ(状態: &状態) -> ノード<応答> {
         .既定で開く(),
         区切り線(),
         panel_section::パネルの節(),
+        区切り線(),
+        panel_dock_section::印の節(&状態.印の見本の並べ方),
         区切り線(),
         ratio_place_section::割合の矩形へ置く節(),
     ])

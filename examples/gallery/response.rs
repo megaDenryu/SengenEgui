@@ -1,7 +1,8 @@
 //! 見本帳の応答。画面の操作が発する語彙であり、状態（state.rs）が描画の後にまとめて適用する。
 
-use sengen_egui::{範囲枠の操作, 色, 見えている行の範囲};
+use sengen_egui::{範囲枠の操作, 色, 並べ方の変更, 見えている行の範囲};
 
+use crate::panel_dock_section::見本のパネル;
 use crate::sample_player::再生画面の応答;
 use crate::sample_range_frames::見本の複数の範囲枠の応答;
 use crate::sample_time_rows::見本のタイムラインの応答;
@@ -31,4 +32,5 @@ pub enum 応答 {
     画像の一部を塗った,
     再生画面(再生画面の応答),
     タイムライン(見本のタイムラインの応答),
+    並べ方が変わった(並べ方の変更<見本のパネル>),
 }
