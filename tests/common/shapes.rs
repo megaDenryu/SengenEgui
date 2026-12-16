@@ -48,3 +48,14 @@ pub fn 色の折れ線(図形一覧: &[egui::Shape], 色: egui::Color32) -> Vec<
         })
         .collect()
 }
+
+/// 画像(テクスチャ)を貼った矩形の一覧。アイコンは画像で描くため、描いたアイコンの数になる。矩形の塗りの色が、画像へ掛けた色である。
+pub fn 画像を貼った矩形(出力: &egui::FullOutput) -> Vec<egui::epaint::RectShape> {
+    平らな図形(出力)
+        .into_iter()
+        .filter_map(|図形| match 図形 {
+            egui::Shape::Rect(矩形) if 矩形.brush.is_some() => Some(矩形),
+            _ => None,
+        })
+        .collect()
+}
