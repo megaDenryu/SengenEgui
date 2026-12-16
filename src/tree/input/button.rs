@@ -18,9 +18,6 @@ mod ボタンの見積もり;
 #[path = "button/ボタンの部品を組む.rs"]
 mod ボタンの部品を組む;
 
-#[path = "button/前のアイコンの描画error.rs"]
-mod 前のアイコンの描画error;
-
 use ボタンの見た目def::ボタンの見た目;
 
 /// ボタン型とは、押されると応答を発する部品の記述のことである。
@@ -168,11 +165,9 @@ impl<M: Clone> ボタン型<M> {
                     内側.add_enabled(self.見た目.有効指定, 部品)
                 })
         };
-        反応 = self.見た目.アイコンの説明を付ける(反応);
+        反応 = self.見た目.前のアイコン付き().説明を付ける(反応);
         if let Some(理由) = 描けなかった理由 {
-            反応 = 反応
-                .on_hover_text(理由.to_string())
-                .on_disabled_hover_text(理由.to_string());
+            反応 = 理由.反応へ付ける(反応);
         }
         if 反応.clicked() {
             if let Some(文字列) = &self.写す文字列 {

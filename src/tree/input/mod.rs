@@ -37,6 +37,10 @@ mod text_field;
 mod time_rows;
 #[path = "切り替えの群.rs"]
 mod 切り替えの群;
+#[path = "前のアイコンの描画error.rs"]
+mod 前のアイコンの描画error;
+#[path = "前のアイコン付きの文字def.rs"]
+mod 前のアイコン付きの文字def;
 #[path = "印つきの文字の見積もり.rs"]
 mod 印つきの文字の見積もり;
 #[path = "文字つきボタンの見積もりdef.rs"]
