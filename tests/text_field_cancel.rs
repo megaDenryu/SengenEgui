@@ -36,7 +36,9 @@ fn キーを押す(キー: egui::Key) -> Vec<egui::Event> {
 }
 
 /// 欄を押して焦点を持たせ、文字を1つ打つ。ここまでは何も発行されない。
-fn 欄に文字を打つ(eguiの本体: &egui::Context, 木を組む: &dyn Fn() -> ノード<応答>) {
+fn 欄に文字を打つ(
+    eguiの本体: &egui::Context, 木を組む: &dyn Fn() -> ノード<応答>
+) {
     assert!(common::左クリックする(eguiの本体, 入力欄の位置, 木を組む).is_empty());
     assert!(common::描画する(eguiの本体, vec![common::文字入力("a")], 木を組む).is_empty());
 }
@@ -52,10 +54,7 @@ fn escapeで取り消したフレームに取り消しの応答が1回だけ出�
     );
     assert_eq!(取り消し, vec![応答::取り消した]);
     assert!(common::描画する(&eguiの本体, vec![], &確定時のみ発行の欄の木).is_empty());
-    assert!(
-        common::左クリックする(&eguiの本体, 何も無い位置, &確定時のみ発行の欄の木)
-            .is_empty()
-    );
+    assert!(common::左クリックする(&eguiの本体, 何も無い位置, &確定時のみ発行の欄の木).is_empty());
 }
 
 #[test]

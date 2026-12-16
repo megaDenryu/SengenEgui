@@ -21,10 +21,7 @@ pub(super) struct 現れたときの焦点 {
 
 impl 現れたときの焦点 {
     /// これから描く欄の現れたときの焦点。欄を置く前の Ui から作る。
-    pub(super) fn from描画前の欄(
-        ui: &egui::Ui,
-        確定時識別子: Option<&str>,
-    ) -> Self {
+    pub(super) fn from描画前の欄(ui: &egui::Ui, 確定時識別子: Option<&str>) -> Self {
         let 識別子の元 = match 確定時識別子 {
             Some(識別子) => ui.make_persistent_id(識別子),
             None => ui.next_auto_id(),
@@ -53,14 +50,10 @@ impl 現れたときの焦点 {
         }
         let 記憶 = ui.ctx();
         let 現在のフレーム = 記憶.cumulative_frame_nr();
-        let 前に描いたフレーム = 記憶.data(|データ| {
-            データ.get_temp::<最後に描いたフレーム>(self.欄の識別子)
-        });
+        let 前に描いたフレーム =
+            記憶.data(|データ| データ.get_temp::<最後に描いたフレーム>(self.欄の識別子));
         記憶.data_mut(|データ| {
-            データ.insert_temp(
-                self.欄の識別子,
-                最後に描いたフレーム(現在のフレーム),
-            )
+            データ.insert_temp(self.欄の識別子, 最後に描いたフレーム(現在のフレーム))
         });
         if 前に描いたフレーム.is_some_and(|前| 前.0 + 1 >= 現在のフレーム) {
             return;
@@ -71,8 +64,7 @@ impl 現れたときの焦点 {
 
     /// 欄の選択範囲を、本文の先頭から末尾までにする。打ち始めると本文が置き換わる。
     fn 本文の全部を選ぶ(self, 記憶: &egui::Context, 本文: &str) {
-        let mut 欄の状態 =
-            egui::TextEdit::load_state(記憶, self.欄の識別子).unwrap_or_default();
+        let mut 欄の状態 = egui::TextEdit::load_state(記憶, self.欄の識別子).unwrap_or_default();
         欄の状態.cursor.set_char_range(Some(CCursorRange::two(
             CCursor::new(0),
             CCursor::new(本文.chars().count()),

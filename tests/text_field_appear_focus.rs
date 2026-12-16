@@ -4,7 +4,9 @@
 
 mod common;
 
-use sengen_egui::{ノード, モーダル, 一行テキスト入力, 子, 条件付き表示, 縦積み};
+use sengen_egui::{
+    ノード, モーダル, 一行テキスト入力, 子, 条件付き表示, 縦積み
+};
 
 #[derive(Clone, PartialEq, Debug)]
 enum 応答 {
@@ -45,7 +47,9 @@ fn 出し入れできる木(出す: bool) -> ノード<応答> {
     .into()
 }
 
-fn 現れたフレームの後に打つ(木を組む: &dyn Fn() -> ノード<応答>) -> Vec<応答> {
+fn 現れたフレームの後に打つ(
+    木を組む: &dyn Fn() -> ノード<応答>
+) -> Vec<応答> {
     let eguiの本体 = egui::Context::default();
     assert!(common::描画する(&eguiの本体, vec![], 木を組む).is_empty());
     common::描画する(&eguiの本体, vec![common::文字入力("新")], 木を組む)
@@ -67,8 +71,7 @@ fn モーダルの中で開いた最初のフレームでも焦点を持ち本�
 fn 描かれ続けるあいだは焦点を奪い直さずほかの欄へ焦点を移せる() {
     let eguiの本体 = egui::Context::default();
     assert!(
-        common::左クリックする(&eguiの本体, 先頭の欄の位置, &手前に普通の欄がある木)
-            .is_empty()
+        common::左クリックする(&eguiの本体, 先頭の欄の位置, &手前に普通の欄がある木).is_empty()
     );
     let 打った = common::描画する(
         &eguiの本体,
@@ -76,10 +79,7 @@ fn 描かれ続けるあいだは焦点を奪い直さずほかの欄へ焦点�
         &手前に普通の欄がある木,
     );
     assert_eq!(打った.len(), 1, "{打った:?}");
-    assert!(
-        matches!(&打った[0], 応答::手前を変えた(_)),
-        "{打った:?}"
-    );
+    assert!(matches!(&打った[0], 応答::手前を変えた(_)), "{打った:?}");
 }
 
 #[test]
