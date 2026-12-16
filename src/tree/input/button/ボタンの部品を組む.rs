@@ -3,8 +3,8 @@
 
 use super::ボタンの見た目def::ボタンの見た目;
 use crate::style::スタイル;
-use crate::tree::input::前のアイコンの描画error::前のアイコンの描画Error;
 use crate::tree::display::icon::アイコンの色;
+use crate::tree::input::前のアイコンの描画error::前のアイコンの描画Error;
 use crate::部品の描き手の差し替え::部品の置き方;
 
 impl ボタンの見た目 {

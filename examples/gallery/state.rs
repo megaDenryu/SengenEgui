@@ -1,9 +1,11 @@
 //! 見本帳の状態。画面は状態を読んで組み、操作は応答（response.rs）として発行され、ここで状態へ適用する。
 
-use sengen_egui::{パネルの並べ方, 差し替えられるテクスチャ, 色, 見えている行の範囲};
+use sengen_egui::{
+    パネルの並べ方, 差し替えられるテクスチャ, 色, 見えている行の範囲
+};
 
-pub use crate::response::応答;
 use crate::panel_dock_section::見本のパネル;
+pub use crate::response::応答;
 use crate::sample_player::見本の再生;
 use crate::sample_range_frame::見本の範囲枠;
 use crate::sample_range_frames::見本の複数の範囲枠;
@@ -110,7 +112,9 @@ impl 状態 {
             }
             応答::再生画面(応答) => self.再生.適用する(応答),
             応答::タイムライン(応答) => self.タイムライン.適用する(応答),
-            応答::並べ方が変わった(変更) => self.印の見本の並べ方 = 変更.into新しい並べ方(),
+            応答::並べ方が変わった(変更) => {
+                self.印の見本の並べ方 = 変更.into新しい並べ方()
+            }
         }
         Ok(())
     }

@@ -56,7 +56,8 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
         アイコン: &アイコン,
         説明: impl Into<String>,
     ) -> Self {
-        self.タブを足す候補.印のアイコン = Some(説明つきの印のアイコン::new(アイコン, 説明));
+        self.タブを足す候補.印のアイコン =
+            Some(説明つきの印のアイコン::new(アイコン, 説明));
         self
     }
 
@@ -93,7 +94,9 @@ impl<M, P> タブを足す候補<M, P> {
         let 出す説明 = self
             .印のアイコン
             .as_ref()
-            .map_or(self.説明.as_deref(), |印のアイコン| Some(&*印のアイコン.説明));
+            .map_or(self.説明.as_deref(), |印のアイコン| {
+                Some(&*印のアイコン.説明)
+            });
         if let Some(説明) = 出す説明 {
             egui::Tooltip::for_enabled(&ボタン).show(|ui| ui.label(説明));
             egui::Tooltip::for_disabled(&ボタン).show(|ui| ui.label(説明));

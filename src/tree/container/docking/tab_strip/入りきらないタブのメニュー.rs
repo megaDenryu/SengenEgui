@@ -8,9 +8,9 @@ use super::{タブの出来事, タブの帯, 末尾のボタンの幅};
 use crate::measure::論理画素;
 use crate::panel_layout::{パネルの識別子, 枠};
 use crate::theme::押せる部品の上のカーソル;
+use crate::tree::container::メニューを開くボタンを描く::メニューの印;
 use crate::tree::container::末尾をまとめる詰め込みdef::末尾をまとめる詰め込み;
 use crate::tree::container::置き終えた位置def::置き終えた位置;
-use crate::tree::container::メニューを開くボタンを描く::メニューの印;
 use crate::tree::container::説明つきの印のアイコンdef::説明つきの印のアイコン;
 
 const まとめたメニューの文字: &str = "…";
@@ -94,7 +94,10 @@ fn メニューを描く<P: パネルの識別子>(
         &mut 内側,
         矩形,
         描き手,
-        印のアイコン.map_or(メニューの印::文字(まとめたメニューの文字), メニューの印::アイコン),
+        印のアイコン.map_or(
+            メニューの印::文字(まとめたメニューの文字),
+            メニューの印::アイコン,
+        ),
     );
     let ボタン = match 印のアイコン {
         Some(印) => ボタン.on_hover_text(印.説明.to_string()),

@@ -45,12 +45,14 @@ pub(super) fn ボタンを描く<P>(
         ui.ctx().graphics_mut(|描画層| {
             let 図形 = 描画層.entry(層);
             for 番号 in 図形の始まり..図形.next_idx().0 {
-                図形.mutate_shape(egui::layers::ShapeIdx(番号), |図形| match &mut 図形.shape {
-                    egui::Shape::Text(文字) => 文字.override_text_color = Some(色),
-                    egui::Shape::Rect(貼った矩形) if 貼った矩形.brush.is_some() => {
-                        貼った矩形.fill = 色
+                図形.mutate_shape(egui::layers::ShapeIdx(番号), |図形| {
+                    match &mut 図形.shape {
+                        egui::Shape::Text(文字) => 文字.override_text_color = Some(色),
+                        egui::Shape::Rect(貼った矩形) if 貼った矩形.brush.is_some() => {
+                            貼った矩形.fill = 色
+                        }
+                        _ => {}
                     }
-                    _ => {}
                 });
             }
         });

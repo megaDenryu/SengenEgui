@@ -1,6 +1,6 @@
 //! 見本帳の応答。画面の操作が発する語彙であり、状態（state.rs）が描画の後にまとめて適用する。
 
-use sengen_egui::{範囲枠の操作, 色, 並べ方の変更, 見えている行の範囲};
+use sengen_egui::{並べ方の変更, 範囲枠の操作, 色, 見えている行の範囲};
 
 use crate::panel_dock_section::見本のパネル;
 use crate::sample_player::再生画面の応答;
