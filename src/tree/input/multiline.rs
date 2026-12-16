@@ -86,7 +86,10 @@ impl<M> 複数行テキスト入力型<M> {
         &self,
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
-    ) -> egui::Response {
+    ) -> egui::Response
+    where
+        M: Clone,
+    {
         let 欄 = 欄の組み方::from複数行の指定(self.行数指定, self.等幅指定);
         self.共通.描画する(ui, 発行した応答, 欄)
     }
