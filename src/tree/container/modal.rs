@@ -102,12 +102,11 @@ impl<M: Clone> モーダル型<M> {
         );
         let 結果 = モーダル.show(ui.ctx(), |内側| {
             let 場所 = ダイアログ.場所を取る(内側);
-            let 題名の矩形 =
-                self.題の行と中身を描く(内側, 識別子, 発行した応答);
+            let 題名の矩形 = self.題の行と中身を描く(内側, 識別子, 発行した応答);
             (場所, 内側.min_rect(), 題名の矩形)
         });
-        let 閉じようとしたか = 結果.should_close()
-            && (self.外を押すと閉じる || !結果.backdrop_response.clicked());
+        let 閉じようとしたか =
+            結果.should_close() && (self.外を押すと閉じる || !結果.backdrop_response.clicked());
         let (場所, 中身の矩形, 題名の矩形) = 結果.inner;
         ダイアログ.モーダルの図形を入れる(場所, 中身の矩形, 題名の矩形);
         if 閉じようとしたか && let Some(応答) = &self.閉じたら指定 {

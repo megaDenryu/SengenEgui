@@ -24,30 +24,27 @@ pub(crate) struct 空けた題の行 {
 
 impl 空けた題の行 {
     /// 中身を描く前に、前の回に描いた題の行の高さだけ場所を空け、中身の幅を前の回の題の行の幅以上にする。
-    pub(crate) fn 空ける(
-        内側: &mut egui::Ui,
-        モーダルの識別子: egui::Id,
-    ) -> Self {
+    pub(crate) fn 空ける(内側: &mut egui::Ui, モーダルの識別子: egui::Id) -> Self {
         let 控えの識別子 = モーダルの識別子.with("題の行の大きさ");
         let 前の大きさ = 内側
             .ctx()
             .data(|控え| 控え.get_temp::<egui::Vec2>(控えの識別子))
             .unwrap_or(egui::Vec2::ZERO);
         内側.set_min_width(前の大きさ.x);
-        let (_, 空けた矩形) =
-            内側.allocate_space(egui::vec2(0.0, 前の大きさ.y));
+        let (_, 空けた矩形) = 内側.allocate_space(egui::vec2(0.0, 前の大きさ.y));
         Self {
             上端: 空けた矩形.top(),
             前の大きさ,
             控えの識別子,
         }
     }
-
 }
 
 impl<M> モーダルの題の行<M> {
     pub(crate) fn new(題名: ノード<M>) -> Self {
-        Self { 題名: Box::new(題名) }
+        Self {
+            題名: Box::new(題名),
+        }
     }
 }
 
@@ -78,9 +75,8 @@ impl<M: Clone> モーダルの題の行<M> {
             egui::pos2(中身.left(), 空けた.上端),
             egui::vec2(中身.width(), 空けた.前の大きさ.y),
         );
-        let 閉じるボタンの矩形 = 閉じたら.map(|応答| {
-            閉じるボタンを置く(内側, 行, 応答, 閉じる印, 発行した応答)
-        });
+        let 閉じるボタンの矩形 = 閉じたら
+            .map(|応答| 閉じるボタンを置く(内側, 行, 応答, 閉じる印, 発行した応答));
         let mut 題名の欄 = 内側.new_child(
             egui::UiBuilder::new()
                 .max_rect(行)
@@ -92,8 +88,8 @@ impl<M: Clone> モーダルの題の行<M> {
             発行した応答,
         );
         let 題名の矩形 = 題名の欄.min_rect();
-        let 閉じるボタンの幅と間 = 閉じるボタンの矩形
-            .map_or(0.0, |矩形| 矩形.width() + 題名と閉じるボタンの間);
+        let 閉じるボタンの幅と間 =
+            閉じるボタンの矩形.map_or(0.0, |矩形| 矩形.width() + 題名と閉じるボタンの間);
         let 要る大きさ = egui::vec2(
             題名の矩形.width() + 2.0 * 閉じるボタンの幅と間,
             閉じるボタンの矩形
