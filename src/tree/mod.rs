@@ -54,6 +54,8 @@ mod ノードを見積もる;
 mod 余白と区切り線の長さ;
 #[path = "入りきらない子の扱いkind.rs"]
 mod 入りきらない子の扱いkind;
+#[path = "区画の測り方list.rs"]
+pub(crate) mod 区画の測り方list;
 #[path = "大きさを見積もる材料def.rs"]
 mod 大きさを見積もる材料def;
 #[path = "描き手への問いdef.rs"]

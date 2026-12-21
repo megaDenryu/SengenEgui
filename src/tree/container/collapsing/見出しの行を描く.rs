@@ -12,6 +12,7 @@ use egui::collapsing_header::CollapsingState;
 use super::行の中身def::行の中身;
 use super::見出しの見た目def::見出しの見た目;
 use crate::tree::display::icon::一辺の大きさ;
+use crate::tree::区画の測り方list::区画の測り方List;
 
 impl 見出しの見た目 {
     /// 見出しの1行を置いて描き、1行の反応と開閉の状態を返す。`地を描く` が偽のとき、地は塗らない（描き手が当たっているとき、地は描き手が描く）。
@@ -28,6 +29,7 @@ impl 見出しの見た目 {
             記号の一辺: self.前のアイコン.map(|_| 一辺の大きさ(ui, &self.装飾値)),
         };
         let (_, 行の矩形) = ui.allocate_space(self.行の大きさ(ui, &中身, 利用できる幅));
+        区画の測り方List::使った矩形を足す(ui, 行の矩形);
         let mut 反応 = ui.interact(行の矩形, 識別子, egui::Sense::click());
         let mut 状態 =
             CollapsingState::load_with_default_open(ui.ctx(), 識別子, self.既定で開く指定);

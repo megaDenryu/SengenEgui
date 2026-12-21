@@ -4,6 +4,7 @@ use crate::measure::論理画素;
 use crate::tree::余白と区切り線の長さ::{
     calc余白が主軸に占める長さ, 区切り線が主軸に占める長さ,
 };
+use crate::tree::区画の測り方list::区画の測り方List;
 use crate::tree::{
     attach::付け足し, container::容器, display::表示の部品, input::入力の部品,
     invisible::見えない部品,
@@ -36,7 +37,7 @@ impl<M: Clone> ノード<M> {
     pub fn 描画する(
         &self, ui: &mut egui::Ui, 発行した応答: &mut Vec<M>
     ) -> egui::Response {
-        match self {
+        let 反応 = match self {
             Self::表示(中身) => 中身.描画する(ui),
             Self::入力(中身) => 中身.描画する(ui, 発行した応答),
             Self::容器(中身) => 中身.描画する(ui, 発行した応答),
@@ -49,7 +50,12 @@ impl<M: Clone> ノード<M> {
             Self::区切り線 => ui
                 .add(egui::Separator::default().spacing(区切り線が主軸に占める長さ.eguiへ渡す値())),
             Self::無し => ui.response(),
+        };
+        // ウィンドウ・モーダル・消える通知は別の層の Area の応答を返すので、層が違う応答は足さない。
+        if self.使った範囲に矩形を数えるか() && 反応.layer_id == ui.layer_id() {
+            区画の測り方List::使った矩形を足す(ui, 反応.rect);
         }
+        反応
     }
 
     /// 描画して、発した応答の一覧を返す。アプリの毎フレーム処理の入口。
@@ -70,5 +76,18 @@ impl<M: Clone> ノード<M> {
             .frame(egui::Frame::NONE)
             .show(eguiの本体, |ui| self.描画して集める(ui))
             .inner
+    }
+}
+
+impl<M> ノード<M> {
+    /// 描いたノードの矩形を、区画の中身が使った範囲に数えるか。余白と何も描かないノードと、画面に描かない部品は数えない。
+    /// 容器は、自分の矩形を数えるかを容器が答え、付け足しは包んだ子に合わせる（`区画の測り方List` の説明を参照する）。
+    pub(crate) fn 使った範囲に矩形を数えるか(&self) -> bool {
+        match self {
+            Self::表示(_) | Self::入力(_) | Self::区切り線 => true,
+            Self::付け足し(中身) => 中身.使った範囲に矩形を数えるか(),
+            Self::容器(中身) => 中身.使った範囲に矩形を数えるか(),
+            Self::見えない(_) | Self::余白(_) | Self::無し => false,
+        }
     }
 }
