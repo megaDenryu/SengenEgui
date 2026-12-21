@@ -26,7 +26,10 @@ impl 見出しの見た目 {
         let 利用できる幅 = ui.available_rect_before_wrap().width();
         let 中身 = 行の中身 {
             組版: self.文字を組む(ui, 利用できる幅),
-            記号の一辺: self.前のアイコン.map(|_| 一辺の大きさ(ui, &self.装飾値)),
+            記号の一辺: self.前のアイコン.map(|_| {
+                self.前のアイコンの一辺指定
+                    .unwrap_or_else(|| 一辺の大きさ(ui, &self.装飾値))
+            }),
         };
         let (_, 行の矩形) = ui.allocate_space(self.行の大きさ(ui, &中身, 利用できる幅));
         区画の測り方List::使った矩形を足す(ui, 行の矩形);
