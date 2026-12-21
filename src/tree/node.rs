@@ -51,7 +51,8 @@ impl<M: Clone> ノード<M> {
                 .add(egui::Separator::default().spacing(区切り線が主軸に占める長さ.eguiへ渡す値())),
             Self::無し => ui.response(),
         };
-        if self.使った範囲に矩形を数えるか() {
+        // ウィンドウ・モーダル・消える通知は別の層の Area の応答を返すので、層が違う応答は足さない。
+        if self.使った範囲に矩形を数えるか() && 反応.layer_id == ui.layer_id() {
             区画の測り方List::使った矩形を足す(ui, 反応.rect);
         }
         反応
