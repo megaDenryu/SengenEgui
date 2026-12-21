@@ -2,6 +2,8 @@
 //! 利用する側が渡すアイコンと、渡すための容器のメソッドである。渡さなかった印は、今までどおり字で描く。
 //! アイコンの色は、字を塗るはずだった色(枠の描き手が決める印の色を含む)である。押せる範囲・地・説明・押せないときの見た目は変えない。
 
+use std::sync::Arc;
+
 use super::super::パネルを並べる型;
 use crate::icon::アイコン;
 use crate::tree::container::説明つきの印のアイコンdef::説明つきの印のアイコン;
@@ -11,6 +13,7 @@ use crate::tree::container::説明つきの印のアイコンdef::説明つき�
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(in crate::tree::container::docking) struct 印のアイコンの指定 {
     pub(super) タブを閉じる: Option<アイコン>,
+    pub(super) タブを閉じる印の説明: Option<Arc<str>>,
     pub(super) まとめたタブのメニュー: Option<説明つきの印のアイコン>,
 }
 
@@ -21,6 +24,16 @@ impl<M, P: PartialEq> パネルを並べる型<M, P> {
         mut self, アイコン: &アイコン
     ) -> Self {
         self.タブの帯の指定.印のアイコン.タブを閉じる = Some(*アイコン);
+        self
+    }
+
+    /// タブの題名の右の「×」へポインタを乗せたときに出す説明を指定する。字の「×」でもアイコンでも出る。指定しなければ説明は出ない。
+    /// 読み上げの名前(「<題名>を閉じる」)とは別であり、読み上げの名前は変わらない。
+    /// `タブを閉じる印にアイコンを使う` でアイコンにしたときは、文字を持たない押せる部品になり意味が読めないため、説明を渡す。
+    /// メインでないウインドウにも適用する。
+    pub fn タブを閉じる印の説明(mut self, 説明: impl Into<String>) -> Self {
+        self.タブの帯の指定.印のアイコン.タブを閉じる印の説明 =
+            Some(Arc::from(説明.into()));
         self
     }
 
