@@ -1,5 +1,6 @@
 //! 見出しの行を描く。担当する工程は、見出しの見た目から、見出しの1行を置き、反応と開閉の状態を決め、描き終えた1行の反応と開閉の状態を返す1つの計算である。
-//! 受け取るのは描く Ui と、地を塗るかである。返すのは、1行の反応と、egui の折り畳みの状態である。
+//! 受け取るのは描く Ui と、取った場所（描き手が当たっているか）である。返すのは、1行の反応と、見出しの文字の矩形と、egui の折り畳みの状態である。
+//! 描き手が当たっていれば地は塗らず（地は描き手が描く）、描き手が見出しの文字の下に空ける高さを答えれば、その高さだけ1行を下へ伸ばす。
 //! egui の `CollapsingHeader` は、意味の記号を開閉の印と文字の間に置けず、地を行の幅いっぱいに塗るかを egui の全体の設定（`collapsing_header_frame`）に任せている。
 //! そのため、egui の折り畳みの状態（`CollapsingState`）を使い、1行を `CollapsingHeader` と同じ置き方で自分で組む。行のどこを押しても開閉する。
 //! 見出しの地と幅は `装飾` だけで決め、egui の全体の設定 `collapsing_header_frame` には従わない。
@@ -11,17 +12,19 @@ use egui::collapsing_header::CollapsingState;
 
 use super::行の中身def::行の中身;
 use super::見出しの見た目def::見出しの見た目;
+use crate::measure::論理画素;
 use crate::tree::display::icon::一辺の大きさ;
 use crate::tree::区画の測り方list::区画の測り方List;
+use crate::部品の描き手の差し替え::取った場所;
 
 impl 見出しの見た目 {
-    /// 見出しの1行を置いて描き、1行の反応と開閉の状態を返す。`地を描く` が偽のとき、地は塗らない（描き手が当たっているとき、地は描き手が描く）。
+    /// 見出しの1行を置いて描き、1行の反応と見出しの文字の矩形と開閉の状態を返す。描き手が当たっているとき、地は塗らない（地は描き手が描く）。
     /// 地を塗る装飾があれば、1行は egui の全体の設定に依らず、使える幅いっぱいに広がる。
     pub(super) fn 描く(
         &self,
         ui: &mut egui::Ui,
-        地を描く: bool,
-    ) -> (egui::Response, CollapsingState) {
+        場所: &取った場所,
+    ) -> (egui::Response, egui::Rect, CollapsingState) {
         let 識別子 = ui.make_persistent_id(egui::Id::new(self.識別子の素()));
         let 利用できる幅 = ui.available_rect_before_wrap().width();
         let 中身 = 行の中身 {
@@ -31,7 +34,19 @@ impl 見出しの見た目 {
                     .unwrap_or_else(|| 一辺の大きさ(ui, &self.装飾値))
             }),
         };
-        let (_, 行の矩形) = ui.allocate_space(self.行の大きさ(ui, &中身, 利用できる幅));
+        let 下の空き = 場所
+            .見出しの文字の下に空ける高さ(論理画素::生成する(中身.組版.size().x))
+            .map_or(0.0, |高さ| 高さ.eguiへ渡す値().max(0.0));
+        let (_, 行の矩形) =
+            ui.allocate_space(self.行の大きさ(ui, &中身, 利用できる幅) + egui::vec2(0.0, 下の空き));
+        let 中身の矩形 = 行の矩形.with_max_y(行の矩形.max.y - 下の空き);
+        let 文字の矩形 = egui::Rect::from_min_size(
+            egui::pos2(
+                中身の矩形.min.x + 中身.文字の左の余白(ui),
+                中身の矩形.center().y - 中身.組版.size().y / 2.0,
+            ),
+            中身.組版.size(),
+        );
         区画の測り方List::使った矩形を足す(ui, 行の矩形);
         let mut 反応 = ui.interact(行の矩形, 識別子, egui::Sense::click());
         let mut 状態 =
@@ -48,15 +63,16 @@ impl 見出しの見た目 {
             )
         });
         if ui.is_rect_visible(行の矩形) {
-            if 地を描く {
+            if !場所.任せるか() {
                 self.地を塗る(ui, &反応);
             }
             let 開き具合 = 状態.openness(ui.ctx());
-            if let Some(不正) = self.中身を描く(ui, &反応, &中身, 開き具合) {
+            if let Some(不正) = self.中身を描く(ui, &反応, 中身の矩形, &中身, 開き具合)
+            {
                 反応 = 反応.on_hover_text(不正.to_string());
             }
         }
-        (反応, 状態)
+        (反応, 文字の矩形, 状態)
     }
 
     fn 文字を組む(&self, ui: &egui::Ui, 折り返す幅: f32) -> Arc<egui::Galley> {
