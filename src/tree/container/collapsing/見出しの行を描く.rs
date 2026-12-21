@@ -40,13 +40,7 @@ impl 見出しの見た目 {
         let (_, 行の矩形) =
             ui.allocate_space(self.行の大きさ(ui, &中身, 利用できる幅) + egui::vec2(0.0, 下の空き));
         let 中身の矩形 = 行の矩形.with_max_y(行の矩形.max.y - 下の空き);
-        let 文字の矩形 = egui::Rect::from_min_size(
-            egui::pos2(
-                中身の矩形.min.x + 中身.文字の左の余白(ui),
-                中身の矩形.center().y - 中身.組版.size().y / 2.0,
-            ),
-            中身.組版.size(),
-        );
+        let 文字の矩形 = 中身.文字の矩形(ui, 中身の矩形);
         区画の測り方List::使った矩形を足す(ui, 行の矩形);
         let mut 反応 = ui.interact(行の矩形, 識別子, egui::Sense::click());
         let mut 状態 =
@@ -67,7 +61,8 @@ impl 見出しの見た目 {
                 self.地を塗る(ui, &反応);
             }
             let 開き具合 = 状態.openness(ui.ctx());
-            if let Some(不正) = self.中身を描く(ui, &反応, 中身の矩形, &中身, 開き具合)
+            if let Some(不正) =
+                self.中身を描く(ui, &反応, 中身の矩形, 文字の矩形, &中身, 開き具合)
             {
                 反応 = 反応.on_hover_text(不正.to_string());
             }

@@ -19,6 +19,18 @@ impl 行の中身 {
         ui.spacing().indent + 記号の幅
     }
 
+    /// 中身の矩形（1行から、描き手が文字の下に空けた帯を除いた矩形）の中で、見出しの文字を置く矩形。左は文字の左の余白の位置、縦は中身の矩形の中央である。
+    /// 文字を描く所と、描き手へ文字の矩形を渡す所の両方がここを通る。
+    pub(super) fn 文字の矩形(&self, ui: &egui::Ui, 中身の矩形: egui::Rect) -> egui::Rect {
+        egui::Rect::from_min_size(
+            egui::pos2(
+                中身の矩形.min.x + self.文字の左の余白(ui),
+                中身の矩形.center().y - self.組版.size().y / 2.0,
+            ),
+            self.組版.size(),
+        )
+    }
+
     /// 1行の内容の大きさ。幅は、文字の右端に余白を足した長さ、高さは、文字か記号の高い方に余白を足した長さである。
     pub(super) fn 内容の大きさ(&self, ui: &egui::Ui) -> egui::Vec2 {
         let 余白 = ui.spacing().button_padding;
