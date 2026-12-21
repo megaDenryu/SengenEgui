@@ -23,23 +23,21 @@ impl 見出しの見た目 {
         ui.painter().rect_filled(反応.rect, 角丸, 色);
     }
 
-    /// 開閉の印・意味の記号・文字をこの順に描く。記号を描けなかったときは失敗の印を描き、その理由を返す。
+    /// 開閉の印・意味の記号をこの順に、中身の矩形（1行から、描き手が文字の下に空けた帯を除いた矩形）の縦の中央へ描き、文字を文字の矩形（`行の中身::文字の矩形`）へ描く。記号を描けなかったときは失敗の印を描き、その理由を返す。
     pub(super) fn 中身を描く(
         &self,
         ui: &mut egui::Ui,
         反応: &egui::Response,
+        中身の矩形: egui::Rect,
+        文字の矩形: egui::Rect,
         中身: &行の中身,
         開き具合: f32,
     ) -> Option<アイコンの不正> {
         let 見た目 = *ui.style().interact(反応);
-        開閉の印を描く(ui, 反応, 開き具合);
+        開閉の印を描く(ui, 反応, 中身の矩形, 開き具合);
         let 色 = self.文字の色(ui, &見た目);
-        let 不正 = self.記号を描く(ui, 反応.rect, 中身, 色);
-        let 文字の位置 = egui::pos2(
-            反応.rect.min.x + 中身.文字の左の余白(ui),
-            反応.rect.center().y - 中身.組版.size().y / 2.0,
-        );
-        ui.painter().galley(文字の位置, 中身.組版.clone(), 色);
+        let 不正 = self.記号を描く(ui, 中身の矩形, 中身, 色);
+        ui.painter().galley(文字の矩形.min, 中身.組版.clone(), 色);
         不正
     }
 
@@ -84,12 +82,17 @@ impl 見出しの見た目 {
     }
 }
 
-/// 開閉の印（egui の三角）を、行の左端の開閉の印の幅の中央へ描く。
-fn 開閉の印を描く(ui: &mut egui::Ui, 反応: &egui::Response, 開き具合: f32) {
-    let (mut 印の矩形, _) = ui.spacing().icon_rectangles(反応.rect);
+/// 開閉の印（egui の三角）を、中身の矩形の左端の開閉の印の幅の中央へ描く。
+fn 開閉の印を描く(
+    ui: &mut egui::Ui,
+    反応: &egui::Response,
+    中身の矩形: egui::Rect,
+    開き具合: f32,
+) {
+    let (mut 印の矩形, _) = ui.spacing().icon_rectangles(中身の矩形);
     印の矩形.set_center(egui::pos2(
-        反応.rect.left() + ui.spacing().indent / 2.0,
-        反応.rect.center().y,
+        中身の矩形.left() + ui.spacing().indent / 2.0,
+        中身の矩形.center().y,
     ));
     paint_default_icon(ui, 開き具合, &反応.clone().with_new_rect(印の矩形));
 }

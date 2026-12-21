@@ -11,9 +11,15 @@ use crate::texture::差し替えられるテクスチャ;
 pub struct 登録したテクスチャの参照(egui::TextureHandle);
 
 impl 登録したテクスチャの参照 {
-    /// egui の部品へ渡すためのテクスチャの参照。この API 以外で egui のテクスチャの参照へ戻さない。
+    /// egui の部品へ渡すためのテクスチャの参照。この API 以外で egui のテクスチャの参照へ戻さない（識別子だけは `eguiのテクスチャの識別子` で渡す）。
     pub(crate) fn eguiへ渡す値(&self) -> &egui::TextureHandle {
         &self.0
+    }
+
+    /// egui のテクスチャの識別子。部品の描き手のように、egui の図形（`eguiの図形`）を自分で作って画像を描く者が使う。
+    /// 識別子は参照を持たないので、テクスチャを生かしておくには、この参照か元の `差し替えられるテクスチャ` を持ち続ける。
+    pub fn eguiのテクスチャの識別子(&self) -> egui::TextureId {
+        self.0.id()
     }
 }
 
