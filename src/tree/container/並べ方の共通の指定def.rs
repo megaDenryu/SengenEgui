@@ -9,6 +9,9 @@ use crate::measure::{
 use crate::style::スタイル;
 use crate::tree::container::layout::寄せ;
 use crate::tree::{ノード, 大きさを見積もる材料};
+use crate::部品の描き手の差し替え::{
+    固定中の見た目の状態, 部品の見た目の状態Kind
+};
 
 // 並べ方の共通の指定とは、どの向きの並べ方も持つ、子一覧と、子の外側に適用する装飾・寄せ・有効・幅の指定の組のことである。
 pub(super) struct 並べ方の共通の指定<M> {
@@ -48,10 +51,13 @@ impl<M> 並べ方の共通の指定<M> {
         ui: &mut egui::Ui,
         並べる: impl FnOnce(&mut egui::Ui) -> egui::Response,
     ) -> egui::Response {
-        self.装飾値.枠で包んで描画する(
-            ui,
-            |内側| 内側.add_enabled_ui(self.有効指定, 並べる).inner,
-        )
+        let 乗っている状態に固定中か =
+            固定中の見た目の状態::read固定中の状態(ui.ctx())
+                .is_some_and(部品の見た目の状態Kind::乗っている状態にするか);
+        self.装飾値
+            .枠で包んで描画する(ui, 乗っている状態に固定中か, |内側| {
+                内側.add_enabled_ui(self.有効指定, 並べる).inner
+            })
     }
 
     // 子を並べた中身の見積もりへ、装飾の枠の余白と幅の指定を適用した見積もりを返す。中身の見積もりは、中身を描く Ui の材料と、枠の内側の範囲を受け取る。
