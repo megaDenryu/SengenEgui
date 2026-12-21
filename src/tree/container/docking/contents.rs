@@ -3,10 +3,10 @@
 
 use super::content_usage::中身が使った範囲;
 use crate::icon::アイコン;
-use crate::tree::区画の測り方list::区画の測り方List;
 use crate::measure::論理画素の矩形;
 use crate::panel_layout::枠の木;
 use crate::tree::ノード;
+use crate::tree::区画の測り方list::区画の測り方List;
 
 /// 中身の見せ方とは、枠の中の中身の下に地を塗り（地は枠の描き手が塗る）、入りきらない中身を縦にスクロールさせるかの区別のことである。
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -38,19 +38,20 @@ impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
             .layout(egui::Layout::top_down(egui::Align::Min));
         let mut 内側 = ui.new_child(設定);
         内側.set_clip_rect(矩形.intersect(ui.clip_rect()));
-        let 使った矩形 = 区画の測り方List::測りながら描く(&mut 内側, |内側| match self.見せ方 {
-            中身の見せ方::地を塗ってスクロールする => {
-                egui::ScrollArea::vertical()
-                    .id_salt(("パネルの中身のスクロール", &self.パネル))
-                    .auto_shrink([false, false])
-                    .show(内側, |中| {
-                        self.ノード.描画する(中, 発行した応答);
-                    });
-            }
-            中身の見せ方::地を塗らずスクロールしない => {
-                self.ノード.描画する(内側, 発行した応答);
-            }
-        });
+        let 使った矩形 =
+            区画の測り方List::測りながら描く(&mut 内側, |内側| match self.見せ方 {
+                中身の見せ方::地を塗ってスクロールする => {
+                    egui::ScrollArea::vertical()
+                        .id_salt(("パネルの中身のスクロール", &self.パネル))
+                        .auto_shrink([false, false])
+                        .show(内側, |中| {
+                            self.ノード.描画する(中, 発行した応答);
+                        });
+                }
+                中身の見せ方::地を塗らずスクロールしない => {
+                    self.ノード.描画する(内側, 発行した応答);
+                }
+            });
         if 内側.is_sizing_pass() || !内側.is_visible() {
             return 中身が使った範囲::測っていない;
         }

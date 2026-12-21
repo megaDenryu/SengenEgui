@@ -46,7 +46,9 @@ impl 区画の測り方List {
         Self::積む(ui.ctx(), 測り方);
         描く(ui);
         match Self::外す(ui.ctx()) {
-            Some(区画の測り方::測る { 使った矩形, .. }) => 使った矩形,
+            Some(区画の測り方::測る {
+                使った矩形, ..
+            }) => 使った矩形,
             Some(区画の測り方::数えない) | None => None,
         }
     }
@@ -77,10 +79,14 @@ impl 区画の測り方List {
             for 測り方 in 測り方list.iter_mut().rev() {
                 match 測り方 {
                     区画の測り方::数えない => return,
-                    区画の測り方::測る { ビューポート, 層, 使った矩形 }
-                        if *ビューポート == 今のビューポート && *層 == 今の層 =>
-                    {
-                        *使った矩形 = Some(使った矩形.map_or(見えている矩形, |前| 前.union(見えている矩形)));
+                    区画の測り方::測る {
+                        ビューポート,
+                        層,
+                        使った矩形,
+                    } if *ビューポート == 今のビューポート && *層 == 今の層 => {
+                        *使った矩形 = Some(
+                            使った矩形.map_or(見えている矩形, |前| 前.union(見えている矩形)),
+                        );
                     }
                     区画の測り方::測る { .. } => {}
                 }
@@ -90,7 +96,8 @@ impl 区画の測り方List {
 
     fn 積む(本体: &egui::Context, 測り方: 区画の測り方) {
         本体.data_mut(|記憶| {
-            記憶.get_temp_mut_or_default::<Self>(Self::記憶の識別子())
+            記憶
+                .get_temp_mut_or_default::<Self>(Self::記憶の識別子())
                 .測り方list
                 .push(測り方);
         });
@@ -98,7 +105,8 @@ impl 区画の測り方List {
 
     fn 外す(本体: &egui::Context) -> Option<区画の測り方> {
         本体.data_mut(|記憶| {
-            記憶.get_temp_mut_or_default::<Self>(Self::記憶の識別子())
+            記憶
+                .get_temp_mut_or_default::<Self>(Self::記憶の識別子())
                 .測り方list
                 .pop()
         })
