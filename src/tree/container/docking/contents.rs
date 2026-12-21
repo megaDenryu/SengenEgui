@@ -3,6 +3,7 @@
 
 use super::content_usage::中身が使った範囲;
 use crate::icon::アイコン;
+use crate::tree::区画の測り方list::区画の測り方List;
 use crate::measure::論理画素の矩形;
 use crate::panel_layout::枠の木;
 use crate::tree::ノード;
@@ -24,6 +25,7 @@ pub(super) struct パネルの中身<M, P> {
 
 impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
     /// 中身を枠の中へ描き、子が使った矩形を見えている範囲に限って返す。中身の識別子はパネルごとに分ける。
+    /// 使った矩形は、中央パネルや重ねた子の中まで、描いたノードの矩形を集めて求める（`区画の測り方List`）。
     pub(super) fn 描く(
         &self,
         ui: &mut egui::Ui,
@@ -36,32 +38,29 @@ impl<M: Clone, P: std::hash::Hash> パネルの中身<M, P> {
             .layout(egui::Layout::top_down(egui::Align::Min));
         let mut 内側 = ui.new_child(設定);
         内側.set_clip_rect(矩形.intersect(ui.clip_rect()));
-        let 使った矩形 = match self.見せ方 {
+        let 使った矩形 = 区画の測り方List::測りながら描く(&mut 内側, |内側| match self.見せ方 {
             中身の見せ方::地を塗ってスクロールする => {
-                let 結果 = egui::ScrollArea::vertical()
+                egui::ScrollArea::vertical()
                     .id_salt(("パネルの中身のスクロール", &self.パネル))
                     .auto_shrink([false, false])
-                    .show(&mut 内側, |中| {
+                    .show(内側, |中| {
                         self.ノード.描画する(中, 発行した応答);
-                        中.min_rect()
                     });
-                結果.inner.intersect(結果.inner_rect)
             }
             中身の見せ方::地を塗らずスクロールしない => {
-                self.ノード.描画する(&mut 内側, 発行した応答);
-                内側.min_rect()
+                self.ノード.描画する(内側, 発行した応答);
             }
-        };
+        });
         if 内側.is_sizing_pass() || !内側.is_visible() {
             return 中身が使った範囲::測っていない;
         }
-        let 見えている矩形 = 使った矩形.intersect(内側.clip_rect());
-        if 見えている矩形.is_positive() {
-            中身が使った範囲::矩形(論理画素の矩形::eguiの矩形から作る(
-                見えている矩形,
-            ))
-        } else {
-            中身が使った範囲::何も使っていない
+        match 使った矩形.map(|矩形| 矩形.intersect(内側.clip_rect())) {
+            Some(見えている矩形) if 見えている矩形.is_positive() => {
+                中身が使った範囲::矩形(論理画素の矩形::eguiの矩形から作る(
+                    見えている矩形,
+                ))
+            }
+            Some(_) | None => 中身が使った範囲::何も使っていない,
         }
     }
 }

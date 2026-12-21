@@ -1,6 +1,7 @@
 //! ノードの直和型と描画。族ごとの列挙を選択肢に持ち、描画と写像は族へ委譲する。
 
 use crate::measure::論理画素;
+use crate::tree::区画の測り方list::区画の測り方List;
 use crate::tree::余白と区切り線の長さ::{
     calc余白が主軸に占める長さ, 区切り線が主軸に占める長さ,
 };
@@ -36,7 +37,7 @@ impl<M: Clone> ノード<M> {
     pub fn 描画する(
         &self, ui: &mut egui::Ui, 発行した応答: &mut Vec<M>
     ) -> egui::Response {
-        match self {
+        let 反応 = match self {
             Self::表示(中身) => 中身.描画する(ui),
             Self::入力(中身) => 中身.描画する(ui, 発行した応答),
             Self::容器(中身) => 中身.描画する(ui, 発行した応答),
@@ -49,6 +50,20 @@ impl<M: Clone> ノード<M> {
             Self::区切り線 => ui
                 .add(egui::Separator::default().spacing(区切り線が主軸に占める長さ.eguiへ渡す値())),
             Self::無し => ui.response(),
+        };
+        if self.使った範囲に矩形を数えるか() {
+            区画の測り方List::使った矩形を足す(ui, 反応.rect);
+        }
+        反応
+    }
+
+    /// 描いたノードの矩形を、区画の中身が使った範囲に数えるか。余白と何も描かないノードと、画面に描かない部品は数えない。
+    /// 容器は、自分の矩形を数えるかを容器が答える（`区画の測り方List` の説明を参照する）。
+    fn 使った範囲に矩形を数えるか(&self) -> bool {
+        match self {
+            Self::表示(_) | Self::入力(_) | Self::付け足し(_) | Self::区切り線 => true,
+            Self::容器(中身) => 中身.使った範囲に矩形を数えるか(),
+            Self::見えない(_) | Self::余白(_) | Self::無し => false,
         }
     }
 
