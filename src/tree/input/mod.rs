@@ -35,6 +35,10 @@ mod slider;
 mod text_common;
 mod text_field;
 mod time_rows;
+#[path = "不透明な色def.rs"]
+mod 不透明な色def;
+#[path = "不透明な色の選択def.rs"]
+mod 不透明な色の選択def;
 #[path = "値のドラッグの始まりdef.rs"]
 mod 値のドラッグの始まりdef;
 #[path = "切り替えの群.rs"]
@@ -69,6 +73,8 @@ mod 選択欄の閉じた欄の見積もり;
 pub use button::ボタン型;
 pub use checkbox::チェックボックス型;
 pub use color::色選択型;
+pub use 不透明な色def::不透明な色;
+pub use 不透明な色の選択def::不透明な色選択型;
 pub use combo::{選択欄型, 選択肢};
 pub use combo_search::検索つき選択欄型;
 pub use drawing_area::二次元の描画の欄型;
