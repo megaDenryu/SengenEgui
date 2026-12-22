@@ -73,8 +73,6 @@ mod 選択欄の閉じた欄の見積もり;
 pub use button::ボタン型;
 pub use checkbox::チェックボックス型;
 pub use color::色選択型;
-pub use 不透明な色def::不透明な色;
-pub use 不透明な色の選択def::不透明な色選択型;
 pub use combo::{選択欄型, 選択肢};
 pub use combo_search::検索つき選択欄型;
 pub use drawing_area::二次元の描画の欄型;
@@ -104,6 +102,8 @@ pub use time_rows::{
     時間の塊の端Kind, 時間の塊の鍵, 時間の目盛り, 時間の目盛りの不正, 時間の行に置く塊,
     時間の行の差, 時間の行の番号, 時間の行型,
 };
+pub use 不透明な色def::不透明な色;
+pub use 不透明な色の選択def::不透明な色選択型;
 pub use 値のドラッグの始まりdef::値のドラッグがこの描画で取りやめられたか;
 pub use 切り替えの群::切り替えの群型;
 pub(crate) use 前のアイコンの描画error::前のアイコンの描画Error;
