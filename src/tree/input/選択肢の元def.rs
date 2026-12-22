@@ -48,22 +48,28 @@ impl<M> 組んだ選択肢<'_, M> {
 
 impl<M: 'static> 選択肢の元<M> {
     /// 応答型を別の型へ写す。開いたときに組む元は、組んだあとで写す。
-    pub(super) fn 写す<N: 'static>(self, 応答を変換する: Rc<dyn Fn(M) -> N>) -> 選択肢の元<N> {
+    pub(super) fn 写す<N: 'static>(
+        self,
+        応答を変換する: Rc<dyn Fn(M) -> N>,
+    ) -> 選択肢の元<N> {
         match self {
             Self::全部(一覧) => 選択肢の元::全部(
-                一覧.into_iter()
+                一覧
+                    .into_iter()
                     .map(|項目| 項目.写す(&*応答を変換する))
                     .collect(),
             ),
-            Self::開いたときに組む { 数, 組む } => 選択肢の元::開いたときに組む {
-                数,
-                組む: Rc::new(move || {
-                    組む()
-                        .into_iter()
-                        .map(|項目| 項目.写す(&*応答を変換する))
-                        .collect::<Vec<選択肢<N>>>()
-                }),
-            },
+            Self::開いたときに組む { 数, 組む } => {
+                選択肢の元::開いたときに組む {
+                    数,
+                    組む: Rc::new(move || {
+                        組む()
+                            .into_iter()
+                            .map(|項目| 項目.写す(&*応答を変換する))
+                            .collect::<Vec<選択肢<N>>>()
+                    }),
+                }
+            }
         }
     }
 }

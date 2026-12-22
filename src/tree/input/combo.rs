@@ -5,11 +5,11 @@
 use std::rc::Rc;
 
 use super::combo_size_key::開いた一覧の鍵;
-use super::選択肢の元def::選択肢の元;
 use super::選択欄の幅の指定def::選択欄の幅の指定;
 use super::選択欄の閉じた欄の見積もり::{
     幅を固定した閉じた欄の大きさを見積もる, 閉じた欄の大きさを見積もる,
 };
+use super::選択肢の元def::選択肢の元;
 use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素};
 use crate::style::スタイル;
 use crate::theme::{
@@ -170,7 +170,9 @@ impl<M> 選択欄型<M> {
 
 impl<M: 'static> 選択欄型<M> {
     /// 応答型を別の型へ写す。ノードの `写す` から呼ばれる。
-    pub(crate) fn 写す<N: 'static>(self, 応答を変換する: Rc<dyn Fn(M) -> N>) -> 選択欄型<N> {
+    pub(crate) fn 写す<N: 'static>(
+        self, 応答を変換する: Rc<dyn Fn(M) -> N>
+    ) -> 選択欄型<N> {
         let 変換する = &*応答を変換する;
         選択欄型 {
             識別子: self.識別子,
@@ -180,7 +182,9 @@ impl<M: 'static> 選択欄型<M> {
             一覧の高さ指定: self.一覧の高さ指定,
             装飾値: self.装飾値,
             読み上げの名前指定: self.読み上げの名前指定,
-            開いたら知らせる応答: self.開いたら知らせる応答.map(|応答| 変換する(応答)),
+            開いたら知らせる応答: self
+                .開いたら知らせる応答
+                .map(|応答| 変換する(応答)),
         }
     }
 }

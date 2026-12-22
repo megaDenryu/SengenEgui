@@ -65,12 +65,12 @@ mod 群の描画;
 mod 色のドラッグdef;
 #[path = "連結したボタン.rs"]
 mod 連結したボタン;
-#[path = "選択肢の元def.rs"]
-mod 選択肢の元def;
 #[path = "選択欄の幅の指定def.rs"]
 mod 選択欄の幅の指定def;
 #[path = "選択欄の閉じた欄の見積もり.rs"]
 mod 選択欄の閉じた欄の見積もり;
+#[path = "選択肢の元def.rs"]
+mod 選択肢の元def;
 
 pub use button::ボタン型;
 pub use checkbox::チェックボックス型;

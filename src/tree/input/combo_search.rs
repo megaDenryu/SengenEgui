@@ -6,8 +6,8 @@ use std::rc::Rc;
 
 use super::combo_full_height::全項目の高さの記憶;
 use super::combo_size_key::開いた一覧の鍵;
-use super::選択肢の元def::選択肢の元;
 use super::選択欄の閉じた欄の見積もり::閉じた欄の大きさを見積もる;
+use super::選択肢の元def::選択肢の元;
 use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素};
 use crate::style::スタイル;
 use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と範囲選択の色};
@@ -116,13 +116,13 @@ impl<M> 検索つき選択欄型<M> {
             self.幅指定,
         )
     }
-
 }
 
 impl<M: 'static> 検索つき選択欄型<M> {
     /// 応答型を別の型へ写す。ノードの `写す` から呼ばれる。
     pub(crate) fn 写す<N: 'static>(
-        self, 応答を変換する: Rc<dyn Fn(M) -> N>
+        self,
+        応答を変換する: Rc<dyn Fn(M) -> N>,
     ) -> 検索つき選択欄型<N> {
         let 変換する = &*応答を変換する;
         検索つき選択欄型 {
@@ -133,7 +133,9 @@ impl<M: 'static> 検索つき選択欄型<M> {
             案内文: self.案内文,
             一覧の高さ: self.一覧の高さ,
             読み上げの名前指定: self.読み上げの名前指定,
-            開いたら知らせる応答: self.開いたら知らせる応答.map(|応答| 変換する(応答)),
+            開いたら知らせる応答: self
+                .開いたら知らせる応答
+                .map(|応答| 変換する(応答)),
         }
     }
 }
