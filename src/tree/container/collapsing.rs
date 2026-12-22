@@ -10,7 +10,9 @@ use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::theme::押せる部品の上のカーソル;
 use crate::tree::{ノード, 子を順に描画する};
-use crate::部品の描き手の差し替え::{取った場所, 指定された面, 部品の状態};
+use crate::部品の描き手の差し替え::{
+    取った場所, 指定された面, 部品の状態
+};
 
 #[path = "collapsing/行の中身def.rs"]
 mod 行の中身def;
@@ -35,7 +37,8 @@ pub struct 折り畳み見出し型<M> {
 impl<M> 折り畳み見出し型<M> {
     pub(crate) fn 新規(見出し: String, 子一覧: Vec<ノード<M>>) -> Self {
         Self {
-            見出し: 見出しの見た目::新規(見出し), 子一覧
+            見出し: 見出しの見た目::新規(見出し),
+            子一覧,
         }
     }
 
@@ -78,23 +81,36 @@ impl<M> 折り畳み見出し型<M> {
 impl<M: Clone> 折り畳み見出し型<M> {
     /// 折り畳み見出しを描く。部品の描き手が当たっていれば、見出しの矩形へ描き手の図形を描く。
     /// 描き手が見る「選ばれている」は、中身が開いていることである。
-    pub(crate) fn 描画する(&self, ui: &mut egui::Ui, 発行した応答: &mut Vec<M>) -> egui::Response {
+    pub(crate) fn 描画する(
+        &self,
+        ui: &mut egui::Ui,
+        発行した応答: &mut Vec<M>,
+    ) -> egui::Response {
         let 場所 = 取った場所::取る(ui);
         let (見出しの反応, 行の矩形, 開いている) = ui
             .vertical(|縦のui| {
                 let (見出しの反応, 行の矩形, mut 状態) = self.見出し.描く(縦のui, &場所);
-                let 中身の反応 = 状態.show_body_indented(&見出しの反応, 縦のui, |内側| 子を順に描画する(&self.子一覧, 内側, 発行した応答));
+                let 中身の反応 = 状態.show_body_indented(&見出しの反応, 縦のui, |内側| {
+                    子を順に描画する(&self.子一覧, 内側, 発行した応答)
+                });
                 (見出しの反応, 行の矩形, 中身の反応.is_some())
             })
             .inner;
         押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(ui, &見出しの反応);
-        場所.見出しの行の図形を入れる(行の矩形, 部品の状態::from反応(&見出しの反応, 開いている), 指定された面::スタイルから作る(&self.見出し.装飾値, ui.visuals()));
+        場所.見出しの行の図形を入れる(
+            行の矩形,
+            部品の状態::from反応(&見出しの反応, 開いている),
+            指定された面::スタイルから作る(&self.見出し.装飾値, ui.visuals()),
+        );
         見出しの反応
     }
 }
 
 impl<M: 'static> 折り畳み見出し型<M> {
-    pub(crate) fn 写す<N: 'static>(self, 応答を変換する: Rc<dyn Fn(M) -> N>) -> 折り畳み見出し型<N> {
+    pub(crate) fn 写す<N: 'static>(
+        self,
+        応答を変換する: Rc<dyn Fn(M) -> N>,
+    ) -> 折り畳み見出し型<N> {
         折り畳み見出し型 {
             見出し: self.見出し,
             子一覧: crate::tree::map::子一覧を写す(self.子一覧, &応答を変換する),
