@@ -44,11 +44,15 @@ pub(super) fn メニューを開くボタンを描く<M: Clone>(
                 内側.close();
             }
         };
-        let 横へ開くか = 開く場所 == メニューの開く場所Kind::区画の横
-            && !egui::containers::menu::is_in_menu(ui);
+        let 横へ開くか =
+            開く場所 == メニューの開く場所Kind::区画の横 && !egui::containers::menu::is_in_menu(ui);
         match 印 {
             メニューの印::文字(文字) if 横へ開くか => {
-                区画の横へ開くメニューのボタンを描く(ui, egui::Button::new(文字), 中身)
+                区画の横へ開くメニューのボタンを描く(
+                    ui,
+                    egui::Button::new(文字),
+                    中身,
+                )
             }
             メニューの印::文字(文字) => ui.menu_button(文字, 中身),
             メニューの印::アイコン(印のアイコン) => {

@@ -32,10 +32,7 @@ pub(super) fn 区画の横へ開くメニューのボタンを描く(
         .align_alternatives(&収まらないときの向き)
         .close_behavior(設定.close_behavior)
         .style(設定.style.clone())
-        .info(
-            UiStackInfo::new(UiKind::Menu)
-                .with_tag_value(MenuConfig::MENU_CONFIG_TAG, 設定),
-        )
+        .info(UiStackInfo::new(UiKind::Menu).with_tag_value(MenuConfig::MENU_CONFIG_TAG, 設定))
         .show(中身);
     egui::InnerResponse::new(中の結果.map(|中| 中.inner), 反応)
 }

@@ -8,8 +8,7 @@ pub(super) fn to受け取れる値が運ばれているかの問い<運ぶ値: A
     受け取るか: impl Fn(&運ぶ値) -> bool + 'static,
 ) -> Rc<dyn Fn(&egui::Context) -> bool> {
     Rc::new(move |eguiの本体| {
-        egui::DragAndDrop::payload::<運ぶ値>(eguiの本体)
-            .is_some_and(|値| 受け取るか(&値))
+        egui::DragAndDrop::payload::<運ぶ値>(eguiの本体).is_some_and(|値| 受け取るか(&値))
     })
 }
 

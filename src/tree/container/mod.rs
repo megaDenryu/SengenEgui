@@ -33,8 +33,6 @@ mod ウィンドウの開く場所def;
 mod メニューの開く場所def;
 #[path = "メニューを開くボタンを描く.rs"]
 mod メニューを開くボタンを描く;
-#[path = "区画の横へ開くメニューのボタンを描く.rs"]
-mod 区画の横へ開くメニューのボタンを描く;
 #[path = "並べた長さdef.rs"]
 mod 並べた長さdef;
 #[path = "並べる容器の中の子def.rs"]
@@ -43,6 +41,8 @@ mod 並べる容器の中の子def;
 mod 並べる軸def;
 #[path = "並べ方の共通の指定def.rs"]
 mod 並べ方の共通の指定def;
+#[path = "区画の横へ開くメニューのボタンを描く.rs"]
+mod 区画の横へ開くメニューのボタンを描く;
 #[path = "折り返す横並びdef.rs"]
 mod 折り返す横並びdef;
 #[path = "最大指定で絞る.rs"]
@@ -78,7 +78,6 @@ pub use fixed_area::大きさを決めた領域型;
 pub use grid::格子型;
 pub use layout::積む向き;
 pub use menu::{メニューバー型, メニュー型};
-pub use メニューの開く場所def::メニューの開く場所Kind;
 pub use modal::モーダル型;
 pub use overlay::{
     ポインタが止まると隠す指定, ポインタが止まると隠す組, 重ねる位置, 重ね型
@@ -92,6 +91,7 @@ pub use tabs::タブ列型;
 pub use virtual_list::仮想列型;
 pub use visible_rows::見えている行の範囲;
 pub use window::ウィンドウ型;
+pub use メニューの開く場所def::メニューの開く場所Kind;
 pub use 折り返す横並びdef::折り返す横並び型;
 pub use 横並びdef::{横並びの入りきらない子の扱い, 横並び型};
 pub(crate) use 浮かぶ物置き場::浮かぶ物を置ける領域;
