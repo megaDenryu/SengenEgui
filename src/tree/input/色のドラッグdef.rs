@@ -12,8 +12,13 @@ pub(super) struct 色のドラッグ {
 
 #[derive(Clone, Copy)]
 enum 色のドラッグの段階 {
-    色を変えている { 始める前の色: egui::Color32 },
-    取りやめた { 描画の番号: u64, 始める前の色: egui::Color32 },
+    色を変えている {
+        始める前の色: egui::Color32,
+    },
+    取りやめた {
+        描画の番号: u64,
+        始める前の色: egui::Color32,
+    },
 }
 
 #[derive(Clone, Copy)]
@@ -41,12 +46,20 @@ impl 色のドラッグ {
     }
 
     fn find打ち切る前の色(self, eguiの本体: &egui::Context) -> Option<egui::Color32> {
-        let 色のドラッグの段階::色を変えている { 始める前の色 } = self.段階 else {
+        let 色のドラッグの段階::色を変えている { 始める前の色 } = self.段階
+        else {
             return None;
         };
         let escapeを押した = eguiの本体.input(|入力| {
             入力.raw.events.iter().any(|出来事| {
-                matches!(出来事, egui::Event::Key { key: egui::Key::Escape, pressed: true, .. })
+                matches!(
+                    出来事,
+                    egui::Event::Key {
+                        key: egui::Key::Escape,
+                        pressed: true,
+                        ..
+                    }
+                )
             })
         });
         (escapeを押した && self.同じ押しが続いているか(eguiの本体)).then_some(始める前の色)
@@ -58,7 +71,8 @@ impl 色のドラッグ {
         部品: egui::Id,
         始める前の色: egui::Color32,
     ) {
-        let Some(押し始めの時刻) = eguiの本体.input(|入力| 入力.pointer.press_start_time()) else {
+        let Some(押し始めの時刻) = eguiの本体.input(|入力| 入力.pointer.press_start_time())
+        else {
             return;
         };
         let 覚え済み = Self::find(eguiの本体)
@@ -75,7 +89,8 @@ impl 色のドラッグ {
 
     /// @contract `部品` を描く前に呼ぶ。打ち切る描画では、色の編集画面が閉じないように Escape を入力から消す。
     pub(super) fn take読み方(
-        eguiの本体: &egui::Context, 部品: egui::Id
+        eguiの本体: &egui::Context,
+        部品: egui::Id,
     ) -> 色選択の読み方 {
         let Some(前) = Self::find(eguiの本体).filter(|前| 前.部品 == 部品) else {
             return 色選択の読み方::変化を読む;
@@ -84,7 +99,10 @@ impl 色のドラッグ {
             eguiの本体.input_mut(|入力| 入力.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
             let 描画の番号 = eguiの本体.cumulative_frame_nr();
             Self {
-                段階: 色のドラッグの段階::取りやめた { 描画の番号, 始める前の色 },
+                段階: 色のドラッグの段階::取りやめた {
+                    描画の番号,
+                    始める前の色,
+                },
                 ..前
             }
             .write(eguiの本体);
@@ -94,13 +112,15 @@ impl 色のドラッグ {
         let 放した = eguiの本体.input(|入力| 入力.pointer.any_released());
         match 前.段階 {
             // @external egui は同じ描画を捨てて描き直すとき、出来事を最初の回にだけ渡す。描き直した回も同じ答えにしないと、取りやめの応答が捨てた回と一緒に失われる。
-            色のドラッグの段階::取りやめた { 描画の番号, 始める前の色 }
-                if 描画の番号 == eguiの本体.cumulative_frame_nr() =>
-            {
+            色のドラッグの段階::取りやめた {
+                描画の番号,
+                始める前の色,
+            } if 描画の番号 == eguiの本体.cumulative_frame_nr() => {
                 色選択の読み方::取りやめる { 始める前の色 }
             }
             色のドラッグの段階::取りやめた { .. }
-                if !新しく押した && (放した || 前.同じ押しが続いているか(eguiの本体)) =>
+                if !新しく押した
+                    && (放した || 前.同じ押しが続いているか(eguiの本体)) =>
             {
                 色選択の読み方::変化を読まない
             }
@@ -114,9 +134,9 @@ impl 色のドラッグ {
             色のドラッグの段階::色を変えている { .. } => {
                 前.find打ち切る前の色(eguiの本体).is_some()
             }
-            色のドラッグの段階::取りやめた { 描画の番号, .. } => {
-                描画の番号 == eguiの本体.cumulative_frame_nr()
-            }
+            色のドラッグの段階::取りやめた {
+                描画の番号, ..
+            } => 描画の番号 == eguiの本体.cumulative_frame_nr(),
         })
     }
 }
