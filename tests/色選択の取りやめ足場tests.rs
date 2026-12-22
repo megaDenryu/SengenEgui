@@ -159,15 +159,16 @@ fn 色相のスライダーのドラッグを打ち切ると始める前の色�
 fn 数の欄のドラッグを打ち切ると始める前の色を発する() {
     let 画面 = 画面::開く();
     let 欄 = 画面.数の欄の位置();
-    画面.打ち切って放すと始めの色に戻る(欄, 欄 + egui::vec2(-80.0, 0.0));
+    画面.打ち切って放すと始めの色に戻る(欄, 欄 + egui::vec2(60.0, 0.0));
 }
 
 #[test]
 fn ドラッグしていないときの打ち切りは色を変えずに画面を閉じる() {
     let 画面 = 画面::開く();
     let 面 = 画面.矩形(色の面の頂点の数).unwrap_or_else(|| panic!("色の面が無い"));
-    let _ = 画面.押して動かす(面.center(), 面.center() + egui::vec2(-60.0, 40.0));
-    let _ = 画面.描く(vec![ボタンの出来事(面.center(), egui::PointerButton::Primary, false)]);
+    let 終点 = 面.center() + egui::vec2(-60.0, 40.0);
+    let _ = 画面.押して動かす(面.center(), 終点);
+    let _ = 画面.描く(vec![ボタンの出来事(終点, egui::PointerButton::Primary, false)]);
     let 確定した色 = 画面.色.get();
     assert_ne!(確定した色, 始めの色);
     assert!(画面.escape().is_empty());
