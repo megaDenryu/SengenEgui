@@ -2,8 +2,8 @@
 //! 利用する側はメインのウインドウの実行の中でしか問い合わせられないため、メインでないウインドウの分は、容器がそのウインドウを描き終えた所で控えて渡す。
 
 use super::component_id::容器の部品の識別子;
-use crate::measure::{縦横の論理画素, 論理画素の矩形};
 use crate::layer::重なりの層;
+use crate::measure::{縦横の論理画素, 論理画素の矩形};
 use crate::panel_layout::ウインドウの番号;
 
 /// 押した部品とは、この描画でマウスのボタンを押して離した部品の、見えている矩形と、押した点の組のことである。
@@ -73,9 +73,8 @@ impl メインでないウインドウの部品の様子 {
     pub(super) fn with描き終えた様子(self, eguiの本体: &egui::Context) -> Self {
         Self {
             メニューを開いているか: egui::Popup::is_any_open(eguiの本体),
-            ポインタの下でパネルがいちばん手前か: ポインタの下でパネルがいちばん手前か(
-                eguiの本体,
-            ),
+            ポインタの下でパネルがいちばん手前か:
+                ポインタの下でパネルがいちばん手前か(eguiの本体),
             押した部品:
                 押した部品::find今描いているウインドウの押した部品(eguiの本体).or(self.押した部品),
             ..self
@@ -104,11 +103,8 @@ impl メインでないウインドウの部品の様子 {
 }
 
 // @external パネルは、どのウインドウでも、egui の中央の区画の層（背景の層）へ描かれる。
-fn ポインタの下でパネルがいちばん手前か(
-    eguiの本体: &egui::Context
-) -> bool {
-    let パネルの層 =
-        重なりの層::パネルの地.egui上の層(egui::LayerId::background().id);
+fn ポインタの下でパネルがいちばん手前か(eguiの本体: &egui::Context) -> bool {
+    let パネルの層 = 重なりの層::パネルの地.egui上の層(egui::LayerId::background().id);
     eguiの本体
         .input(|入力| 入力.pointer.interact_pos())
         .and_then(|位置| eguiの本体.layer_id_at(位置))
