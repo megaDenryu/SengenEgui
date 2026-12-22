@@ -13,7 +13,9 @@ pub(super) struct 数の部品の応答<M, 数> {
 }
 
 impl<M, 数: egui::emath::Numeric> 数の部品の応答<M, 数> {
-    pub(super) fn from値が変わったときの指定(値が変わった: 値から応答を作る手続き<M, 数>) -> Self {
+    pub(super) fn from値が変わったときの指定(
+        値が変わった: 値から応答を作る手続き<M, 数>,
+    ) -> Self {
         Self {
             値が変わった,
             操作を終えた: None,
@@ -44,9 +46,14 @@ impl<M, 数: egui::emath::Numeric> 数の部品の応答<M, 数> {
         値: 数,
     ) -> Vec<M> {
         if let Some(作る) = &self.取りやめた {
-            値のドラッグの始まり::始まっていれば覚える(eguiの本体, 反応, 描く前の値.to_f64());
+            値のドラッグの始まり::始まっていれば覚える(
+                eguiの本体,
+                反応,
+                描く前の値.to_f64(),
+            );
             if 反応.drag_stopped()
-                && let Some(始まり) = 値のドラッグの始まり::find打ち切られた(eguiの本体)
+                && let Some(始まり) =
+                    値のドラッグの始まり::find打ち切られた(eguiの本体)
             {
                 return vec![作る(数::from_f64(始まり.始める前の値()))];
             }

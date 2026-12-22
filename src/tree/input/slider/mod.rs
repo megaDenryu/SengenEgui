@@ -118,7 +118,8 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
         mut self,
         始める前の値から応答を作る: impl Fn(数) -> M + 'static,
     ) -> Self {
-        self.応答の指定.set取りやめたとき(始める前の値から応答を作る);
+        self.応答の指定
+            .set取りやめたとき(始める前の値から応答を作る);
         self
     }
 }

@@ -13,9 +13,7 @@ use crate::部品の描き手の差し替え::{
 impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
     /// 数値入力を描く。部品の描き手が当たっていれば、egui の地と枠の代わりに描き手の図形を、数値入力の矩形へ描く。
     /// 描き手へは、縦の内余白・部品の高さ・横の内余白の順に問い、答えを egui の `button_padding` へ当てる（`部品の置き方::ボタンの内余白を当てる`）。
-    pub(super) fn 描画する(
-        &self, ui: &mut egui::Ui
-    ) -> 描画の結果<M> {
+    pub(super) fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
         let 場所 = 取った場所::取る(ui);
         let 置き方 = 場所.置き方(部品の種類::入力欄);
         let 結果 = self.部品を置く(ui, 置き方);

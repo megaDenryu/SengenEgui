@@ -6,8 +6,8 @@ use std::rc::Rc;
 
 use crate::style::スタイル;
 use crate::tree::input::erased::型を消した入力型;
-use crate::tree::input::数の部品の応答def::数の部品の応答;
 use crate::tree::input::入力の部品;
+use crate::tree::input::数の部品の応答def::数の部品の応答;
 use crate::tree::ノード;
 use crate::tree::読み上げの名前def::読み上げの名前;
 
@@ -95,7 +95,8 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         mut self,
         始める前の値から応答を作る: impl Fn(数) -> M + 'static,
     ) -> Self {
-        self.応答の指定.set取りやめたとき(始める前の値から応答を作る);
+        self.応答の指定
+            .set取りやめたとき(始める前の値から応答を作る);
         self
     }
 
