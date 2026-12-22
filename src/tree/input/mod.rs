@@ -35,6 +35,10 @@ mod slider;
 mod text_common;
 mod text_field;
 mod time_rows;
+#[path = "不透明な色def.rs"]
+mod 不透明な色def;
+#[path = "不透明な色の選択def.rs"]
+mod 不透明な色の選択def;
 #[path = "値のドラッグの始まりdef.rs"]
 mod 値のドラッグの始まりdef;
 #[path = "切り替えの群.rs"]
@@ -98,6 +102,8 @@ pub use time_rows::{
     時間の塊の端Kind, 時間の塊の鍵, 時間の目盛り, 時間の目盛りの不正, 時間の行に置く塊,
     時間の行の差, 時間の行の番号, 時間の行型,
 };
+pub use 不透明な色def::不透明な色;
+pub use 不透明な色の選択def::不透明な色選択型;
 pub use 値のドラッグの始まりdef::値のドラッグがこの描画で取りやめられたか;
 pub use 切り替えの群::切り替えの群型;
 pub(crate) use 前のアイコンの描画error::前のアイコンの描画Error;

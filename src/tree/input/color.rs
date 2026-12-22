@@ -2,6 +2,8 @@
 
 use std::rc::Rc;
 
+use egui::widgets::color_picker::{Alpha, color_edit_button_srgba};
+
 use super::色のドラッグdef::{色のドラッグ, 色選択の読み方};
 use crate::measure::{大きさの見積もり, 縦横の論理画素, 置ける範囲};
 use crate::tree::大きさを見積もる材料;
@@ -11,6 +13,7 @@ pub struct 色選択型<M> {
     現在の色: egui::Color32,
     新しい色から応答を作る: Box<dyn Fn(egui::Color32) -> M>,
     取りやめた: Option<Box<dyn Fn(egui::Color32) -> M>>,
+    不透明度の欄: Alpha,
 }
 
 impl<M> 色選択型<M> {
@@ -22,6 +25,7 @@ impl<M> 色選択型<M> {
             現在の色,
             新しい色から応答を作る,
             取りやめた: None,
+            不透明度の欄: Alpha::BlendOrAdditive,
         }
     }
 
@@ -34,6 +38,12 @@ impl<M> 色選択型<M> {
         始める前の色から応答を作る: impl Fn(egui::Color32) -> M + 'static,
     ) -> Self {
         self.取りやめた = Some(Box::new(始める前の色から応答を作る));
+        self
+    }
+
+    /// @contract 不透明な色を持つ色選択にだけ使う。不透明でない色に使うと、色の編集画面を開いただけで不透明度が1に変わる。
+    pub(super) fn 不透明度を出さない(mut self) -> Self {
+        self.不透明度の欄 = Alpha::Opaque;
         self
     }
 
@@ -59,7 +69,7 @@ impl<M> 色選択型<M> {
             }
             None => {
                 let mut 色 = self.現在の色;
-                let 反応 = ui.color_edit_button_srgba(&mut 色);
+                let 反応 = color_edit_button_srgba(ui, &mut 色, self.不透明度の欄);
                 if 反応.changed() {
                     発行した応答.push((self.新しい色から応答を作る)(色));
                 }
@@ -83,7 +93,7 @@ impl<M> 色選択型<M> {
             }
         };
         let mut 色 = 見せる色;
-        let 反応 = ui.color_edit_button_srgba(&mut 色);
+        let 反応 = color_edit_button_srgba(ui, &mut 色, self.不透明度の欄);
         match 読み方 {
             色選択の読み方::取りやめる { 始める前の色 } => {
                 発行した応答.push(取りやめた(始める前の色))
@@ -122,6 +132,7 @@ impl<M: 'static> 色選択型<M> {
                     Box::new(move |色| 変換(元の取りやめ(色)))
                 },
             ),
+            不透明度の欄: self.不透明度の欄,
         }
     }
 }
