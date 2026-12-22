@@ -45,7 +45,9 @@ impl<M: Clone> 高さを覚える仮想列型<M> {
         if self.項目数 == 0 {
             return;
         }
-        let 間隔 = 中身.spacing().item_spacing.y;
+        let 間隔 = self
+            .項目のあいだの空き
+            .map_or(中身.spacing().item_spacing.y, |空き| 空き.eguiへ渡す値());
         let 見込み = self.見込みの高さ.eguiへ渡す値();
         let 測り = 記憶.測る(
             見込み,
