@@ -66,7 +66,9 @@ impl<M: Clone, P: パネルの識別子> メインでないウインドウの開
         let 設定 = 作り方.作る(eguiの本体);
         let mut 操作の並び = Vec::new();
         let mut 部品の様子 =
-            メインでないウインドウの部品の様子::まだ描いていない(self.ウインドウ.番号());
+            メインでないウインドウの部品の様子::まだ描いていない(
+                self.ウインドウ.番号(),
+            );
         eguiの本体.show_viewport_immediate(識別子, 設定, |中の本体, 種類| match 種類 {
             // @external 重ねて描いたウインドウの部品は、メインのウインドウの部品なので、部品の様子を控えない。
             egui::ViewportClass::Embedded => {
