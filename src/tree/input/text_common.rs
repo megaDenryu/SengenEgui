@@ -50,6 +50,7 @@ pub(super) struct テキスト入力の共通<M> {
     現れたときに焦点を持つか: bool,
     取り消したら応答: Option<M>,
     焦点が入ったら応答: Option<M>,
+    打ちかけの装飾: Option<スタイル>,
 }
 
 impl<M> テキスト入力の共通<M> {
@@ -67,6 +68,7 @@ impl<M> テキスト入力の共通<M> {
             現れたときに焦点を持つか: false,
             取り消したら応答: None,
             焦点が入ったら応答: None,
+            打ちかけの装飾: None,
         }
     }
 
@@ -80,6 +82,10 @@ impl<M> テキスト入力の共通<M> {
 
     pub(super) fn 焦点が入ったら応答を指定する(&mut self, 応答: M) {
         self.焦点が入ったら応答 = Some(応答);
+    }
+
+    pub(super) fn 打ちかけの間の装飾を指定する(&mut self, 装飾: スタイル) {
+        self.打ちかけの装飾 = Some(装飾);
     }
 
     pub(super) fn 装飾を指定する(&mut self, 装飾: スタイル) {
@@ -234,6 +240,11 @@ impl<M> テキスト入力の共通<M> {
         文字を打つ部品の集まり::知らせる(ui.ctx(), &反応);
         let 外れた = 反応.lost_focus() || (取り出した.フォーカスを持っていた && !反応.has_focus());
         if !外れた {
+            if let Some(装飾) = self.打ちかけの装飾
+                && 下書き != self.値
+            {
+                装飾.部品の周りに枠線を描く(ui.painter(), 反応.rect, ui.visuals());
+            }
             置き場.保存する(ui, 下書き, self.値.clone(), 反応.has_focus());
             return 反応;
         }
@@ -271,6 +282,7 @@ impl<M: 'static> テキスト入力の共通<M> {
             現れたときに焦点を持つか: self.現れたときに焦点を持つか,
             取り消したら応答,
             焦点が入ったら応答,
+            打ちかけの装飾: self.打ちかけの装飾,
         }
     }
 }

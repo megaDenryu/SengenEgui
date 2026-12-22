@@ -5,9 +5,10 @@ use std::ops::RangeInclusive;
 use std::rc::Rc;
 
 use crate::measure::論理画素;
-use crate::style::calc書体の物理画素へ丸めた1行の高さ;
+use crate::style::{calc書体の物理画素へ丸めた1行の高さ, スタイル};
 use crate::theme::選ばれた項目と範囲選択の色;
 use crate::tree::input::erased::{型を消した入力型, 描画の結果};
+use crate::tree::input::数の部品の応答def::数の部品の応答;
 use crate::tree::input::入力の部品;
 use crate::tree::typing_parts::文字を打つ部品の集まり;
 use crate::tree::ノード;
@@ -18,18 +19,20 @@ use crate::部品の描き手の差し替え::{
 
 #[path = "number/大きさを見積もる.rs"]
 mod 大きさを見積もる;
+#[path = "number/打ちかけの枠.rs"]
+mod 打ちかけの枠;
 
 /// 数値入力型とは、範囲内の数をドラッグと直接入力で編集する部品の記述のことである。
 pub struct 数値入力型<M, 数: egui::emath::Numeric> {
     値: 数,
     範囲: RangeInclusive<数>,
-    新しい値から応答を作る: Box<dyn Fn(数) -> M>,
+    応答の指定: 数の部品の応答<M, 数>,
     刻み指定: Option<数>,
     前置き指定: Option<String>,
     後置き指定: Option<String>,
     小数点以下の桁数指定: Option<usize>,
-    操作を終えた値から応答を作る: Option<Box<dyn Fn(数) -> M>>,
     読み上げの名前指定: Option<読み上げの名前>,
+    打ちかけの装飾: Option<スタイル>,
 }
 
 impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
@@ -41,13 +44,15 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         Self {
             値,
             範囲,
-            新しい値から応答を作る,
+            応答の指定: 数の部品の応答::from値が変わったときの指定(
+                新しい値から応答を作る,
+            ),
             刻み指定: None,
             前置き指定: None,
             後置き指定: None,
             小数点以下の桁数指定: None,
-            操作を終えた値から応答を作る: None,
             読み上げの名前指定: None,
+            打ちかけの装飾: None,
         }
     }
 
@@ -83,7 +88,26 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         mut self,
         値から応答を作る: impl Fn(数) -> M + 'static,
     ) -> Self {
-        self.操作を終えた値から応答を作る = Some(Box::new(値から応答を作る));
+        self.応答の指定.set操作を終えたとき(値から応答を作る);
+        self
+    }
+
+    /// ドラッグを Escape で打ち切ったとき（取りやめたとき）に、ドラッグを始める前の値から作った応答を発する。
+    /// 取りやめた描画では、値が変わった応答と操作を終えた応答を発しないので、利用する側は確定と取りやめを取り違えない。
+    /// この指定が無い欄は、打ち切ったドラッグも、放したときと同じに操作を終えたものとして扱う。
+    pub fn ドラッグを取りやめたら発する(
+        mut self,
+        始める前の値から応答を作る: impl Fn(数) -> M + 'static,
+    ) -> Self {
+        self.応答の指定.set取りやめたとき(始める前の値から応答を作る);
+        self
+    }
+
+    /// 直接入力で数を打ち、まだ確定していない間（打ちかけの間）だけ、指定した装飾の枠線を欄の周りに描く。
+    /// 枠線は、欄の矩形を装飾の内余白の分だけ外へ広げた矩形に描き、場所を取らないので、欄の大きさと並びは変わらない。
+    /// 使う項目は内余白（線を引く位置）・枠線色・枠線太さ・枠線の線種・角丸・辺の枠線である。
+    pub fn 打ちかけの間の装飾(mut self, 指定: スタイル) -> Self {
+        self.打ちかけの装飾 = Some(指定);
         self
     }
 
@@ -121,7 +145,7 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         if let Some(桁数) = self.小数点以下の桁数指定 {
             部品 = 部品.fixed_decimals(桁数);
         }
-        if self.操作を終えた値から応答を作る.is_some() {
+        if self.応答の指定.確定したときだけ値を変えるか() {
             部品 = 部品.update_while_editing(false);
         }
         let 選択の色 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui);
@@ -142,17 +166,12 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         if let Some(名前) = &self.読み上げの名前指定 {
             名前.反応へ付ける(&反応, egui::WidgetType::DragValue);
         }
-        // 直接入力の編集中は、値が変わらなくても文字の変更で egui が変更の印を付けるため、値そのものも比べる。
-        let 値が変わった = 反応.changed() && 値 != self.値;
-        let mut 発行する応答: Vec<M> = 値が変わった
-            .then(|| (self.新しい値から応答を作る)(値))
-            .into_iter()
-            .collect();
-        if let Some(作る) = &self.操作を終えた値から応答を作る
-            && (反応.drag_stopped() || (値が変わった && !反応.dragged()))
-        {
-            発行する応答.push(作る(値));
+        if let Some(装飾) = self.打ちかけの装飾 {
+            打ちかけの枠::打ちかけなら枠を描く(ui, &反応, 値 != self.値, 装飾);
         }
+        let 発行する応答 = self
+            .応答の指定
+            .calc発行する応答(ui.ctx(), &反応, self.値, 値);
         描画の結果 {
             発行する応答, 反応
         }

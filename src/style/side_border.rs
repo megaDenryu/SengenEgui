@@ -153,6 +153,29 @@ impl スタイル {
         }
     }
 
+    /// 部品の矩形を内余白の分だけ外へ広げた矩形へ、このスタイルの枠線（実線か破線）と辺の線を描く。場所は取らない。
+    /// 部品の中身を描いた後に重ねて描く。
+    pub(crate) fn 部品の周りに枠線を描く(
+        &self,
+        描き手: &egui::Painter,
+        部品の矩形: egui::Rect,
+        見た目: &egui::Visuals,
+    ) {
+        let 矩形 = self
+            .内余白
+            .map_or(部品の矩形, |余白| 部品の矩形 + 余白.eguiへ渡す値());
+        let 実線か = self.枠線の線種 != Some(枠線の線種::破線);
+        if let (true, Some(色)) = (実線か, self.枠線の色を決める(見た目)) {
+            let 太さ = self.枠線太さ.unwrap_or(画素(1.0)).eguiへ渡す値();
+            let 角丸 = self.角丸.map_or(egui::CornerRadius::ZERO, |丸み| {
+                egui::CornerRadius::same(丸み.eguiへ渡す値())
+            });
+            let 線 = egui::Stroke::new(太さ, 色);
+            描き手.rect_stroke(矩形, 角丸, 線, egui::StrokeKind::Inside);
+        }
+        self.辺の線と破線の枠を描く(描き手, 矩形, 見た目);
+    }
+
     /// 折れ線を、線種に応じて実線か破線で描く。
     fn 線を描く(&self, 描き手: &egui::Painter, 点列: &[egui::Pos2], 線: egui::Stroke) {
         if self.枠線の線種 == Some(枠線の線種::破線) {

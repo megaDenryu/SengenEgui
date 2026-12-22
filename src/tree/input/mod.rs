@@ -33,6 +33,8 @@ mod scene_view;
 mod selectable;
 mod slider;
 mod text_common;
+#[path = "値のドラッグの始まりdef.rs"]
+mod 値のドラッグの始まりdef;
 mod text_field;
 mod time_rows;
 #[path = "切り替えの群.rs"]
@@ -49,6 +51,8 @@ mod 印つきの文字の見積もり;
 mod 印のアイコンのボタンの土台;
 #[path = "文字つきボタンの見積もりdef.rs"]
 mod 文字つきボタンの見積もりdef;
+#[path = "数の部品の応答def.rs"]
+mod 数の部品の応答def;
 #[path = "範囲いっぱいの見積もり.rs"]
 mod 範囲いっぱいの見積もり;
 #[path = "群の描画.rs"]
@@ -91,6 +95,7 @@ pub use time_rows::{
     時間の行の差, 時間の行の番号, 時間の行型,
 };
 pub use 切り替えの群::切り替えの群型;
+pub use 値のドラッグの始まりdef::値のドラッグがこの描画で取りやめられたか;
 pub(crate) use 前のアイコンの描画error::前のアイコンの描画Error;
 pub(crate) use 印のアイコンのボタンの土台::印のアイコンのボタンの土台を組む;
 pub(crate) use 文字つきボタンの見積もりdef::{
