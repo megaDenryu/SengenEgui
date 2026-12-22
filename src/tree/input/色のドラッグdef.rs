@@ -13,7 +13,7 @@ pub(super) struct 色のドラッグ {
 #[derive(Clone, Copy)]
 enum 色のドラッグの段階 {
     色を変えている { 始める前の色: egui::Color32 },
-    取りやめた { 描画の番号: u64 },
+    取りやめた { 描画の番号: u64, 始める前の色: egui::Color32 },
 }
 
 #[derive(Clone, Copy)]
@@ -84,7 +84,7 @@ impl 色のドラッグ {
             eguiの本体.input_mut(|入力| 入力.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
             let 描画の番号 = eguiの本体.cumulative_frame_nr();
             Self {
-                段階: 色のドラッグの段階::取りやめた { 描画の番号 },
+                段階: 色のドラッグの段階::取りやめた { 描画の番号, 始める前の色 },
                 ..前
             }
             .write(eguiの本体);
@@ -93,6 +93,12 @@ impl 色のドラッグ {
         let 新しく押した = eguiの本体.input(|入力| 入力.pointer.any_pressed());
         let 放した = eguiの本体.input(|入力| 入力.pointer.any_released());
         match 前.段階 {
+            // @external egui は同じ描画を捨てて描き直すとき、出来事を最初の回にだけ渡す。描き直した回も同じ答えにしないと、取りやめの応答が捨てた回と一緒に失われる。
+            色のドラッグの段階::取りやめた { 描画の番号, 始める前の色 }
+                if 描画の番号 == eguiの本体.cumulative_frame_nr() =>
+            {
+                色選択の読み方::取りやめる { 始める前の色 }
+            }
             色のドラッグの段階::取りやめた { .. }
                 if !新しく押した && (放した || 前.同じ押しが続いているか(eguiの本体)) =>
             {
@@ -108,7 +114,7 @@ impl 色のドラッグ {
             色のドラッグの段階::色を変えている { .. } => {
                 前.find打ち切る前の色(eguiの本体).is_some()
             }
-            色のドラッグの段階::取りやめた { 描画の番号 } => {
+            色のドラッグの段階::取りやめた { 描画の番号, .. } => {
                 描画の番号 == eguiの本体.cumulative_frame_nr()
             }
         })

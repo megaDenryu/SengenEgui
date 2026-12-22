@@ -200,3 +200,24 @@ fn 利用する側が先にescapeを消しても打ち切りを知らせて画�
     画面.色.set(始めの色);
     assert!(画面.画面が開いているか());
 }
+
+#[test]
+fn 同じ描画を描き直しても取りやめの応答が最後の回に残る() {
+    let 画面 = 画面::開く();
+    let 面 = 画面.矩形(色の面の頂点の数).unwrap_or_else(|| panic!("色の面が無い"));
+    画面.押して動かす(面.center(), 面.center() + egui::vec2(-60.0, 40.0));
+    let 入力 = egui::RawInput {
+        events: vec![キー押下(egui::Key::Escape, egui::Modifiers::NONE)],
+        ..Default::default()
+    };
+    let 回ごと = std::cell::RefCell::new(Vec::new());
+    let _ = 画面.本体.run(入力, |本体| {
+        egui::CentralPanel::default().show(本体, |ui| {
+            回ごと.borrow_mut().push(画面.木().描画して集める(ui));
+        });
+        if 回ごと.borrow().len() == 1 {
+            本体.request_discard("足場テスト");
+        }
+    });
+    assert_eq!(回ごと.into_inner(), vec![vec![応答::取りやめた(始めの色)]; 2]);
+}
