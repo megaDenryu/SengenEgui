@@ -57,6 +57,8 @@ mod 文字つきボタンの見積もりdef;
 mod 範囲いっぱいの見積もり;
 #[path = "群の描画.rs"]
 mod 群の描画;
+#[path = "色のドラッグdef.rs"]
+mod 色のドラッグdef;
 #[path = "連結したボタン.rs"]
 mod 連結したボタン;
 #[path = "選択欄の幅の指定def.rs"]
