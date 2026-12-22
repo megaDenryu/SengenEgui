@@ -97,9 +97,8 @@ impl 高さの記憶 {
         }
         let 全体の高さ = (上端 - 間隔).max(0.0);
         let 最後の番号 = self.高さlist.len().saturating_sub(1);
-        let (最初, 最初の上端) = 最初.unwrap_or_else(|| {
-            (最後の番号, 全体の高さ - self.高さ(最後の番号, 見込み))
-        });
+        let (最初, 最初の上端) =
+            最初.unwrap_or_else(|| (最後の番号, 全体の高さ - self.高さ(最後の番号, 見込み)));
         並びの測り {
             最初,
             最後: 最後.max(最初),
@@ -111,16 +110,23 @@ impl 高さの記憶 {
 
     /// 全体の高さだけを求める。測った高さが変わった後に、広げる高さを決めるために使う。
     pub(super) fn 全体の高さ(&self, 見込み: f32, 間隔: f32) -> f32 {
-        let 合計: f32 = self.高さlist.iter().map(|高さ| 高さ.unwrap_or(見込み) + 間隔).sum();
+        let 合計: f32 = self
+            .高さlist
+            .iter()
+            .map(|高さ| 高さ.unwrap_or(見込み) + 間隔)
+            .sum();
         (合計 - 間隔).max(0.0)
     }
 
     /// 測った高さを、番号の表と鍵の表の両方に覚える。覚える前の高さ(測っていなければ見込み)と違ったかを返す。
-    pub(super) fn 覚える(&mut self, 番号: usize, 鍵: u64, 高さ: f32, 見込み: f32) -> bool {
+    pub(super) fn 覚える(
+        &mut self, 番号: usize, 鍵: u64, 高さ: f32, 見込み: f32
+    ) -> bool {
         let Some(覚えている高さ) = self.高さlist.get_mut(番号) else {
             return false;
         };
-        let 違ったか = (覚えている高さ.unwrap_or(見込み) - 高さ).abs() > 高さの違いとみなさない幅;
+        let 違ったか =
+            (覚えている高さ.unwrap_or(見込み) - 高さ).abs() > 高さの違いとみなさない幅;
         *覚えている高さ = Some(高さ);
         self.鍵ごとの高さmap.insert(鍵, 高さ);
         違ったか

@@ -8,7 +8,7 @@ use std::rc::Rc;
 
 use super::super::visible_rows::見えている行の範囲;
 use super::仮想列の共通の指定;
-use crate::measure::{大きさの見積もり, 論理画素, 置ける範囲};
+use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素};
 use crate::tree::{ノード, 大きさを見積もる材料};
 
 /// 高さを覚える仮想列型とは、見えている項目だけを項目の番号から組み、項目ごとに測った高さを覚えて並べる縦のリストの記述のことである。
@@ -98,7 +98,8 @@ impl<M> 高さを覚える仮想列型<M> {
 
 impl<M: 'static> 高さを覚える仮想列型<M> {
     pub(crate) fn 写す<N: 'static>(
-        self, 応答を変換する: Rc<dyn Fn(M) -> N>
+        self,
+        応答を変換する: Rc<dyn Fn(M) -> N>,
     ) -> 高さを覚える仮想列型<N> {
         let 共通 = self.共通.写す(Rc::clone(&応答を変換する));
         let 元の項目を組む = self.項目を組む;

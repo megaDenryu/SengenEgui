@@ -69,7 +69,9 @@ impl<M> 仮想列の共通の指定<M> {
 impl<M: Clone> 仮想列の共通の指定<M> {
     /// 組んだ行の区間(半開区間)から作った応答を、発する指定があるときだけ1回積む。行が1つも見えていないときは積まない。
     pub(super) fn 見えている行を積む(
-        &self, 組んだ行: Range<usize>, 発行した応答: &mut Vec<M>
+        &self,
+        組んだ行: Range<usize>,
+        発行した応答: &mut Vec<M>,
     ) {
         let Some(作る) = &self.見えている行から応答を作る else {
             return;
@@ -83,7 +85,8 @@ impl<M: Clone> 仮想列の共通の指定<M> {
 
 impl<M: 'static> 仮想列の共通の指定<M> {
     pub(super) fn 写す<N: 'static>(
-        self, 応答を変換する: Rc<dyn Fn(M) -> N>
+        self,
+        応答を変換する: Rc<dyn Fn(M) -> N>,
     ) -> 仮想列の共通の指定<N> {
         let 見えている行から応答を作る = self.見えている行から応答を作る.map(|元の作る| {
             let 手続き: 見えている行から応答を作る手続き<N> =

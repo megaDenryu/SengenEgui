@@ -7,13 +7,13 @@
 use std::rc::Rc;
 
 use super::visible_rows::見えている行の範囲;
-use crate::measure::{大きさの見積もり, 論理画素, 置ける範囲};
+use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素};
 use crate::tree::{ノード, 大きさを見積もる材料};
 
-#[path = "virtual_list/共通の指定def.rs"]
-mod 共通の指定def;
 #[path = "virtual_list/仮想列の見積もり.rs"]
 mod 仮想列の見積もり;
+#[path = "virtual_list/共通の指定def.rs"]
+mod 共通の指定def;
 #[path = "virtual_list/高さの記憶def.rs"]
 mod 高さの記憶def;
 #[path = "virtual_list/高さを覚える仮想列def.rs"]
