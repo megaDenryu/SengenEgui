@@ -8,6 +8,9 @@ use super::viewport_window::メインでないウインドウの開き方;
 use super::window_area::{
     ウインドウの矩形の取り方, 一つのウインドウの描き方
 };
+use super::ウインドウごとの部品の様子def::{
+    入力の焦点を失ったウインドウのメニューを閉じる, 部品の様子の控え,
+};
 use super::パネルを並べる型;
 use crate::panel_layout::{ウインドウの識別子, パネルの識別子, 並べ方の変更};
 use crate::tree::container::容器;
@@ -16,6 +19,7 @@ use crate::tree::ノード;
 
 impl<M: Clone, P: パネルの識別子> パネルを並べる型<M, P> {
     fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
+        入力の焦点を失ったウインドウのメニューを閉じる(ui.ctx());
         let mut 発行する応答 = Vec::new();
         let 部品 = 容器の部品の識別子::from容器の識別子(&self.識別子);
         let 部品の識別子 = 部品.eguiの識別子();
@@ -36,6 +40,7 @@ impl<M: Clone, P: パネルの識別子> パネルを並べる型<M, P> {
             部品の識別子,
             &self.並べ方,
         );
+        let mut 部品の様子list = Vec::new();
         for ウインドウ in self.並べ方.メインでないウインドウ() {
             let 開き方 = メインでないウインドウの開き方 {
                 部品,
@@ -46,9 +51,13 @@ impl<M: Clone, P: パネルの識別子> パネルを並べる型<M, P> {
                 帯の指定: self.タブの帯の指定.clone(),
                 重なり: self.重なり,
                 描き手: self.枠の描き手.as_ref(),
+                重ねる物list: &self.メインでないウインドウへ重ねる物list,
             };
-            操作の並び.extend(開き方.開く(ui.ctx(), &mut 発行する応答));
+            let 結果 = 開き方.開く(ui.ctx(), &mut 発行する応答);
+            操作の並び.extend(結果.操作の並び);
+            部品の様子list.push(結果.部品の様子);
         }
+        部品の様子の控え::一時記憶へ置く(ui.ctx(), 部品, 部品の様子list);
         let 変更の並び = 並べ方の変更::from操作を順に当てる(&self.並べ方, 操作の並び);
         発行する応答.extend(変更の並び.into_iter().map(&self.変更から応答を作る));
         描画の結果 {
