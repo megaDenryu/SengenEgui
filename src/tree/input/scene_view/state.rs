@@ -42,11 +42,12 @@ impl シーンビューの欄の様子 {
     ) -> Self {
         // @external egui の `hovered` は、同じ重なりの層の部品が上にあると偽になる。`contains_pointer` は、同じ層の部品が上にあっても真で、
         // 別の層（浮きウィンドウ・メニュー・モーダル）に覆われると偽になる。無効にした部品でも真になるため、`enabled` も見る。
-        let ホイールを受け取る = 反応.is_pointer_button_down_on()
-            || (反応.enabled() && 反応.contains_pointer());
+        let ホイールを受け取る =
+            反応.is_pointer_button_down_on() || (反応.enabled() && 反応.contains_pointer());
         Self {
             矩形,
-            ポインタ: シーンビューの欄とポインタの関係::eguiの反応から読む(反応),
+            ポインタ:
+                シーンビューの欄とポインタの関係::eguiの反応から読む(反応),
             ホイールを受け取る,
             キーを受け取る: 反応.has_focus(),
         }
