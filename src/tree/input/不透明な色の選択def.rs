@@ -3,6 +3,7 @@
 
 use super::color::色選択型;
 use super::不透明な色def::不透明な色;
+use super::入力の部品;
 use crate::tree::ノード;
 
 /// 不透明な色選択型とは、不透明度を持たない色を編集する部品の記述のことである。
@@ -39,8 +40,14 @@ impl<M: 'static> 不透明な色選択型<M> {
     }
 }
 
-impl<M> From<不透明な色選択型<M>> for ノード<M> {
+impl<M> From<不透明な色選択型<M>> for 入力の部品<M> {
     fn from(値: 不透明な色選択型<M>) -> Self {
         値.色選択.into()
+    }
+}
+
+impl<M> From<不透明な色選択型<M>> for ノード<M> {
+    fn from(値: 不透明な色選択型<M>) -> Self {
+        Self::入力(値.into())
     }
 }
