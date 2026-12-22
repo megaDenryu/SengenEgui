@@ -4,6 +4,7 @@
 
 use std::rc::Rc;
 
+use super::メニューの開く場所def::メニューの開く場所Kind;
 use super::メニューを開くボタンを描く::{
     メニューの印, メニューを開くボタンを描く
 };
@@ -49,13 +50,22 @@ impl<M: 'static> メニューバー型<M> {
 pub struct メニュー型<M> {
     表示文字列: String,
     子一覧: Vec<ノード<M>>,
+    開く場所: メニューの開く場所Kind,
 }
 
 impl<M> メニュー型<M> {
     pub(crate) fn 新規(表示文字列: String, 子一覧: Vec<ノード<M>>) -> Self {
         Self {
-            表示文字列, 子一覧
+            表示文字列,
+            子一覧,
+            開く場所: メニューの開く場所Kind::default(),
         }
+    }
+
+    /// 開いた一覧を出す場所の望みを指定する。指定しなければボタンの下である。
+    pub fn with開く場所(mut self, 開く場所: メニューの開く場所Kind) -> Self {
+        self.開く場所 = 開く場所;
+        self
     }
 }
 
@@ -67,6 +77,7 @@ impl<M: Clone> メニュー型<M> {
     ) -> egui::Response {
         メニューを開くボタンを描く(
             メニューの印::文字(self.表示文字列.as_str()),
+            self.開く場所,
             &self.子一覧,
             ui,
             発行した応答,
@@ -81,6 +92,7 @@ impl<M: 'static> メニュー型<M> {
     ) -> メニュー型<N> {
         メニュー型 {
             表示文字列: self.表示文字列,
+            開く場所: self.開く場所,
             子一覧: crate::tree::map::子一覧を写す(self.子一覧, &応答を変換する),
         }
     }

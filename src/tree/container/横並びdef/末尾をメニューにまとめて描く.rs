@@ -7,6 +7,7 @@ use super::super::メニューを開くボタンを描く::{
     メニューの印, メニューを開くボタンを描く,
 };
 use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素, 長さの上限};
+use crate::tree::container::メニューの開く場所def::メニューの開く場所Kind;
 use crate::tree::container::並べた長さdef::並べた長さ;
 use crate::tree::container::並べる容器の中の子def::{
     並べる容器の中の子の見積もり, 子を置く向き,
@@ -46,6 +47,7 @@ pub(super) fn 末尾をメニューにまとめて描く<M: Clone>(
                 メニューの印::文字(まとめたメニューの文字),
                 メニューの印::アイコン,
             ),
+            メニューの開く場所Kind::ボタンの下,
             まとめる子,
             ui,
             発行した応答,
