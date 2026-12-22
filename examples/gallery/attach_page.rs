@@ -7,9 +7,9 @@ use sengen_egui::{
 
 use crate::state::{応答, 状態};
 use crate::styles;
+use crate::見える所へ動かす見本;
 use crate::見本の部品の描き手;
 use crate::部品の見た目の固定の見本;
-use crate::見える所へ動かす見本;
 
 const 運べるもの一覧: [&str; 3] = ["林檎", "蜜柑", "葡萄"];
 

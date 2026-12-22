@@ -34,14 +34,14 @@ mod state;
 mod style_section;
 mod styles;
 mod time_rows_section;
+#[path = "見える所へ動かす見本.rs"]
+mod 見える所へ動かす見本;
 #[path = "見本の時間の行.rs"]
 mod 見本の時間の行;
 #[path = "見本の部品の描き手.rs"]
 mod 見本の部品の描き手;
 #[path = "部品の見た目の固定の見本.rs"]
 mod 部品の見た目の固定の見本;
-#[path = "見える所へ動かす見本.rs"]
-mod 見える所へ動かす見本;
 
 use eframe::egui;
 use sengen_egui::{拡大縮小の仕方, 日本語フォントの候補};

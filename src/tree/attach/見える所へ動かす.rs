@@ -68,10 +68,7 @@ impl<M: Clone> 見える所へ動かす型<M> {
     ) -> egui::Response {
         let 反応 = self.子.描画する(ui, 発行した応答);
         // @external 大きさを測るだけの回と見えない Ui では位置が定まらない。空のノードは親の反応を返すので、その矩形へは動かさない。
-        if ui.is_visible()
-            && !ui.is_sizing_pass()
-            && 反応.id != ui.unique_id()
-            && self.合図.take()
+        if ui.is_visible() && !ui.is_sizing_pass() && 反応.id != ui.unique_id() && self.合図.take()
         {
             反応.scroll_to_me(None);
         }
