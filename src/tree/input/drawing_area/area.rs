@@ -71,8 +71,8 @@ impl<M: Clone> 二次元の描画の欄型<M> {
         ui.advance_cursor_after_rect(矩形);
         // @external egui の `contains_pointer` は、同じ重なりの層の部品が欄の上にあっても真である。`hovered` と `is_pointer_button_down_on` は、
         // egui がポインタの持ち主にした部品で真になる。欄の上に重ねた部品がポインタを受ける所では、欄の入力にしない。
-        let ポインタが欄へ向かっている = 反応.contains_pointer()
-            && (反応.hovered() || 反応.is_pointer_button_down_on());
+        let ポインタが欄へ向かっている =
+            反応.contains_pointer() && (反応.hovered() || 反応.is_pointer_button_down_on());
         let 置き場 = 欄の置き場::生成する(
             欄の座標の写し::生成する(self.視点, 矩形.min),
             入力を受ける矩形,
