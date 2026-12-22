@@ -60,10 +60,9 @@ impl<M: Clone> シーンビューの欄型<M> {
         let 反応 = ui.interact(入力を受ける矩形, 識別, egui::Sense::click_and_drag());
         ui.advance_cursor_after_rect(矩形);
         Self::キーの入力の行き先を決める(ui, &反応);
-        let 様子 = シーンビューの欄の様子::生成する(
+        let 様子 = シーンビューの欄の様子::eguiの反応から読む(
             論理画素の矩形::eguiの矩形から作る(矩形),
-            シーンビューの欄とポインタの関係::eguiの反応から読む(&反応),
-            反応.has_focus(),
+            &反応,
         );
         発行した応答.push((self.様子から応答を作る)(様子));
         反応
