@@ -10,10 +10,10 @@ mod drop_zone_look;
 mod pressable;
 mod record_rect;
 mod tooltip;
-#[path = "見える所へ動かす.rs"]
-mod 見える所へ動かす;
 #[path = "つかんで運べるdef.rs"]
 mod つかんで運べるdef;
+#[path = "見える所へ動かす.rs"]
+mod 見える所へ動かす;
 #[path = "部品の描き手を当てる.rs"]
 mod 部品の描き手を当てる;
 #[path = "部品の見た目を固定する.rs"]
