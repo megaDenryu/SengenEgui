@@ -11,6 +11,7 @@ use crate::tree::container::並べた長さdef::並べた長さ;
 use crate::tree::container::並べる容器の中の子def::{
     並べる容器の中の子の見積もり, 子を置く向き,
 };
+use crate::tree::container::メニューの開く場所def::メニューの開く場所Kind;
 use crate::tree::container::並べる軸def::並べる軸;
 use crate::tree::container::末尾をまとめる詰め込みdef::末尾をまとめる詰め込み;
 use crate::tree::container::置き終えた位置def::置き終えた位置;
@@ -46,6 +47,7 @@ pub(super) fn 末尾をメニューにまとめて描く<M: Clone>(
                 メニューの印::文字(まとめたメニューの文字),
                 メニューの印::アイコン,
             ),
+            メニューの開く場所Kind::ボタンの下,
             まとめる子,
             ui,
             発行した応答,

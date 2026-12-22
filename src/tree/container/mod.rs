@@ -29,8 +29,12 @@ mod window;
 mod wrapping;
 #[path = "ウィンドウの開く場所def.rs"]
 mod ウィンドウの開く場所def;
+#[path = "メニューの開く場所def.rs"]
+mod メニューの開く場所def;
 #[path = "メニューを開くボタンを描く.rs"]
 mod メニューを開くボタンを描く;
+#[path = "区画の横へ開くメニューのボタンを描く.rs"]
+mod 区画の横へ開くメニューのボタンを描く;
 #[path = "並べた長さdef.rs"]
 mod 並べた長さdef;
 #[path = "並べる容器の中の子def.rs"]
@@ -74,6 +78,7 @@ pub use fixed_area::大きさを決めた領域型;
 pub use grid::格子型;
 pub use layout::積む向き;
 pub use menu::{メニューバー型, メニュー型};
+pub use メニューの開く場所def::メニューの開く場所Kind;
 pub use modal::モーダル型;
 pub use overlay::{
     ポインタが止まると隠す指定, ポインタが止まると隠す組, 重ねる位置, 重ね型
