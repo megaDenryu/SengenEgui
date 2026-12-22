@@ -41,13 +41,9 @@ impl<'a> 部品を描く材料<'a> {
     }
 
     #[must_use]
-    pub(crate) fn with見出しの文字の下に空けた高さ(
-        self,
-        高さ: Option<論理画素>,
-    ) -> Self {
+    pub(crate) fn with見出しの文字の下に空けた高さ(self, 高さ: Option<論理画素>) -> Self {
         Self {
-            見出しの文字の下に空けた高さ: 高さ,
-            ..self
+            見出しの文字の下に空けた高さ: 高さ, ..self
         }
     }
 
