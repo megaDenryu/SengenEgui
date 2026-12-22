@@ -16,18 +16,16 @@ use std::rc::Rc;
 use crate::measure::論理画素;
 use crate::tree::input::erased::型を消した入力型;
 use crate::tree::input::入力の部品;
+use crate::tree::input::数の部品の応答def::数の部品の応答;
 use crate::tree::ノード;
 pub use orientation::スライダーの向き;
 use track::軌道の幅;
-
-type 値から応答を作る手続き<M, 数> = Box<dyn Fn(数) -> M>;
 
 /// スライダー型とは、範囲内の数をつまみで編集する部品の記述のことである。
 pub struct スライダー型<M, 数: egui::emath::Numeric> {
     値: 数,
     範囲: RangeInclusive<数>,
-    新しい値から応答を作る: 値から応答を作る手続き<M, 数>,
-    操作を終えた値から応答を作る: Option<値から応答を作る手続き<M, 数>>,
+    応答の指定: 数の部品の応答<M, 数>,
     添える文字: Option<String>,
     軌道の幅: 軌道の幅,
     向き: スライダーの向き,
@@ -40,13 +38,14 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
     pub(crate) fn 新規(
         値: 数,
         範囲: RangeInclusive<数>,
-        新しい値から応答を作る: 値から応答を作る手続き<M, 数>,
+        新しい値から応答を作る: Box<dyn Fn(数) -> M>,
     ) -> Self {
         Self {
             値,
             範囲,
-            新しい値から応答を作る,
-            操作を終えた値から応答を作る: None,
+            応答の指定: 数の部品の応答::from値が変わったときの指定(
+                新しい値から応答を作る,
+            ),
             添える文字: None,
             軌道の幅: 軌道の幅::既定,
             向き: スライダーの向き::横,
@@ -108,7 +107,19 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
         mut self,
         値から応答を作る: impl Fn(数) -> M + 'static,
     ) -> Self {
-        self.操作を終えた値から応答を作る = Some(Box::new(値から応答を作る));
+        self.応答の指定.set操作を終えたとき(値から応答を作る);
+        self
+    }
+
+    /// つまみか数値の欄のドラッグを Escape で打ち切ったとき（取りやめたとき）に、ドラッグを始める前の値から作った応答を発する。
+    /// 取りやめた描画では、値が変わった応答と操作を終えた応答を発しないので、利用する側は確定と取りやめを取り違えない。
+    /// この指定が無いつまみは、打ち切ったドラッグも、放したときと同じに操作を終えたものとして扱う。
+    pub fn ドラッグを取りやめたら発する(
+        mut self,
+        始める前の値から応答を作る: impl Fn(数) -> M + 'static,
+    ) -> Self {
+        self.応答の指定
+            .set取りやめたとき(始める前の値から応答を作る);
         self
     }
 }

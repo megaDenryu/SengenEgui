@@ -35,6 +35,8 @@ mod slider;
 mod text_common;
 mod text_field;
 mod time_rows;
+#[path = "値のドラッグの始まりdef.rs"]
+mod 値のドラッグの始まりdef;
 #[path = "切り替えの群.rs"]
 mod 切り替えの群;
 #[path = "前のアイコンの描画error.rs"]
@@ -47,6 +49,8 @@ mod 前のアイコン付きの文字def;
 mod 印つきの文字の見積もり;
 #[path = "印のアイコンのボタンの土台.rs"]
 mod 印のアイコンのボタンの土台;
+#[path = "数の部品の応答def.rs"]
+mod 数の部品の応答def;
 #[path = "文字つきボタンの見積もりdef.rs"]
 mod 文字つきボタンの見積もりdef;
 #[path = "範囲いっぱいの見積もり.rs"]
@@ -92,6 +96,7 @@ pub use time_rows::{
     時間の塊の端Kind, 時間の塊の鍵, 時間の目盛り, 時間の目盛りの不正, 時間の行に置く塊,
     時間の行の差, 時間の行の番号, 時間の行型,
 };
+pub use 値のドラッグの始まりdef::値のドラッグがこの描画で取りやめられたか;
 pub use 切り替えの群::切り替えの群型;
 pub(crate) use 前のアイコンの描画error::前のアイコンの描画Error;
 pub(crate) use 印のアイコンのボタンの土台::印のアイコンのボタンの土台を組む;
