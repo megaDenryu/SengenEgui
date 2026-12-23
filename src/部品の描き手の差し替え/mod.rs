@@ -21,6 +21,8 @@ mod 図形の場所def;
 mod 固定中の見た目の状態def;
 #[path = "指定された面def.rs"]
 mod 指定された面def;
+#[path = "描かれた文字def.rs"]
+mod 描かれた文字def;
 #[path = "群の項目def.rs"]
 mod 群の項目def;
 #[path = "行のボタンの高さ.rs"]
@@ -54,6 +56,7 @@ pub(crate) use 固定中の見た目の状態def::{
     固定中の状態の一時切り替え, 固定中の見た目の状態,
 };
 pub use 指定された面def::指定された面;
+pub(crate) use 描かれた文字def::描かれた文字;
 pub use 群の項目def::群の項目;
 pub(crate) use 行のボタンの高さ::calc行のボタンの高さ;
 pub(crate) use 見た目の表を固定中の状態へ入れ替え直す::見た目の表を固定中の状態へ入れ替え直す;

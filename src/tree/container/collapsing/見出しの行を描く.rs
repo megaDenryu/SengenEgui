@@ -15,7 +15,9 @@ use super::見出しの見た目def::見出しの見た目;
 use crate::measure::論理画素;
 use crate::tree::display::icon::一辺の大きさ;
 use crate::tree::区画の測り方list::区画の測り方List;
-use crate::部品の描き手の差し替え::{取った場所, 見出しの行の矩形};
+use crate::部品の描き手の差し替え::{
+    取った場所, 描かれた文字, 見出しの行の矩形
+};
 
 impl 見出しの見た目 {
     /// 見出しの1行を置いて描き、1行の反応と見出しの行の矩形と開閉の状態を返す。描き手が当たっているとき、地は塗らない（地は描き手が描く）。
@@ -59,20 +61,25 @@ impl 見出しの見た目 {
                 中身.組版.text(),
             )
         });
+        let mut 描いた文字の色 = None;
         if ui.is_rect_visible(行の矩形) {
             if !場所.任せるか() {
                 self.地を塗る(ui, &反応);
             }
             let 開き具合 = 状態.openness(ui.ctx());
-            if let Some(不正) =
-                self.中身を描く(ui, &反応, 中身の矩形, 文字の矩形, &中身, 開き具合)
-            {
+            let (不正, 色) =
+                self.中身を描く(ui, &反応, 中身の矩形, 文字の矩形, &中身, 開き具合);
+            描いた文字の色 = Some(色.gamma_multiply(ui.painter().opacity()));
+            if let Some(不正) = 不正 {
                 反応 = 反応.on_hover_text(不正.to_string());
             }
         }
         let 矩形 = 見出しの行の矩形 {
             行: 行の矩形,
-            文字: 文字の矩形,
+            文字: 描かれた文字 {
+                矩形: 文字の矩形,
+                色: 描いた文字の色,
+            },
             文字の下に空けた高さ,
         };
         (反応, 矩形, 状態)
