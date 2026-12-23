@@ -25,6 +25,7 @@ pub(crate) fn 文字だけのボタンを見積もる(
         小さいか: false,
         枠なしか: false,
         前のアイコン: None,
+        前のアイコンの一辺指定: None,
         折り返し方: 文字の折り返し方Kind::折り返さない,
         描き手へ問うか: false,
     }
@@ -45,6 +46,7 @@ pub(crate) fn メニューを開く文字のボタンを見積もる(
         小さいか: false,
         枠なしか: false,
         前のアイコン: None,
+        前のアイコンの一辺指定: None,
         折り返し方: 文字の折り返し方Kind::外のUiの折り返し方に従う,
         描き手へ問うか: false,
     }
@@ -64,6 +66,7 @@ pub(crate) fn アイコンだけのボタンを見積もる(
         小さいか: false,
         枠なしか: false,
         前のアイコン: Some(*アイコン),
+        前のアイコンの一辺指定: None,
         折り返し方: 文字の折り返し方Kind::折り返さない,
         描き手へ問うか: false,
     }
@@ -79,6 +82,7 @@ pub(super) struct 文字つきボタン<'a> {
     pub(super) 小さいか: bool,
     pub(super) 枠なしか: bool,
     pub(super) 前のアイコン: Option<アイコン>,
+    pub(super) 前のアイコンの一辺指定: Option<論理画素>,
     pub(super) 折り返し方: 文字の折り返し方Kind,
     pub(super) 描き手へ問うか: bool,
 }
@@ -130,7 +134,9 @@ impl 文字つきボタン<'_> {
         let Some(アイコンの値) = &self.前のアイコン else {
             return (None, Some(self.文字));
         };
-        let 一辺 = 見積もりの一辺の大きさ(材料, self.装飾);
+        let 一辺 = self
+            .前のアイコンの一辺指定
+            .unwrap_or_else(|| 見積もりの一辺の大きさ(材料, self.装飾));
         let 画像の大きさ = 材料
             .アイコンの計測()
             .アイコンの寸法を求める(アイコンの値, 一辺)

@@ -17,6 +17,7 @@ pub(super) struct ボタンの見た目 {
     pub(super) 小さい指定: bool,
     pub(super) 枠なし指定: bool,
     pub(super) 前のアイコン: Option<アイコン>,
+    pub(super) 前のアイコンの一辺指定: Option<論理画素>,
     pub(super) 強調色の上: bool,
     pub(super) 折り返し方: 文字の折り返し方Kind,
     pub(super) アイコンの説明: Option<String>, // アイコンだけのボタンが必ず持つ説明。文字つきのボタンは持たない
@@ -32,6 +33,7 @@ impl ボタンの見た目 {
             小さい指定: false,
             枠なし指定: false,
             前のアイコン: None,
+            前のアイコンの一辺指定: None,
             強調色の上: false,
             折り返し方: 文字の折り返し方Kind::折り返さない,
             アイコンの説明: None,
@@ -43,6 +45,7 @@ impl ボタンの見た目 {
         前のアイコン付きの文字 {
             表示文字列: &self.表示文字列,
             前のアイコン: self.前のアイコン,
+            前のアイコンの一辺指定: self.前のアイコンの一辺指定,
             説明: self.アイコンの説明.as_deref(),
         }
     }
