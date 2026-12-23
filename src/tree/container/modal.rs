@@ -8,8 +8,11 @@
 
 use std::rc::Rc;
 
+#[path = "modal/出した回def.rs"]
+mod 出した回def;
 #[path = "modal/題の行def.rs"]
 mod 題の行def;
+pub use 出した回def::このウインドウにこの描画でモーダルを出したか;
 
 use super::浮かぶ物置き場::浮かぶ物を置ける領域;
 use crate::icon::アイコン;
@@ -17,6 +20,7 @@ use crate::layer::重なりの層;
 use crate::measure::論理画素;
 use crate::tree::{ノード, 子を順に描画する};
 use crate::部品の描き手の差し替え::{ダイアログの描き手, 描かれた文字};
+use 出した回def::モーダルを出した回;
 use 題の行def::{モーダルの題の行, 空けた題の行};
 
 /// モーダル型とは、画面を覆って操作を独占する区画の記述のことである。
@@ -93,6 +97,7 @@ impl<M: Clone> モーダル型<M> {
         if !self.開いている {
             return ui.response();
         }
+        モーダルを出した回::書き留める(ui.ctx());
         let ダイアログ =
             ダイアログの描き手::読む(ui, egui::Frame::popup(&ui.ctx().style()));
         let 識別子 = egui::Id::new(&self.識別子);
@@ -193,7 +198,7 @@ impl<M: Clone> モーダル型<M> {
     }
 }
 
-// 題の行の高さに、空けた場所の後に egui が足す部品の間を加えた高さ。題の行が無ければ0である。
+// @external egui は空けた場所の後に部品の間を足すので、その分も加える。題の行が無ければ0である。
 fn 題の行と間の高さ(内側: &egui::Ui, 題の行の高さ: f32) -> f32 {
     if 題の行の高さ > 0.0 {
         題の行の高さ + 内側.spacing().item_spacing.y
@@ -202,7 +207,7 @@ fn 題の行と間の高さ(内側: &egui::Ui, 題の行の高さ: f32) -> f32 {
     }
 }
 
-// モーダルの本体の面。egui の既定の面から、置き場所だけを、画面の中央から引数で指定した中央の点へ替える。
+// @coupled egui の `Modal` の既定の面から置き場所だけを替える。egui を上げるときは、既定の面の指定と突き合わせる。
 fn 領域の中央に置く面(識別子: egui::Id, 中央: egui::Pos2) -> egui::Area {
     egui::Area::new(識別子)
         .kind(egui::UiKind::Modal)

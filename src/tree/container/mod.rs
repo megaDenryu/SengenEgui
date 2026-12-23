@@ -79,7 +79,9 @@ pub use fixed_area::大きさを決めた領域型;
 pub use grid::格子型;
 pub use layout::積む向き;
 pub use menu::{メニューバー型, メニュー型};
-pub use modal::モーダル型;
+pub use modal::{
+    このウインドウにこの描画でモーダルを出したか, モーダル型
+};
 pub use overlay::{
     ポインタが止まると隠す指定, ポインタが止まると隠す組, 重ねる位置, 重ね型
 };
