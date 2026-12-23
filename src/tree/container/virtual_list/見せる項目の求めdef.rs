@@ -23,6 +23,7 @@ impl 見せる項目の求め {
 
     /// 項目を描いて高さを測った後に、今の位置へスクロールを求めるか、合図を使い切る。
     pub(super) fn apply(&self, 中身: &mut egui::Ui, 領域: egui::Rect, 位置: 求めた項目の位置) {
+        println!("前 apply {領域:?} {位置:?} 見える {} 測る回 {} clip {:?}", 中身.is_visible(), 中身.is_sizing_pass(), 中身.clip_rect());
         // @external 大きさを測るだけの回と見えない Ui では位置が定まらないので、求めを残す。
         if !中身.is_visible() || 中身.is_sizing_pass() {
             return;

@@ -69,8 +69,11 @@ fn 確かめる(高さが違うか: bool, 狙い: usize) {
         move || 一覧(Some((狙い, 合図.clone())), Rc::clone(&組んだ数), 高さが違うか)
     };
     let mut 出力 = 回す(&本体, vec![], &木).1;
-    for _ in 0..10 {
-        出力 = 回す(&本体, vec![], &木).1;
+    for 回 in 0..10 {
+        let 前 = 組んだ数.get();
+        let (範囲, 次) = 回す(&本体, vec![], &木);
+        出力 = 次;
+        println!("前 回{回} 範囲 {範囲:?} 組んだ {} 合図 {合図:?} 時刻 {}", 組んだ数.get() - 前, 本体.input(|i| i.time));
     }
     assert_eq!(
         common::output::見えている文字の数(&出力, &format!("行{狙い}")),
