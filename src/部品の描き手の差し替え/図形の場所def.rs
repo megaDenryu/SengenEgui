@@ -1,5 +1,6 @@
 //! 図形の場所。描く層へ `Shape::Noop` を足して順を取っておき、後から図形を入れる。
 
+use super::描かれた文字def::描かれた文字;
 use crate::eguiの図形;
 
 /// 図形の場所とは、描く層の中で、後から図形を入れるために取っておいた、描く順の位置のことである。
@@ -25,32 +26,60 @@ impl 図形の場所 {
         self.筆.set(self.順, eguiの図形::Vec(図形list));
     }
 
-    /// 場所を取った（予約した）後に同じ層へ描かれた図形のうち、中身が空でない最初の文字列の図形を探し、その矩形を返す。
+    /// 場所を取った（予約した）後に同じ層へ描かれた図形のうち、中身が空でない最初の文字列の図形を探し、その矩形と色を返す。
     /// egui が部品の文字を置いた後に呼ぶ。矩形は、egui が置いた文字の行の外接矩形である（文字の配置の矩形を、文字の図形の位置の分だけ平行移動したもの）。
+    /// 色は、その文字の最初の字を egui が画面に出す色である（`実際に出る文字の色`）。
     /// 中身が空の文字の図形は、文字入力が空のときに egui が追加するものであり、探す対象にしない。
-    pub(crate) fn find予約後に描かれた最初の文字列の矩形(
+    pub(crate) fn find予約後に描かれた最初の文字列(
         &self,
-    ) -> Option<egui::Rect> {
+    ) -> Option<描かれた文字> {
         self.筆.ctx().graphics(|描画層map| {
             描画層map
                 .get(self.筆.layer_id())?
                 .all_entries()
                 .skip(self.順.0 + 1)
                 .find_map(|切り抜き範囲つきの図形| {
-                    find図形の中の最初の文字列の矩形(&切り抜き範囲つきの図形.shape)
+                    find図形の中の最初の文字列(&切り抜き範囲つきの図形.shape)
                 })
         })
     }
 }
 
-fn find図形の中の最初の文字列の矩形(図形: &eguiの図形) -> Option<egui::Rect> {
+fn find図形の中の最初の文字列(図形: &eguiの図形) -> Option<描かれた文字> {
     match 図形 {
         eguiの図形::Text(文字) if !文字.galley.text().is_empty() => {
-            Some(文字.galley.rect.translate(文字.pos.to_vec2()))
+            Some(描かれた文字 {
+                矩形: 文字.galley.rect.translate(文字.pos.to_vec2()),
+                色: 実際に出る文字の色(文字),
+            })
         }
         eguiの図形::Vec(図形list) => {
-            図形list.iter().find_map(find図形の中の最初の文字列の矩形)
+            図形list.iter().find_map(find図形の中の最初の文字列)
         }
         _ => None,
     }
+}
+
+/// 文字の図形の、最初の字が画面に出る色。egui の描画は、`override_text_color` があればそれを字の頂点の色に使い、
+/// 無ければ字の頂点の色を使い、その色が未指定の印（`Color32::PLACEHOLDER`）なら `fallback_color` を使う。
+/// 字の頂点を持たない（空白だけの）文字は `None` である。不透明度（`opacity_factor`）は掛けない。
+fn 実際に出る文字の色(文字: &egui::epaint::TextShape) -> Option<egui::Color32> {
+    let 字の頂点の範囲を持つ行 = 文字
+        .galley
+        .rows
+        .iter()
+        .find(|行| !行.row.visuals.glyph_vertex_range.is_empty())?;
+    let 字の頂点 = 字の頂点の範囲を持つ行
+        .row
+        .visuals
+        .mesh
+        .vertices
+        .get(字の頂点の範囲を持つ行.row.visuals.glyph_vertex_range.start)?;
+    Some(match 文字.override_text_color {
+        Some(上書きの色) => 上書きの色,
+        None if 字の頂点.color == egui::Color32::PLACEHOLDER => {
+            文字.fallback_color
+        }
+        None => 字の頂点.color,
+    })
 }

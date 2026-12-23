@@ -21,6 +21,8 @@ mod 図形の場所def;
 mod 固定中の見た目の状態def;
 #[path = "指定された面def.rs"]
 mod 指定された面def;
+#[path = "描かれた文字def.rs"]
+mod 描かれた文字def;
 #[path = "群の項目def.rs"]
 mod 群の項目def;
 #[path = "行のボタンの高さ.rs"]
@@ -49,6 +51,7 @@ mod 面を消す;
 pub(crate) use ダイアログの描き手def::ダイアログの描き手;
 pub(crate) use テキスト入力の縦の材料def::テキスト入力の縦の材料;
 pub(crate) use 取った場所def::取った場所;
+pub(crate) use 描かれた文字def::描かれた文字;
 pub(crate) use 図形の場所def::図形の場所;
 pub(crate) use 固定中の見た目の状態def::{
     固定中の状態の一時切り替え, 固定中の見た目の状態,

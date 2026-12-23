@@ -245,7 +245,7 @@ impl<M> テキスト入力の共通<M> {
             {
                 装飾.部品の周りに枠線を描く(ui.painter(), 反応.rect, ui.visuals());
             }
-            置き場.保存する(ui, 下書き, self.値.clone(), 反応.has_focus());
+            置き場.編集中なら保存する(ui, 下書き, self.値.clone(), 反応.has_focus());
             return 反応;
         }
         置き場.捨てる(ui);
