@@ -32,6 +32,7 @@ pub use pressable::押せる領域型;
 pub use record_rect::{矩形を記録する型, 部品の矩形の記録};
 pub use tooltip::説明型;
 pub use つかんで運べるdef::つかんで運べる型;
+pub(crate) use 見える所へ動かす::求めた項目の位置;
 pub use 見える所へ動かす::{見える所へ動かす合図, 見える所へ動かす型};
 pub use 部品の描き手を当てる::部品の描き手を当てる型;
 pub use 部品の見た目を固定する::部品の見た目を固定する型;
