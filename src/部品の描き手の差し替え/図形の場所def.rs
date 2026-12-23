@@ -60,7 +60,7 @@ fn find図形の中の最初の文字列(図形: &eguiの図形) -> Option<描�
 
 /// 文字の図形の、最初の字が画面に出る色。egui の描画は、`override_text_color` があればそれを字の頂点の色に使い、
 /// 無ければ字の頂点の色を使い、その色が未指定の印（`Color32::PLACEHOLDER`）なら `fallback_color` を使う。
-/// 字の頂点を持たない（空白だけの）文字は `None` である。不透明度（`opacity_factor`）は掛けない。
+/// 字の頂点を持たない（空白だけの）文字は `None` である。図形は、描き先へ積まれた時点で、使えない部品の薄めが色へ書き込まれているので、ここで読む色は薄めた後の値である。`opacity_factor` は egui が使わない。
 fn 実際に出る文字の色(文字: &egui::epaint::TextShape) -> Option<egui::Color32> {
     let 字の頂点の範囲を持つ行 = 文字
         .galley

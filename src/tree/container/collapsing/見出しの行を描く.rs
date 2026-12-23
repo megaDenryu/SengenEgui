@@ -69,7 +69,7 @@ impl 見出しの見た目 {
             let 開き具合 = 状態.openness(ui.ctx());
             let (不正, 色) =
                 self.中身を描く(ui, &反応, 中身の矩形, 文字の矩形, &中身, 開き具合);
-            描いた文字の色 = Some(色);
+            描いた文字の色 = Some(色.gamma_multiply(ui.painter().opacity()));
             if let Some(不正) = 不正 {
                 反応 = 反応.on_hover_text(不正.to_string());
             }

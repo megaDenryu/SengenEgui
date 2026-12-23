@@ -4,7 +4,7 @@ use crate::measure::論理画素の矩形;
 
 /// 描かれた文字とは、部品の文字を egui が実際に置いた矩形と、その文字の最初の字が画面に出る色の組のことである。
 /// 色は、字の形の区分の色・`override_text_color`・`fallback_color` のうち、egui が実際に使う1つである。
-/// 色の不透明度は、部品を使えない状態にして薄める前の値である。
+/// 部品を使えない状態では、egui が色を薄めてから描き先へ積むので、色は薄めた後の値である。
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct 描かれた文字 {
     pub(crate) 矩形: egui::Rect,
