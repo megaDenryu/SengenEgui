@@ -9,8 +9,8 @@ pub(super) enum 色の操作の終わりの待ち方Kind {
 
 impl 色の操作の終わりの待ち方Kind {
     pub(super) fn from今の描画(eguiの本体: &egui::Context) -> Self {
-        let ポインタで変えたか = eguiの本体
-            .input(|入力| 入力.pointer.any_down() || 入力.pointer.any_released());
+        let ポインタで変えたか =
+            eguiの本体.input(|入力| 入力.pointer.any_down() || 入力.pointer.any_released());
         if ポインタで変えたか {
             Self::ポインタを放すまで
         } else {
