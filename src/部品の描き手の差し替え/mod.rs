@@ -51,12 +51,12 @@ mod 面を消す;
 pub(crate) use ダイアログの描き手def::ダイアログの描き手;
 pub(crate) use テキスト入力の縦の材料def::テキスト入力の縦の材料;
 pub(crate) use 取った場所def::取った場所;
-pub(crate) use 描かれた文字def::描かれた文字;
 pub(crate) use 図形の場所def::図形の場所;
 pub(crate) use 固定中の見た目の状態def::{
     固定中の状態の一時切り替え, 固定中の見た目の状態,
 };
 pub use 指定された面def::指定された面;
+pub(crate) use 描かれた文字def::描かれた文字;
 pub use 群の項目def::群の項目;
 pub(crate) use 行のボタンの高さ::calc行のボタンの高さ;
 pub(crate) use 見た目の表を固定中の状態へ入れ替え直す::見た目の表を固定中の状態へ入れ替え直す;

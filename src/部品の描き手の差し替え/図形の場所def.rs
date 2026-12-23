@@ -53,9 +53,7 @@ fn find図形の中の最初の文字列(図形: &eguiの図形) -> Option<描�
                 色: 実際に出る文字の色(文字),
             })
         }
-        eguiの図形::Vec(図形list) => {
-            図形list.iter().find_map(find図形の中の最初の文字列)
-        }
+        eguiの図形::Vec(図形list) => 図形list.iter().find_map(find図形の中の最初の文字列),
         _ => None,
     }
 }
@@ -77,9 +75,7 @@ fn 実際に出る文字の色(文字: &egui::epaint::TextShape) -> Option<egui:
         .get(字の頂点の範囲を持つ行.row.visuals.glyph_vertex_range.start)?;
     Some(match 文字.override_text_color {
         Some(上書きの色) => 上書きの色,
-        None if 字の頂点.color == egui::Color32::PLACEHOLDER => {
-            文字.fallback_color
-        }
+        None if 字の頂点.color == egui::Color32::PLACEHOLDER => 文字.fallback_color,
         None => 字の頂点.color,
     })
 }

@@ -9,8 +9,8 @@
 use super::super::wrapping::置き直すので描き直しを求める;
 use crate::icon::アイコン;
 use crate::tree::{ノード, 子を順に描画する};
-use crate::部品の描き手の差し替え::{図形の場所, 描かれた文字};
 use crate::ui::{アイコンのボタン, ボタン};
+use crate::部品の描き手の差し替え::{図形の場所, 描かれた文字};
 
 const 題名と閉じるボタンの間: f32 = 8.0;
 

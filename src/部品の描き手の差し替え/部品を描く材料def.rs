@@ -1,7 +1,7 @@
 //! 部品を描く材料。描き手が部品を描くために読む値を、読み出しのメソッドだけで見せる。
 
-use super::描かれた文字def::描かれた文字;
 use super::指定された面def::指定された面;
+use super::描かれた文字def::描かれた文字;
 use super::部品の状態def::部品の状態;
 use super::部品の種類def::部品の種類;
 use crate::measure::{拡大率, 論理画素, 論理画素の矩形};

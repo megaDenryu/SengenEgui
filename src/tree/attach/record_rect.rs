@@ -72,7 +72,9 @@ impl<M: Clone> 矩形を記録する型<M> {
         let 描かれたか = ui.is_visible() && !ui.is_sizing_pass() && 反応.id != ui.unique_id();
         let 全体の座標へ = ui.ctx().layer_transform_to_global(反応.layer_id);
         let 全体の座標の矩形 = |矩形: egui::Rect| {
-            論理画素の矩形::eguiの矩形から作る(全体の座標へ.map_or(矩形, |変換| 変換 * 矩形))
+            論理画素の矩形::eguiの矩形から作る(
+                全体の座標へ.map_or(矩形, |変換| 変換 * 矩形),
+            )
         };
         let 矩形 = 描かれたか
             .then(|| 反応.rect.intersect(反応.interact_rect))

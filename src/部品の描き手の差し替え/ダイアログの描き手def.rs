@@ -6,8 +6,8 @@ mod ウィンドウの題の行;
 use std::sync::Arc;
 
 use super::取った場所def::取った場所;
-use super::描かれた文字def::描かれた文字;
 use super::指定された面def::指定された面;
+use super::描かれた文字def::描かれた文字;
 use super::適用中の描き手def::適用中の描き手;
 use super::部品の描き手def::部品の描き手;
 use super::部品の状態def::部品の状態;
