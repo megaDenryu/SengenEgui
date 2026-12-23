@@ -35,8 +35,7 @@ impl まだ知らせていない色の変化 {
     }
 
     fn apply出来事(
-        覚え: Option<Self>,
-        出来事: この描画の色の出来事Kind,
+        覚え: Option<Self>, 出来事: この描画の色の出来事Kind
     ) -> Option<Self> {
         match 出来事 {
             この描画の色の出来事Kind::変化なし => 覚え,
@@ -44,7 +43,8 @@ impl まだ知らせていない色の変化 {
                 前の色, 後の色
             } => match 覚え {
                 Some(覚え) => Some(Self {
-                    今の色: 後の色, ..覚え
+                    今の色: 後の色,
+                    ..覚え
                 }),
                 None => (前の色 != 後の色).then_some(Self {
                     始める前の色: 前の色,
@@ -62,7 +62,9 @@ impl まだ知らせていない色の変化 {
         }
     }
 
-    fn 操作が終わったか(eguiの本体: &egui::Context, 画面の識別子: egui::Id) -> bool {
+    fn 操作が終わったか(
+        eguiの本体: &egui::Context, 画面の識別子: egui::Id
+    ) -> bool {
         !egui::Popup::is_id_open(eguiの本体, 画面の識別子)
             || (!eguiの本体.input(|入力| 入力.pointer.any_down())
                 && eguiの本体.memory(|記憶域| 記憶域.focused()).is_none())
@@ -78,8 +80,7 @@ impl まだ知らせていない色の変化 {
         let 覚え = Self::apply出来事(Self::find(eguiの本体, 部品), 出来事);
         let 識別子 = Self::記憶の識別子(部品);
         match 覚え {
-            Some(覚え) if !Self::操作が終わったか(eguiの本体, 画面の識別子) =>
-            {
+            Some(覚え) if !Self::操作が終わったか(eguiの本体, 画面の識別子) => {
                 let 覚え = Self {
                     描いた描画の番号: eguiの本体.cumulative_frame_nr(),
                     ..覚え

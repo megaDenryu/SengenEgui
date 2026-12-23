@@ -2,7 +2,9 @@
 
 use std::rc::Rc;
 
-use super::色の操作の終わりdef::{この描画の色の出来事Kind, まだ知らせていない色の変化};
+use super::色の操作の終わりdef::{
+    この描画の色の出来事Kind, まだ知らせていない色の変化
+};
 
 type 色から応答を作る手続き<M> = Box<dyn Fn(egui::Color32) -> M>;
 
@@ -32,8 +34,7 @@ impl<M> 色の部品の応答<M> {
     }
 
     pub(super) fn set取りやめたとき(
-        &mut self,
-        作る: impl Fn(egui::Color32) -> M + 'static,
+        &mut self, 作る: impl Fn(egui::Color32) -> M + 'static
     ) {
         self.取りやめた = Some(Box::new(作る));
     }

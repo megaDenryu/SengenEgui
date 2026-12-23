@@ -48,8 +48,7 @@ impl<M> ポインタの出入りを知らせる型<M> {
         eguiの本体: &egui::Context,
         乗っているか: bool,
     ) -> Option<ポインタの出入りKind> {
-        let 覚えの識別子 =
-            egui::Id::new(("SengenEgui のポインタの出入り", &self.識別子));
+        let 覚えの識別子 = egui::Id::new(("SengenEgui のポインタの出入り", &self.識別子));
         let 描画の番号 = eguiの本体.cumulative_frame_nr();
         let 乗っていたか = eguiの本体
             .data(|記憶域| 記憶域.get_temp::<u64>(覚えの識別子))
