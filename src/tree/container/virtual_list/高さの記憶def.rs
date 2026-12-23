@@ -4,6 +4,8 @@
 
 use std::collections::HashMap;
 
+use crate::tree::attach::求めた項目の位置;
+
 const 高さの違いとみなさない幅: f32 = 0.01;
 
 #[derive(Clone, Default)]
@@ -106,6 +108,24 @@ impl 高さの記憶 {
             全体の高さ,
             並べておく項目の上端,
         }
+    }
+
+    /// 項目の番号の位置(中身の上端からの距離と高さ)。測っていない項目の高さは見込みで数える。番号が項目数以上なら無い。
+    pub(super) fn find項目の位置(
+        &self,
+        番号: usize,
+        見込み: f32,
+        間隔: f32,
+    ) -> Option<求めた項目の位置> {
+        let 前の高さ = self.高さlist.get(..番号)?;
+        self.高さlist.get(番号)?;
+        Some(求めた項目の位置 {
+            上端: 前の高さ
+                .iter()
+                .map(|高さ| 高さ.unwrap_or(見込み) + 間隔)
+                .sum(),
+            高さ: self.高さ(番号, 見込み),
+        })
     }
 
     /// 全体の高さだけを求める。測った高さが変わった後に、広げる高さを決めるために使う。

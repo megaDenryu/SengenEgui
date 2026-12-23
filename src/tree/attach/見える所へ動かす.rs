@@ -11,19 +11,49 @@ use crate::tree::大きさを見積もる材料;
 /// その後の描画では何も起きないので、利用者がスクロールした位置を戻さない。複製は同じ合図を指す。
 #[derive(Clone, Debug)]
 pub struct 見える所へ動かす合図 {
-    未使用か: Rc<Cell<bool>>,
+    状態: Rc<Cell<合図の状態>>,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum 合図の状態 {
+    未使用,
+    // 高さを覚える仮想列が、測る前の見込みを含む位置でスクロールを求め、描いて測った位置と比べるのを待つ間
+    求めた(求めた項目の位置),
+    使った,
+}
+
+/// 求めた項目の位置とは、中身の上端から項目の上端までの長さと、項目の高さの組のことである。
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct 求めた項目の位置 {
+    pub(crate) 上端: f32,
+    pub(crate) 高さ: f32,
 }
 
 impl 見える所へ動かす合図 {
     /// まだ使われていない合図を作る。動かしたい出来事が起きたときに作り直す。
     pub fn new() -> Self {
         Self {
-            未使用か: Rc::new(Cell::new(true)),
+            状態: Rc::new(Cell::new(合図の状態::未使用)),
         }
     }
 
-    fn take(&self) -> bool {
-        self.未使用か.replace(false)
+    pub(crate) fn take(&self) -> bool {
+        !matches!(self.状態.replace(合図の状態::使った), 合図の状態::使った)
+    }
+
+    pub(crate) fn 使ったか(&self) -> bool {
+        matches!(self.状態.get(), 合図の状態::使った)
+    }
+
+    pub(crate) fn 前に求めた位置(&self) -> Option<求めた項目の位置> {
+        match self.状態.get() {
+            合図の状態::求めた(位置) => Some(位置),
+            合図の状態::未使用 | 合図の状態::使った => None,
+        }
+    }
+
+    pub(crate) fn set求めた位置(&self, 位置: 求めた項目の位置) {
+        self.状態.set(合図の状態::求めた(位置));
     }
 }
 

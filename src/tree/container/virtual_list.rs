@@ -14,6 +14,8 @@ use crate::tree::{ノード, 大きさを見積もる材料};
 mod 仮想列の見積もり;
 #[path = "virtual_list/共通の指定def.rs"]
 mod 共通の指定def;
+#[path = "virtual_list/見せる項目の求めdef.rs"]
+mod 見せる項目の求めdef;
 #[path = "virtual_list/高さの記憶def.rs"]
 mod 高さの記憶def;
 #[path = "virtual_list/高さを覚える仮想列def.rs"]
