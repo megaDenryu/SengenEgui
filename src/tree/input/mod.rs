@@ -64,6 +64,8 @@ mod 群の描画;
 mod 色のドラッグdef;
 #[path = "色の操作の終わりdef.rs"]
 mod 色の操作の終わりdef;
+#[path = "色の操作の終わりの待ち方kind.rs"]
+mod 色の操作の終わりの待ち方kind;
 #[path = "色の部品の応答def.rs"]
 mod 色の部品の応答def;
 #[path = "連結したボタン.rs"]
