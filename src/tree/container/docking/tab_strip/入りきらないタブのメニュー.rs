@@ -9,7 +9,7 @@ use crate::measure::論理画素;
 use crate::panel_layout::{パネルの識別子, 枠};
 use crate::theme::押せる部品の上のカーソル;
 use crate::tree::container::メニューを開くボタンを描く::メニューの印;
-use crate::tree::container::末尾をまとめる詰め込みdef::末尾をまとめる詰め込み;
+use crate::tree::container::メニューにまとめる詰め込みdef::メニューにまとめる詰め込み;
 use crate::tree::container::置き終えた位置def::置き終えた位置;
 use crate::tree::container::説明つきの印のアイコンdef::説明つきの印のアイコン;
 
@@ -47,8 +47,8 @@ impl<'描画, M, P: パネルの識別子> タブの帯<'描画, M, P> {
                 次に置く位置: 位置,
             });
         }
-        末尾をまとめる詰め込み {
-            末尾のボタンの幅: 論理画素::生成する(末尾のボタンの幅),
+        メニューにまとめる詰め込み {
+            メニューのボタンの幅: 論理画素::生成する(末尾のボタンの幅),
             使える幅: 論理画素::生成する(使える幅),
         }
         .calc並べる数(&置き終えた位置list)
