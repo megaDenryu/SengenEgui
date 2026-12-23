@@ -29,6 +29,8 @@ mod window;
 mod wrapping;
 #[path = "ウィンドウの開く場所def.rs"]
 mod ウィンドウの開く場所def;
+#[path = "メニューにまとめる詰め込みdef.rs"]
+mod メニューにまとめる詰め込みdef;
 #[path = "メニューの開く場所def.rs"]
 mod メニューの開く場所def;
 #[path = "メニューを開くボタンを描く.rs"]
@@ -47,8 +49,6 @@ mod 区画の横へ開くメニューのボタンを描く;
 mod 折り返す横並びdef;
 #[path = "最大指定で絞る.rs"]
 mod 最大指定で絞る;
-#[path = "メニューにまとめる詰め込みdef.rs"]
-mod メニューにまとめる詰め込みdef;
 #[path = "横にスクロールさせる領域def.rs"]
 mod 横にスクロールさせる領域def;
 #[path = "横並びdef.rs"]

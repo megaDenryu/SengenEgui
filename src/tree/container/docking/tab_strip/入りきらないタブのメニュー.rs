@@ -8,8 +8,8 @@ use super::{タブの出来事, タブの帯, 末尾のボタンの幅};
 use crate::measure::論理画素;
 use crate::panel_layout::{パネルの識別子, 枠};
 use crate::theme::押せる部品の上のカーソル;
-use crate::tree::container::メニューを開くボタンを描く::メニューの印;
 use crate::tree::container::メニューにまとめる詰め込みdef::メニューにまとめる詰め込み;
+use crate::tree::container::メニューを開くボタンを描く::メニューの印;
 use crate::tree::container::置き終えた位置def::置き終えた位置;
 use crate::tree::container::説明つきの印のアイコンdef::説明つきの印のアイコン;
 
