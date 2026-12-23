@@ -7,10 +7,7 @@ pub(super) struct モーダルを出した回(u64);
 
 impl モーダルを出した回 {
     fn 記憶の識別子(eguiの本体: &egui::Context) -> egui::Id {
-        egui::Id::new((
-            "sengen_egui::モーダルを出した回",
-            eguiの本体.viewport_id(),
-        ))
+        egui::Id::new(("sengen_egui::モーダルを出した回", eguiの本体.viewport_id()))
     }
 
     /// 今描いているウインドウで、この回にモーダルを出したことを書き留める。
