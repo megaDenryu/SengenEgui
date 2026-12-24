@@ -65,5 +65,8 @@ impl<T> タブの振り分け<T> {
 
 fn 枠の持つ順に戻す<T>(mut 番号つきlist: Vec<(usize, (T, 論理画素))>) -> Vec<T> {
     番号つきlist.sort_by_key(|(番号, _)| *番号);
-    番号つきlist.into_iter().map(|(_, (タブ, _))| タブ).collect()
+    番号つきlist
+        .into_iter()
+        .map(|(_, (タブ, _))| タブ)
+        .collect()
 }
