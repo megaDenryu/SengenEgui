@@ -7,8 +7,6 @@ mod drag_source;
 mod drop_zone;
 mod drop_zone_look;
 mod pressable;
-#[path = "押した時の修飾キー.rs"]
-mod 押した時の修飾キー;
 mod record_rect;
 mod tooltip;
 #[path = "つかんで運べるdef.rs"]
@@ -17,6 +15,8 @@ mod つかんで運べるdef;
 mod ポインタの出入りkind;
 #[path = "ポインタの出入りを知らせるdef.rs"]
 mod ポインタの出入りを知らせるdef;
+#[path = "押した時の修飾キー.rs"]
+mod 押した時の修飾キー;
 #[path = "見える所へ動かす.rs"]
 mod 見える所へ動かす;
 #[path = "部品の描き手を当てる.rs"]
@@ -264,7 +264,9 @@ pub trait 付け足せる<M>: Into<ノード<M>> + Sized {
         self,
         応答を作る: impl Fn(egui::Modifiers) -> M + 'static,
     ) -> ノード<M> {
-        let 応答 = pressable::押されたときの応答::押した時の修飾キーから作る(Rc::new(応答を作る));
+        let 応答 = pressable::押されたときの応答::押した時の修飾キーから作る(
+            Rc::new(応答を作る),
+        );
         付け足し::押せる領域(押せる領域型::新規(self.into(), 応答)).into()
     }
 
