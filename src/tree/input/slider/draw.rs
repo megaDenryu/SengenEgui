@@ -20,6 +20,10 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
         if self.応答の指定.確定したときだけ値を変えるか() {
             部品 = 部品.update_while_editing(false);
         }
+        let 塗り = self.基準からの塗りを始める(ui);
+        if 塗り.is_some() {
+            部品 = 部品.trailing_fill(false);
+        }
         let 横に並ぶもの = 軌道の横に並ぶもの {
             数値を表示する: self.数値を表示する,
             添える文字: self.添える文字.as_deref(),
@@ -31,6 +35,9 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
             スライダーの向き::縦 => 縦の軌道の高さを書く(ui, self.軌道の高さ),
         }
         let 反応 = ui.add(部品);
+        if let Some(塗り) = 塗り {
+            塗り.描く(ui);
+        }
         let 発行する応答 = self
             .応答の指定
             .calc発行する応答(ui.ctx(), &反応, self.値, 値);

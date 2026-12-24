@@ -5,7 +5,7 @@ use super::印のアイコンdef::印のアイコンの指定;
 
 /// タブの帯の指定とは、パネルを並べる容器が、全部の枠のタブの帯へ同じように適用する指定のことである。帯の幅に入りきらないタブの扱いと、字でなくアイコンで描く印を持つ。
 /// 指定しなければ、入りきらないタブを帯の右端で切り取る。
-#[derive(Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq)]
 pub(in crate::tree::container::docking) struct タブの帯の指定 {
     pub(super) 入りきらないタブの扱い: 入りきらないタブの扱い,
     pub(super) 印のアイコン: 印のアイコンの指定,

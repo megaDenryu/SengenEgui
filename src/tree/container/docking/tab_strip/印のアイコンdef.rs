@@ -11,7 +11,7 @@ use crate::tree::container::説明つきの印のアイコンdef::説明つき�
 
 /// 印のアイコンの指定とは、パネルを並べる容器が描く2つの印のうち、字でなくアイコンで描く印と、そのアイコンの組と、「×」の説明のことである。
 /// アイコンを指定しなければ、字で描く。「×」の説明を指定しなければ、説明は出ない。
-#[derive(Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq)]
 pub(in crate::tree::container::docking) struct 印のアイコンの指定 {
     pub(super) タブを閉じる: Option<アイコン>,
     pub(super) タブを閉じる印の説明: Option<Arc<str>>,
