@@ -50,6 +50,8 @@ mod 前のアイコンの描画error;
 mod 前のアイコンの画像を描く;
 #[path = "前のアイコン付きの文字def.rs"]
 mod 前のアイコン付きの文字def;
+#[path = "前の絵kind.rs"]
+mod 前の絵kind;
 #[path = "印つきの文字の見積もり.rs"]
 mod 印つきの文字の見積もり;
 #[path = "印のアイコンのボタンの土台.rs"]

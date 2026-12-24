@@ -4,6 +4,7 @@ use crate::icon::アイコン;
 use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::tree::input::前のアイコン付きの文字def::前のアイコン付きの文字;
+use crate::tree::input::前の絵kind::前の絵Kind;
 use crate::tree::文字の折り返し方Kind;
 use crate::部品の描き手の差し替え::部品の種類;
 
@@ -44,7 +45,7 @@ impl ボタンの見た目 {
     pub(super) fn 前のアイコン付き(&self) -> 前のアイコン付きの文字<'_> {
         前のアイコン付きの文字 {
             表示文字列: &self.表示文字列,
-            前のアイコン: self.前のアイコン,
+            前の絵: self.前のアイコン.map(前の絵Kind::アイコン),
             前のアイコンの一辺指定: self.前のアイコンの一辺指定,
             説明: self.アイコンの説明.as_deref(),
         }
