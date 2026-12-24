@@ -12,6 +12,7 @@ use crate::tree::container::メニューにまとめる詰め込みdef::メニ�
 use crate::tree::container::メニューを開くボタンを描く::メニューの印;
 use crate::tree::container::置き終えた位置def::置き終えた位置;
 use crate::tree::container::説明つきの印のアイコンdef::説明つきの印のアイコン;
+use crate::tree::読み上げの名前def::読み上げの名前;
 
 const まとめたメニューの文字: &str = "…";
 
@@ -100,7 +101,10 @@ fn メニューを描く<P: パネルの識別子>(
         ),
     );
     let ボタン = match 印のアイコン {
-        Some(印) => ボタン.on_hover_text(印.説明.to_string()),
+        Some(印) => {
+            読み上げの名前::新規(&*印.説明).反応へ付ける(&ボタン, egui::WidgetType::Button);
+            ボタン.on_hover_text(印.説明.to_string())
+        }
         None => ボタン,
     };
     押せる部品の上のカーソル::ポインタが乗っていればカーソルの形にする(&内側, &ボタン);

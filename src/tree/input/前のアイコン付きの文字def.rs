@@ -7,6 +7,7 @@ use super::前の絵kind::前の絵Kind;
 use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::tree::display::icon::一辺の大きさ;
+use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::部品の描き手の差し替え::部品の種類;
 
 /// 前のアイコン付きの文字とは、ボタンか選択ボタンが持つ、表示文字列と前の絵(アイコンか画像)と説明の組のことである。
@@ -54,15 +55,17 @@ impl<'a> 前のアイコン付きの文字<'a> {
             .filter(|_| !self.説明の無いアイコンだけか())
     }
 
-    /// 説明を、ポインタが乗ったときに出す。egui の `on_hover_text`(押せるときだけ出る)と `on_disabled_hover_text`(押せないときだけ出る)を両方呼ぶので、
+    /// 説明を、読み上げの名前にし、ポインタが乗ったときに出す。文字を持たない部品は、egui が名前の無いボタンとして出すためである。
+    /// egui の `on_hover_text`(押せるときだけ出る)と `on_disabled_hover_text`(押せないときだけ出る)を両方呼ぶので、
     /// どちらの状態でも読める。説明を持たない部品(文字つきの部品)には何もしない。
     pub(super) fn 説明を付ける(&self, 反応: egui::Response) -> egui::Response {
-        match self.説明 {
-            Some(文) => 反応
-                .on_hover_text(文.to_string())
-                .on_disabled_hover_text(文.to_string()),
-            None => 反応,
-        }
+        let Some(文) = self.説明 else {
+            return 反応;
+        };
+        読み上げの名前::新規(文).反応へ付ける(&反応, egui::WidgetType::Button);
+        反応
+            .on_hover_text(文.to_string())
+            .on_disabled_hover_text(文.to_string())
     }
 
     /// 文字と前の絵を組んだ egui のボタンの土台と、前のアイコンを描けなかった理由を返す。

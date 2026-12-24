@@ -8,6 +8,7 @@ use crate::theme::押せる部品の上のカーソル;
 use crate::tree::container::メニューを開くボタンを描く::メニューの印;
 use crate::tree::container::説明つきの印のアイコンdef::説明つきの印のアイコン;
 use crate::tree::input::選択肢;
+use crate::tree::読み上げの名前def::読み上げの名前;
 
 pub(super) type 候補を作る関数<M, P> = dyn Fn(&P) -> Vec<選択肢<M>>;
 
@@ -98,6 +99,7 @@ impl<M, P> タブを足す候補<M, P> {
                 Some(&*印のアイコン.説明)
             });
         if let Some(説明) = 出す説明 {
+            読み上げの名前::新規(説明).反応へ付ける(&ボタン, egui::WidgetType::Button);
             egui::Tooltip::for_enabled(&ボタン).show(|ui| ui.label(説明));
             egui::Tooltip::for_disabled(&ボタン).show(|ui| ui.label(説明));
         }
