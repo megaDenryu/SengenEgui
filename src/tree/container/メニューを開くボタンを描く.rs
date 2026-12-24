@@ -87,13 +87,8 @@ pub(super) fn メニューを開くボタンを描く<M: Clone>(
     let 反応 = match 印 {
         メニューの印::文字(_) => 結果.response,
         メニューの印::アイコン(印のアイコン) => {
-            let 説明 = 印のアイコン.説明.to_string();
-            読み上げの名前::新規(説明.clone())
-                .反応へ付ける(&結果.response, egui::WidgetType::Button);
-            結果
-                .response
-                .on_hover_text(説明.clone())
-                .on_disabled_hover_text(説明)
+            読み上げの名前::新規(&*印のアイコン.説明)
+                .ボタンの説明として付ける(結果.response)
         }
     };
     match 描けなかった理由 {
