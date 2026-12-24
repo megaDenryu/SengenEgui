@@ -22,7 +22,11 @@ pub(super) fn ボタンを描く<P>(
     let (土台, 描けなかった理由) = match 印 {
         メニューの印::文字(文字) => (egui::Button::new(egui::RichText::new(文字)), None),
         メニューの印::アイコン(印のアイコン) => {
-            印のアイコンのボタンの土台を組む(ui, &印のアイコン.アイコン)
+            印のアイコンのボタンの土台を組む(
+                ui,
+                &印のアイコン.アイコン,
+                印のアイコン.一辺指定,
+            )
         }
     };
     let mut 反応 = ui.put(矩形, 土台.frame_when_inactive(false));
