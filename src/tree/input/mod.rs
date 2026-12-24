@@ -38,8 +38,6 @@ mod time_rows;
 mod 不透明な色def;
 #[path = "不透明な色の選択def.rs"]
 mod 不透明な色の選択def;
-#[path = "直接入力の経過def.rs"]
-mod 直接入力の経過def;
 #[path = "値のドラッグの始まりdef.rs"]
 mod 値のドラッグの始まりdef;
 #[path = "切り替えの群.rs"]
@@ -58,6 +56,8 @@ mod 印のアイコンのボタンの土台;
 mod 数の部品の応答def;
 #[path = "文字つきボタンの見積もりdef.rs"]
 mod 文字つきボタンの見積もりdef;
+#[path = "直接入力の経過def.rs"]
+mod 直接入力の経過def;
 #[path = "範囲いっぱいの見積もり.rs"]
 mod 範囲いっぱいの見積もり;
 #[path = "群の描画.rs"]

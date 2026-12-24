@@ -4,7 +4,9 @@
 /// 直接入力の経過とは、数の欄が焦点を持つ間に、打ったかの記録のことである。
 #[derive(Clone)]
 pub(super) enum 直接入力の経過 {
-    打っていない { 始めに出ていた字: Option<String> },
+    打っていない {
+        始めに出ていた字: Option<String>,
+    },
     打った,
 }
 
@@ -19,7 +21,10 @@ impl Default for 直接入力の経過 {
 
 impl 直接入力の経過 {
     /// この描画が、打たずに欄を離れた描画か。焦点を持つ間の経過を覚えるので、欄を描くたびに呼ぶ。
-    pub(super) fn 打たずに離れたか(eguiの本体: &egui::Context, 反応: &egui::Response) -> bool {
+    pub(super) fn 打たずに離れたか(
+        eguiの本体: &egui::Context,
+        反応: &egui::Response,
+    ) -> bool {
         let 記憶の識別子 = 反応.id.with("SengenEgui の直接入力の経過");
         let 欄の字 = eguiの本体.data(|記憶域| 記憶域.get_temp::<String>(反応.id));
         let 前の経過 = eguiの本体.data_mut(|記憶域| 記憶域.remove_temp::<Self>(記憶の識別子));
@@ -35,7 +40,9 @@ impl 直接入力の経過 {
 
     fn apply焦点を持つ描画(self, 変化の印: bool, 欄の字: Option<String>) -> Self {
         match self {
-            Self::打っていない { 始めに出ていた字 } if !変化の印 => Self::打っていない {
+            Self::打っていない {
+                始めに出ていた字
+            } if !変化の印 => Self::打っていない {
                 始めに出ていた字: 始めに出ていた字.or(欄の字),
             },
             _ => Self::打った,
@@ -45,9 +52,9 @@ impl 直接入力の経過 {
     /// 欄を離れる描画に打鍵が重なると、その打鍵の変化の印は egui の読み直しの印と区別できないので、欄の字を比べる。
     fn 打っていないままか(&self, 離れるときの欄の字: Option<String>) -> bool {
         match self {
-            Self::打っていない { 始めに出ていた字 } => {
-                離れるときの欄の字.is_none_or(|字| 始めに出ていた字.as_ref() == Some(&字))
-            }
+            Self::打っていない {
+                始めに出ていた字
+            } => 離れるときの欄の字.is_none_or(|字| 始めに出ていた字.as_ref() == Some(&字)),
             Self::打った => false,
         }
     }

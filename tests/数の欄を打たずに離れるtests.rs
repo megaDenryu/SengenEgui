@@ -10,6 +10,8 @@ const 元の量: f64 = 0.123_456_789;
 const 数値入力の位置: egui::Pos2 = egui::pos2(20.0, 18.0);
 const 欄の外の位置: egui::Pos2 = egui::pos2(300.0, 300.0);
 
+type 欄の組み方 = fn() -> ノード<応答>;
+
 #[derive(Clone, PartialEq, Debug)]
 enum 応答 {
     変えた(f64),
@@ -58,7 +60,10 @@ fn 離れる(
 ) -> Vec<応答> {
     let 出来事一覧 = match 方 {
         離れ方::タブ => vec![common::キー押下(egui::Key::Tab, egui::Modifiers::NONE)],
-        離れ方::確定キー => vec![common::キー押下(egui::Key::Enter, egui::Modifiers::NONE)],
+        離れ方::確定キー => vec![common::キー押下(
+            egui::Key::Enter,
+            egui::Modifiers::NONE,
+        )],
         離れ方::欄の外を押す => vec![
             egui::Event::PointerMoved(欄の外の位置),
             common::ボタンの出来事(欄の外の位置, egui::PointerButton::Primary, true),
@@ -71,8 +76,7 @@ fn 離れる(
 
 #[test]
 fn 打たずに欄を離れても何も知らせない() {
-    let 欄の一覧: [(&str, fn() -> ノード<応答>); 2] =
-        [("確定の欄", 確定の欄), ("打鍵の欄", 打鍵の欄)];
+    let 欄の一覧: [(&str, 欄の組み方); 2] = [("確定の欄", 確定の欄), ("打鍵の欄", 打鍵の欄)];
     for (名前, 欄) in 欄の一覧 {
         for 方 in [離れ方::タブ, 離れ方::確定キー, 離れ方::欄の外を押す] {
             let eguiの本体 = egui::Context::default();
