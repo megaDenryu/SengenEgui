@@ -16,7 +16,13 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
     pub(super) fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
         let 場所 = 取った場所::取る(ui);
         let 置き方 = 場所.置き方(部品の種類::入力欄);
-        let 結果 = self.部品を置く(ui, 置き方);
+        let 結果 = match &self.識別子指定 {
+            Some(識別子) => {
+                ui.push_id(識別子, |内側| self.部品を置く(内側, 置き方))
+                    .inner
+            }
+            None => self.部品を置く(ui, 置き方),
+        };
         場所.反応から入れる(部品の種類::入力欄, &結果.反応, false, 指定された面::無し);
         結果
     }
