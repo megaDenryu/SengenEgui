@@ -2,11 +2,13 @@
 //! ノードへ変換する時点で数の型を閉包へ閉じ込める（`erased` 参照）。
 //! 値が変わるたびに発する応答のほかに、操作を終えたとき（ドラッグを放したとき・キーで値を変えたとき・
 //! 数値の欄の入力を確定したとき）だけ発する応答を持てる。変更のたびには軽い処理を、終えたときに重い処理を行う利用のためである。
-//! 描画と応答の判定は `draw` が、軌道の幅の決め方は `track` が、向きは `orientation` が持つ。
+//! 描画と応答の判定は `draw` が、軌道の幅の決め方は `track` が、向きは `orientation` が、基準の値からの塗りは `基準からの塗りdef` が持つ。
 
 mod draw;
 mod orientation;
 mod track;
+#[path = "基準からの塗りdef.rs"]
+mod 基準からの塗りdef;
 #[path = "大きさを見積もる.rs"]
 mod 大きさを見積もる;
 
@@ -34,6 +36,7 @@ pub struct スライダー型<M, 数: egui::emath::Numeric> {
     数値を表示する: bool,
     刻み指定: Option<数>,
     桁ごとの目盛りにする: bool,
+    塗る基準: Option<数>,
 }
 
 impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
@@ -55,6 +58,7 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
             数値を表示する: true,
             刻み指定: None,
             桁ごとの目盛りにする: false,
+            塗る基準: None,
         }
     }
 
