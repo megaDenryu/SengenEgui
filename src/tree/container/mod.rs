@@ -55,6 +55,8 @@ mod 横にスクロールさせる領域def;
 mod 横並びdef;
 #[path = "横並びの行の高さ.rs"]
 mod 横並びの行の高さ;
+#[path = "残りを渡す子def.rs"]
+mod 残りを渡す子def;
 #[path = "浮かぶ物置き場/mod.rs"]
 mod 浮かぶ物置き場;
 #[path = "縦積みdef.rs"]

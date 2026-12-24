@@ -5,6 +5,7 @@ use crate::measure::論理画素;
 use crate::style::calc書体の物理画素へ丸めた1行の高さ;
 use crate::theme::選ばれた項目と範囲選択の色;
 use crate::tree::input::erased::描画の結果;
+use crate::tree::input::打った数を読む::parse打った数;
 use crate::tree::typing_parts::文字を打つ部品の集まり;
 use crate::部品の描き手の差し替え::{
     取った場所, 指定された面, 見た目を変えて描く, 部品の種類, 部品の置き方, 部品の面を消す,
@@ -16,7 +17,13 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
     pub(super) fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
         let 場所 = 取った場所::取る(ui);
         let 置き方 = 場所.置き方(部品の種類::入力欄);
-        let 結果 = self.部品を置く(ui, 置き方);
+        let 結果 = match &self.識別子指定 {
+            Some(識別子) => {
+                ui.push_id(識別子, |内側| self.部品を置く(内側, 置き方))
+                    .inner
+            }
+            None => self.部品を置く(ui, 置き方),
+        };
         場所.反応から入れる(部品の種類::入力欄, &結果.反応, false, 指定された面::無し);
         結果
     }
@@ -26,7 +33,9 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         &self, ui: &mut egui::Ui, 置き方: 部品の置き方
     ) -> 描画の結果<M> {
         let mut 値 = self.値;
-        let mut 部品 = egui::DragValue::new(&mut 値).range(self.範囲.clone());
+        let mut 部品 = egui::DragValue::new(&mut 値)
+            .range(self.範囲.clone())
+            .custom_parser(parse打った数);
         if let Some(刻み) = self.刻み指定 {
             部品 = 部品.speed(刻み.to_f64());
         }
