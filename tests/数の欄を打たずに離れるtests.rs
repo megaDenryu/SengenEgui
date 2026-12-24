@@ -4,9 +4,7 @@ mod common;
 
 use common::image::描画した矩形;
 use common::output::入力を指定して描画する;
-use sengen_egui::{
-    スタイル, スライダー, ノード, 数値入力, 枠線の色, 色
-};
+use sengen_egui::{スタイル, スライダー, ノード, 数値入力, 枠線の色, 色};
 
 /// 欄が2桁や4桁の字で出すと、字を読み直した量が元の量と違う量。
 const 元の量: f64 = 0.123_456_789;
@@ -160,7 +158,10 @@ fn 数値の欄を開いたまま軌道を引いて取りやめると始める�
             common::ボタンの出来事(押す位置, egui::PointerButton::Primary, true),
         ],
         vec![egui::Event::PointerMoved(引く位置)],
-        vec![common::キー押下(egui::Key::Escape, egui::Modifiers::NONE)],
+        vec![common::キー押下(
+            egui::Key::Escape,
+            egui::Modifiers::NONE,
+        )],
         vec![common::ボタンの出来事(
             引く位置,
             egui::PointerButton::Primary,
@@ -173,10 +174,7 @@ fn 数値の欄を開いたまま軌道を引いて取りやめると始める�
             &取りやめられるスライダー,
         ));
     }
-    assert!(
-        集まり.contains(&応答::取りやめた(元の量)),
-        "{集まり:?}"
-    );
+    assert!(集まり.contains(&応答::取りやめた(元の量)), "{集まり:?}");
     assert!(
         !集まり.iter().any(|応答| matches!(応答, 応答::終えた(_))),
         "{集まり:?}"
@@ -196,9 +194,9 @@ fn 打ちかけを囲む欄() -> ノード<応答> {
 }
 
 fn 打ちかけの枠を描いたか(出力: &egui::FullOutput) -> bool {
-    common::shapes::平らな図形(出力).iter().any(
-        |図形| matches!(図形, egui::Shape::Rect(矩形) if 矩形.stroke.color == 打ちかけの色),
-    )
+    common::shapes::平らな図形(出力)
+        .iter()
+        .any(|図形| matches!(図形, egui::Shape::Rect(矩形) if 矩形.stroke.color == 打ちかけの色))
 }
 
 #[test]
@@ -207,14 +205,21 @@ fn 打った後に別のウインドウへ移って戻っても打った量と�
     let _ = 編集を始める(&eguiの本体, 数値入力の位置, &打ちかけを囲む欄);
     let 全部を選ぶ = common::キー押下(egui::Key::A, egui::Modifiers::COMMAND);
     let _ = common::描画する(&eguiの本体, vec![全部を選ぶ], &打ちかけを囲む欄);
-    let _ = common::描画する(&eguiの本体, vec![common::文字入力("2.5")], &打ちかけを囲む欄);
+    let _ = common::描画する(
+        &eguiの本体,
+        vec![common::文字入力("2.5")],
+        &打ちかけを囲む欄,
+    );
     let 別のウインドウにいる = egui::RawInput {
         focused: false,
         ..Default::default()
     };
     let _ = 入力を指定して描画する(&eguiの本体, 別のウインドウにいる, &打ちかけを囲む欄);
-    let (_, 出力) =
-        入力を指定して描画する(&eguiの本体, egui::RawInput::default(), &打ちかけを囲む欄);
+    let (_, 出力) = 入力を指定して描画する(
+        &eguiの本体,
+        egui::RawInput::default(),
+        &打ちかけを囲む欄,
+    );
     assert!(打ちかけの枠を描いたか(&出力));
     let 集まり = 離れる(&eguiの本体, 離れ方::確定キー, &打ちかけを囲む欄);
     assert_eq!(集まり, vec![応答::変えた(2.5), 応答::終えた(2.5)]);
