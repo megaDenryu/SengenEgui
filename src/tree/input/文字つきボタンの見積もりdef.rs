@@ -10,8 +10,8 @@ use crate::measure::{
 };
 use crate::style::スタイル;
 use crate::tree::display::icon::見積もりの一辺の大きさ;
-use crate::tree::input::前の絵kind::前の絵Kind;
 use crate::tree::input::アイコンの置き場所kind::アイコンの置き場所Kind;
+use crate::tree::input::前の絵kind::前の絵Kind;
 use crate::tree::input::文字の上に置く画像の寸法def::文字の上に置く画像の寸法;
 use crate::tree::{大きさを見積もる材料, 文字の折り返し方Kind};
 use crate::部品の描き手の差し替え::{部品の種類, 部品の置き方};
@@ -177,7 +177,7 @@ impl 文字つきボタン<'_> {
         let 一辺 = self
             .前のアイコンの一辺指定
             .unwrap_or_else(|| 見積もりの一辺の大きさ(材料, self.装飾));
-        let 画像の大きさ = 絵.find寸法(&材料.アイコンの計測(), 一辺);
+        let 画像の大きさ = 絵.find寸法(材料.アイコンの計測(), 一辺);
         let 置く文字 = if !self.文字.is_empty() {
             Some(self.文字)
         } else if 画像の大きさ.is_none() {
