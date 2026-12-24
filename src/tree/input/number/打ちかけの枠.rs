@@ -3,6 +3,7 @@
 //! 打鍵で文字が変わった印を egui の一時記憶に覚える。欄がフォーカスを失うか、値が変わる（確定か矢印キー）まで打ちかけである。
 
 use crate::style::スタイル;
+use crate::tree::input::直接入力の経過def::直接入力の経過;
 
 pub(super) fn 打ちかけなら枠を描く(
     ui: &egui::Ui,
@@ -11,7 +12,7 @@ pub(super) fn 打ちかけなら枠を描く(
     装飾: スタイル,
 ) {
     let 記憶の識別子 = 反応.id.with("SengenEgui の打ちかけ");
-    let 打ちかけか = 反応.has_focus()
+    let 打ちかけか = 直接入力の経過::欄が焦点を持つか(ui.ctx(), 反応.id)
         && !値が変わったか
         && (反応.changed()
             || ui.data(|記憶域| 記憶域.get_temp::<bool>(記憶の識別子).unwrap_or(false)));
