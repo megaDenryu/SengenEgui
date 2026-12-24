@@ -98,10 +98,28 @@ impl 文字の計測 {
             egui::Color32::PLACEHOLDER,
             折り返す幅.eguiへ渡す値(),
         );
-        let 並べた文字 = self
-            .eguiの本体
-            .fonts(|書体の表| 書体の表.layout_job(組み方));
-        縦横の論理画素::eguiの大きさから作る(並べた文字.size())
+        縦横の論理画素::eguiの大きさから作る(self.並べる(組み方).size())
+    }
+
+    /// ボタンの書体で、行ごとに横の中央へそろえて並べた文字。描くときと、描く前に大きさを見積もるときの両方が使う。
+    /// @external 並べた文字の原点は、左端でなく横の中央になる。
+    pub(crate) fn 中央にそろえて並べたボタンの文字(
+        &self,
+        文字: &str,
+        装飾: &スタイル,
+        折り返し方: 文字の折り返し方Kind,
+        折り返す幅: 長さの上限,
+    ) -> Arc<egui::Galley> {
+        self.並べる(egui::text::LayoutJob {
+            halign: egui::Align::Center,
+            ..self.文字の組み方(
+                文字,
+                装飾,
+                egui::TextStyle::Button,
+                折り返し方,
+                折り返す幅,
+            )
+        })
     }
 
     /// 書体の種類を指定して並べた文字の大きさを計算する。文字表示(本文の書体)・ボタン(ボタンの書体)・数値入力(数値入力の書体)が、書体の種類を渡して使う。
@@ -114,6 +132,24 @@ impl 文字の計測 {
         折り返し方: 文字の折り返し方Kind,
         折り返す幅: 長さの上限,
     ) -> 縦横の論理画素 {
+        let 組み方 =
+            self.文字の組み方(文字, 装飾, 基準の書体, 折り返し方, 折り返す幅);
+        縦横の論理画素::eguiの大きさから作る(self.並べる(組み方).size())
+    }
+
+    fn 並べる(&self, 組み方: egui::text::LayoutJob) -> Arc<egui::Galley> {
+        self.eguiの本体
+            .fonts(|書体の表| 書体の表.layout_job(組み方))
+    }
+
+    fn 文字の組み方(
+        &self,
+        文字: &str,
+        装飾: &スタイル,
+        基準の書体: egui::TextStyle,
+        折り返し方: 文字の折り返し方Kind,
+        折り返す幅: 長さの上限,
+    ) -> egui::text::LayoutJob {
         let 飾った文字 = 装飾.文字へ適用する(egui::RichText::new(文字));
         let 部品の文字 = egui::WidgetText::from(飾った文字);
         let mut 組み方 = Arc::unwrap_or_clone(部品の文字.into_layout_job(
@@ -134,9 +170,6 @@ impl 文字の計測 {
             }
             egui::TextWrapMode::Extend => 組み方.wrap.max_width = f32::INFINITY,
         }
-        let 並べた文字 = self
-            .eguiの本体
-            .fonts(|書体の表| 書体の表.layout_job(組み方));
-        縦横の論理画素::eguiの大きさから作る(並べた文字.size())
+        組み方
     }
 }

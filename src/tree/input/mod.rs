@@ -34,6 +34,8 @@ mod slider;
 mod text_common;
 mod text_field;
 mod time_rows;
+#[path = "アイコンの置き場所kind.rs"]
+mod アイコンの置き場所kind;
 #[path = "不透明な色def.rs"]
 mod 不透明な色def;
 #[path = "不透明な色の選択def.rs"]
@@ -54,6 +56,8 @@ mod 印つきの文字の見積もり;
 mod 印のアイコンのボタンの土台;
 #[path = "数の部品の応答def.rs"]
 mod 数の部品の応答def;
+#[path = "文字の上に置く画像の寸法def.rs"]
+mod 文字の上に置く画像の寸法def;
 #[path = "文字つきボタンの見積もりdef.rs"]
 mod 文字つきボタンの見積もりdef;
 #[path = "直接入力の経過def.rs"]
