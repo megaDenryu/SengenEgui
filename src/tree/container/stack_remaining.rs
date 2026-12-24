@@ -29,9 +29,7 @@ pub(super) fn 残りを渡して描く<M: Clone>(
     ui: &mut egui::Ui,
     発行した応答: &mut Vec<M>,
 ) {
-    let Some((渡す子, 後ろの子)) = 子一覧
-        .get(指定.番号..)
-        .and_then(<[ノード<M>]>::split_first)
+    let Some((渡す子, 後ろの子)) = 子一覧.get(指定.番号..).and_then(<[ノード<M>]>::split_first)
     else {
         return 子を順に描画する(子一覧, ui, 発行した応答);
     };

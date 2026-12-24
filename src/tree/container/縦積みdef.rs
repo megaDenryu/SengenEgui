@@ -10,10 +10,10 @@ use crate::tree::container::layout::{寄せ, 積む向き};
 use crate::tree::container::stack_remaining::残りを渡して描く;
 use crate::tree::container::並べる容器の中の子def::子を置く向き;
 use crate::tree::container::並べる軸def::並べる軸;
-use crate::tree::container::残りを渡す子def::{残りの占め方, 残りを渡す子};
 use crate::tree::container::並べ方の共通の指定def::{
     並べ方の共通の指定, 並べ方の共通の指定のメソッドを足す,
 };
+use crate::tree::container::残りを渡す子def::{残りの占め方, 残りを渡す子};
 use crate::tree::container::順に並べた子の見積もり::順に並べた子;
 use crate::tree::{ノード, 大きさを見積もる材料, 子を順に描画する};
 

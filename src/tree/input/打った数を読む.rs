@@ -15,9 +15,7 @@ pub(super) fn parse打った数(打った字: &str) -> Option<f64> {
 
 fn calc半角の字(字: char) -> char {
     match 字 {
-        '０'..='９' => {
-            char::from_digit(u32::from(字) - u32::from('０'), 10).unwrap_or(字)
-        }
+        '０'..='９' => char::from_digit(u32::from(字) - u32::from('０'), 10).unwrap_or(字),
         '．' | '。' | '｡' => '.',
         '－' | '−' | 'ー' | 'ｰ' | '‐' | '―' => '-',
         '＋' => '+',
