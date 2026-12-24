@@ -19,17 +19,17 @@ impl<T> タブの振り分け<T> {
         }
     }
 
-    /// タブと幅の組を、枠の持つ順で受ける。前に出ているタブは、幅が足りなくても並べる側に入る。
+    /// タブと幅の組を、枠の持つ順で受ける。前に出ているタブは、幅が足りなくても並べる側に入る(並べる数の下限の1がこのタブである)。
     pub(super) fn from幅(
         幅つきのタブlist: Vec<(T, 論理画素)>,
-        前のタブの番号: Option<usize>,
+        前のタブの番号: usize,
         タブの間隔: 論理画素,
         詰め込み: &メニューにまとめる詰め込み,
     ) -> Self {
         let mut 詰める順list: Vec<(usize, (T, 論理画素))> =
             幅つきのタブlist.into_iter().enumerate().collect();
         // @contract 安定な並べ替えなので、前に出ているタブが先頭に来て、残りは枠の持つ順のままになる。
-        詰める順list.sort_by_key(|(番号, _)| Some(*番号) != 前のタブの番号);
+        詰める順list.sort_by_key(|(番号, _)| *番号 != 前のタブの番号);
         let mut 右端 = 論理画素::生成する(0.0);
         let mut 置き終えた位置list = Vec::with_capacity(詰める順list.len());
         for (順, (_, (_, 幅))) in 詰める順list.iter().enumerate() {
@@ -42,10 +42,9 @@ impl<T> タブの振り分け<T> {
                 次に置く位置: 右端,
             });
         }
-        let 前のタブの数 = usize::from(前のタブの番号.is_some());
         let 並べる数 = 詰め込み
             .calc並べる数(&置き終えた位置list)
-            .max(前のタブの数)
+            .max(1)
             .min(詰める順list.len());
         let まとめる側 = 詰める順list.split_off(並べる数);
         Self {
