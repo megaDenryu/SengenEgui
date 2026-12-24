@@ -47,7 +47,9 @@ impl アイコンを上に置いた中身<'_> {
         反応
     }
 
-    fn 並べた文字(&self, ui: &egui::Ui, 横の余白の合計: 論理画素) -> Arc<egui::Galley> {
+    fn 並べた文字(
+        &self, ui: &egui::Ui, 横の余白の合計: 論理画素
+    ) -> Arc<egui::Galley> {
         文字の計測::from描くui(ui).中央にそろえて並べたボタンの文字(
             self.文字,
             &self.装飾,

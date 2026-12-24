@@ -53,8 +53,7 @@ impl<M> 選択ボタン型<M> {
         ui: &egui::Ui,
         装飾: スタイル,
     ) -> Option<アイコンを上に置いた中身<'_>> {
-        if self.アイコンの置き場所 == アイコンの置き場所Kind::文字の前
-            || self.表示文字列.is_empty()
+        if self.アイコンの置き場所 == アイコンの置き場所Kind::文字の前 || self.表示文字列.is_empty()
         {
             return None;
         }

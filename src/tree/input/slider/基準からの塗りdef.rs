@@ -32,7 +32,10 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
         self
     }
 
-    pub(super) fn 基準からの塗りを始める(&self, ui: &egui::Ui) -> Option<基準からの塗り> {
+    pub(super) fn 基準からの塗りを始める(
+        &self,
+        ui: &egui::Ui,
+    ) -> Option<基準からの塗り> {
         let 基準 = self.塗る基準?;
         if self.向き == スライダーの向き::縦 || self.桁ごとの目盛りにする {
             return None;
@@ -103,9 +106,7 @@ impl 基準からの塗り {
 }
 
 // @external egui 0.32.3 の `Slider` の `add_contents`(太さ)・`handle_radius`・`position_range` と同じ式である。
-fn calcつまみの中心が動く範囲(
-    ui: &egui::Ui, 軌道: egui::Rangef
-) -> egui::Rangef {
+fn calcつまみの中心が動く範囲(ui: &egui::Ui, 軌道: egui::Rangef) -> egui::Rangef {
     let 太さ = ui
         .text_style_height(&egui::TextStyle::Body)
         .max(ui.spacing().interact_size.y);

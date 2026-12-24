@@ -112,13 +112,7 @@ impl 文字の計測 {
     ) -> Arc<egui::Galley> {
         self.並べる(egui::text::LayoutJob {
             halign: egui::Align::Center,
-            ..self.文字の組み方(
-                文字,
-                装飾,
-                egui::TextStyle::Button,
-                折り返し方,
-                折り返す幅,
-            )
+            ..self.文字の組み方(文字, 装飾, egui::TextStyle::Button, 折り返し方, 折り返す幅)
         })
     }
 
@@ -132,8 +126,7 @@ impl 文字の計測 {
         折り返し方: 文字の折り返し方Kind,
         折り返す幅: 長さの上限,
     ) -> 縦横の論理画素 {
-        let 組み方 =
-            self.文字の組み方(文字, 装飾, 基準の書体, 折り返し方, 折り返す幅);
+        let 組み方 = self.文字の組み方(文字, 装飾, 基準の書体, 折り返し方, 折り返す幅);
         縦横の論理画素::eguiの大きさから作る(self.並べる(組み方).size())
     }
 
