@@ -68,6 +68,8 @@ mod 色のドラッグdef;
 mod 色の操作の終わりdef;
 #[path = "色の操作の終わりの待ち方kind.rs"]
 mod 色の操作の終わりの待ち方kind;
+#[path = "色の編集画面を持つ四角.rs"]
+mod 色の編集画面を持つ四角;
 #[path = "色の部品の応答def.rs"]
 mod 色の部品の応答def;
 #[path = "連結したボタン.rs"]

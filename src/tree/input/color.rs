@@ -2,16 +2,18 @@
 
 use std::rc::Rc;
 
-use egui::widgets::color_picker::{Alpha, color_edit_button_srgba};
+use egui::widgets::color_picker::Alpha;
 
 use super::色のドラッグdef::{色のドラッグ, 色選択の読み方};
 use super::色の操作の終わりdef::この描画の色の出来事Kind;
+use super::色の編集画面を持つ四角;
 use super::色の部品の応答def::色の部品の応答;
 use crate::measure::{大きさの見積もり, 縦横の論理画素, 置ける範囲};
 use crate::tree::大きさを見積もる材料;
 
 /// 色選択型とは、色を編集する部品の記述のことである。
 pub struct 色選択型<M> {
+    識別子: String,
     現在の色: egui::Color32,
     応答の指定: 色の部品の応答<M>,
     不透明度の欄: Alpha,
@@ -19,10 +21,12 @@ pub struct 色選択型<M> {
 
 impl<M> 色選択型<M> {
     pub(crate) fn 新規(
+        識別子: String,
         現在の色: egui::Color32,
         新しい色から応答を作る: Box<dyn Fn(egui::Color32) -> M>,
     ) -> Self {
         Self {
+            識別子,
             現在の色,
             応答の指定: 色の部品の応答::from色が変わったときの指定(
                 新しい色から応答を作る,
@@ -63,7 +67,7 @@ impl<M> 色選択型<M> {
         self
     }
 
-    /// @external egui の `color_edit_button_srgba` は、押せる部品の標準の大きさ(`interact_size`)のボタンを置く。色を編集する画面は押したときに開く浮かぶ物なので、見積もりに入れない。
+    /// @coupled `色の編集画面を持つ四角` は、押せる部品の標準の大きさ(`interact_size`)のボタンを置く。色を編集する画面は押したときに開く浮かぶ物なので、見積もりに入れない。
     pub(crate) fn 大きさを見積もる(
         &self,
         材料: &大きさを見積もる材料,
@@ -79,9 +83,8 @@ impl<M> 色選択型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        // @external egui 0.32.3 の `color_edit_button_hsva` は、色の編集画面の識別子を、部品を置く前の `auto_id_with("popup")` で決める。
-        let 画面の識別子 = ui.auto_id_with("popup");
-        let 部品 = ui.auto_id_with("SengenEgui の色選択");
+        let 部品 = ui.make_persistent_id(("SengenEgui の色選択", &self.識別子));
+        let 画面の識別子 = 部品.with("色の編集画面");
         let 読み方 = if self.応答の指定.取りやめを読むか() {
             色のドラッグ::take読み方(ui.ctx(), 部品)
         } else {
@@ -93,7 +96,8 @@ impl<M> 色選択型<M> {
                 self.現在の色
             }
         };
-        let 反応 = color_edit_button_srgba(ui, &mut 色, self.不透明度の欄);
+        let 反応 =
+            色の編集画面を持つ四角::描く(ui, 画面の識別子, &mut 色, self.不透明度の欄);
         let 出来事 = self.出来事を判定する(ui.ctx(), 部品, 読み方, 反応.changed(), 色);
         self.応答の指定
             .発行する(ui.ctx(), 部品, 画面の識別子, 出来事, 発行した応答);
@@ -141,6 +145,7 @@ impl<M: 'static> 色選択型<M> {
         self, 応答を変換する: Rc<dyn Fn(M) -> N>
     ) -> 色選択型<N> {
         色選択型 {
+            識別子: self.識別子,
             現在の色: self.現在の色,
             応答の指定: self.応答の指定.写す(応答を変換する),
             不透明度の欄: self.不透明度の欄,
