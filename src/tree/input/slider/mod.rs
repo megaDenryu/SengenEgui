@@ -22,6 +22,7 @@ pub use orientation::スライダーの向き;
 use track::軌道の幅;
 
 /// スライダー型とは、範囲内の数をつまみで編集する部品の記述のことである。
+/// 数値の欄の直接入力で何も打たずに欄を離れたときは、欄が丸めて出していた字を値にせず、何も発しない。
 pub struct スライダー型<M, 数: egui::emath::Numeric> {
     値: 数,
     範囲: RangeInclusive<数>,

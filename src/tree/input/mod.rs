@@ -38,6 +38,8 @@ mod time_rows;
 mod 不透明な色def;
 #[path = "不透明な色の選択def.rs"]
 mod 不透明な色の選択def;
+#[path = "直接入力の経過def.rs"]
+mod 直接入力の経過def;
 #[path = "値のドラッグの始まりdef.rs"]
 mod 値のドラッグの始まりdef;
 #[path = "切り替えの群.rs"]
