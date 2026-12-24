@@ -98,11 +98,10 @@ impl<M, P> タブを足す候補<M, P> {
             .map_or(self.説明.as_deref(), |印のアイコン| {
                 Some(&*印のアイコン.説明)
             });
-        if let Some(説明) = 出す説明 {
-            読み上げの名前::新規(説明).反応へ付ける(&ボタン, egui::WidgetType::Button);
-            egui::Tooltip::for_enabled(&ボタン).show(|ui| ui.label(説明));
-            egui::Tooltip::for_disabled(&ボタン).show(|ui| ui.label(説明));
-        }
+        let ボタン = match 出す説明 {
+            Some(説明) => 読み上げの名前::新規(説明).ボタンの説明として付ける(ボタン),
+            None => ボタン,
+        };
         egui::Popup::menu(&ボタン).show(|ui| {
             for 項目 in 候補 {
                 let (表示文字列, 応答) = 項目.into表示文字列と応答();

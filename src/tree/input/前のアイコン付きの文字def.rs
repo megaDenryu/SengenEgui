@@ -59,13 +59,10 @@ impl<'a> 前のアイコン付きの文字<'a> {
     /// egui の `on_hover_text`(押せるときだけ出る)と `on_disabled_hover_text`(押せないときだけ出る)を両方呼ぶので、
     /// どちらの状態でも読める。説明を持たない部品(文字つきの部品)には何もしない。
     pub(super) fn 説明を付ける(&self, 反応: egui::Response) -> egui::Response {
-        let Some(文) = self.説明 else {
-            return 反応;
-        };
-        読み上げの名前::新規(文).反応へ付ける(&反応, egui::WidgetType::Button);
-        反応
-            .on_hover_text(文.to_string())
-            .on_disabled_hover_text(文.to_string())
+        match self.説明 {
+            Some(文) => 読み上げの名前::新規(文).ボタンの説明として付ける(反応),
+            None => 反応,
+        }
     }
 
     /// 文字と前の絵を組んだ egui のボタンの土台と、前のアイコンを描けなかった理由を返す。

@@ -16,6 +16,18 @@ impl 読み上げの名前 {
         反応.widget_info(|| egui::WidgetInfo::labeled(種類, 反応.enabled(), self.0.clone()));
     }
 
+    /// 文字だけでは意味の読めないボタンに、説明を付ける。説明を、読み上げの名前にし、ポインタが乗ると、押せるときも押せないときも出す。
+    /// 名前と、ポインタが乗ったときの説明の片方だけを付ける書き忘れを防ぐため、ボタンの説明は、必ずこの関数で付ける。
+    pub(crate) fn ボタンの説明として付ける(
+        &self,
+        反応: egui::Response,
+    ) -> egui::Response {
+        self.反応へ付ける(&反応, egui::WidgetType::Button);
+        反応
+            .on_hover_text(self.0.clone())
+            .on_disabled_hover_text(self.0.clone())
+    }
+
     /// チェックボックスの反応に、名前と、入っているかを持つ節点を足す。
     pub(crate) fn チェックボックスへ付ける(
         &self,
