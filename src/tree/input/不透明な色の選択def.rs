@@ -13,11 +13,13 @@ pub struct 不透明な色選択型<M> {
 
 impl<M: 'static> 不透明な色選択型<M> {
     pub(crate) fn 新規(
+        識別子: String,
         現在の色: 不透明な色,
         新しい色から応答を作る: impl Fn(不透明な色) -> M + 'static,
     ) -> Self {
         Self {
             色選択: 色選択型::新規(
+                識別子,
                 現在の色.toeguiの色(),
                 Box::new(move |色| {
                     新しい色から応答を作る(不透明な色::from不透明なeguiの色(色))
