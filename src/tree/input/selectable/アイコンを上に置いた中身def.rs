@@ -11,6 +11,7 @@ use crate::tree::文字の計測def::文字の計測;
 
 pub(super) struct アイコンを上に置いた中身<'a> {
     pub(super) 画像: egui::Image<'static>,
+    pub(super) 状態の文字の色で塗るか: bool,
     pub(super) 画像の寸法: 文字の上に置く画像の寸法,
     pub(super) 文字: &'a str,
     pub(super) 装飾: スタイル,
@@ -75,9 +76,10 @@ impl アイコンを上に置いた中身<'_> {
             .align_size_within_rect(中身の大きさ.eguiへ渡す値(), 反応.rect);
         let 画像の矩形 = egui::Align2::CENTER_TOP
             .align_size_within_rect(self.画像の寸法.大きさ.eguiへ渡す値(), 中身の矩形);
-        let 画像 = match self.装飾.文字色 {
-            Some(_) => self.画像,
-            None => self.画像.tint(文字の色),
+        let 画像 = if self.状態の文字の色で塗るか {
+            self.画像.tint(文字の色)
+        } else {
+            self.画像
         };
         画像.paint_at(ui, 画像の矩形);
         // @external 行ごとに中央へそろえた文字は、左端でなく横の中央を原点にして並ぶ。
