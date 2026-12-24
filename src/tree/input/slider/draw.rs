@@ -3,6 +3,7 @@
 use super::track::{縦の軌道の高さを書く, 軌道の横に並ぶもの};
 use super::{スライダーの向き, スライダー型};
 use crate::tree::input::erased::描画の結果;
+use crate::tree::input::打った数を読む::parse打った数;
 
 impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
     pub(super) fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
@@ -10,7 +11,8 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
         let mut 部品 = egui::Slider::new(&mut 値, self.範囲.clone())
             .orientation(self.向き.eguiの向き())
             .show_value(self.数値を表示する)
-            .logarithmic(self.桁ごとの目盛りにする);
+            .logarithmic(self.桁ごとの目盛りにする)
+            .custom_parser(parse打った数);
         if let Some(文字) = &self.添える文字 {
             部品 = 部品.text(文字.clone());
         }
