@@ -42,13 +42,14 @@ pub(super) fn 残りを渡して描く<M: Clone>(
     let 後ろの長さ = 後ろの子の長さ::calc(後ろの子, 軸, ui, 控えの識別子);
     let 使える長さ = 軸.eguiの主軸の値(ui.available_size_before_wrap());
     let 渡す長さ = (使える長さ - 後ろの長さ.長さ(使える長さ)).max(0.0);
-    let 渡した矩形 = 渡す子を描く(渡す子, 指定.占め方, 渡す長さ, 軸, ui, 発行した応答);
+    渡す子を描く(渡す子, 指定.占め方, 渡す長さ, 軸, ui, 発行した応答);
+    let 渡した子の次の位置 = calc次に置く主軸の位置(ui);
     let 要求の数 = 描き直しの要求の数::from今の回(ui.ctx());
     子を順に描画する(後ろの子, ui, 発行した応答);
     if let 後ろの子の長さ::控え(前の控え) = 後ろの長さ
         && !要求の数.増えたか(ui.ctx())
     {
-        let 今回 = calc後ろの子が占めた長さ(ui, 渡した矩形);
+        let 今回 = (calc次に置く主軸の位置(ui) - 渡した子の次の位置).max(0.0);
         let 変わったか =
             前の控え.is_none_or(|控え| 比べる長さ(控え.長さ()).違うか(比べる長さ(今回)));
         if 変わったか {
@@ -58,7 +59,7 @@ pub(super) fn 残りを渡して描く<M: Clone>(
     }
 }
 
-// 渡す子を、渡す長さの領域へ描き、領域の矩形を返す。使い切る子は主軸に渡す長さをちょうど占め、縮む子は中身の長さだけを占める(どちらも、中身がそれより長ければ中身の長さになる)。
+// 渡す子を、渡す長さの領域へ描く。使い切る子は主軸に渡す長さをちょうど占め、縮む子は中身の長さだけを占める(どちらも、中身がそれより長ければ中身の長さになる)。
 // 交差軸は、横並びでは操作部品の高さ、縦積みでは使える幅を領域の大きさにする。
 fn 渡す子を描く<M: Clone>(
     渡す子: &ノード<M>,
@@ -67,7 +68,7 @@ fn 渡す子を描く<M: Clone>(
     軸: 並べる軸,
     ui: &mut egui::Ui,
     発行した応答: &mut Vec<M>,
-) -> egui::Rect {
+) {
     let 大きさ = match 軸 {
         並べる軸::横 => egui::vec2(渡す長さ, ui.spacing().interact_size.y),
         並べる軸::縦 => egui::vec2(ui.available_size_before_wrap().x, 渡す長さ),
@@ -79,22 +80,20 @@ fn 渡す子を描く<M: Clone>(
             (残りの占め方::使い切る, 並べる軸::縦) => 内側.set_min_height(渡す長さ),
             (残りの占め方::中身の長さまでに縮む, _) => {}
         }
-        渡す子.描画する(内側, 発行した応答)
-    })
-    .response
-    .rect
+        渡す子.描画する(内側, 発行した応答);
+    });
 }
 
-// 渡した子の後ろの子が、渡した子との間隔を含めて主軸に占めた長さ。並べ方の矩形の、渡した子の矩形の終わりから先の長さである。
-fn calc後ろの子が占めた長さ(ui: &egui::Ui, 渡した矩形: egui::Rect) -> f32 {
-    let 全体 = ui.min_rect();
-    let 長さ = match ui.layout().main_dir() {
-        egui::Direction::LeftToRight => 全体.right() - 渡した矩形.right(),
-        egui::Direction::RightToLeft => 渡した矩形.left() - 全体.left(),
-        egui::Direction::TopDown => 全体.bottom() - 渡した矩形.bottom(),
-        egui::Direction::BottomUp => 渡した矩形.top() - 全体.top(),
-    };
-    長さ.max(0.0)
+// 次の部品を置く主軸の位置。並べる向きへ進むほど大きくなる値で返すので、後ろの子を描く前と後の差が、後ろの子が渡した子との間隔を含めて占めた長さになる。
+// 並べ方の矩形の端からは測らない。並べ方に幅の指定があると、矩形は中身より先に指定の幅まで広がっており、縮んだ子の後ろの空きまで数えてしまうためである。
+fn calc次に置く主軸の位置(ui: &egui::Ui) -> f32 {
+    let 次の場所 = ui.cursor();
+    match ui.layout().main_dir() {
+        egui::Direction::LeftToRight => 次の場所.left(),
+        egui::Direction::RightToLeft => -次の場所.right(),
+        egui::Direction::TopDown => 次の場所.top(),
+        egui::Direction::BottomUp => -次の場所.bottom(),
+    }
 }
 
 // 後ろの子の長さとは、渡す子の後ろの子が、渡す子との間隔を含めて主軸に占める長さを、どこから知ったかの区別のことである。
