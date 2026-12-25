@@ -17,26 +17,45 @@ impl ボタンの中身の寄せKind {
         ui: &egui::Ui,
         画像: Option<egui::Image<'static>>,
         文字: Option<egui::WidgetText>,
-    ) -> egui::Button<'static> {
-        match self {
+    ) -> 寄せを決めたボタン {
+        let 土台 = match self {
             Self::置く先の配置に従う => egui::Button::opt_image_and_text(画像, 文字),
             Self::左 => egui::Button::new(左に寄せた中身(ui, 画像, 文字)),
+        };
+        寄せを決めたボタン {
+            土台,
+            寄せ: self,
+        }
+    }
+}
+
+/// @contract 中身の組み方と置き方は寄せで対になるので、egui のボタンを取り出す関数を持たず、`置く` だけで置く。
+pub(super) struct 寄せを決めたボタン {
+    土台: egui::Button<'static>,
+    寄せ: ボタンの中身の寄せKind,
+}
+
+impl 寄せを決めたボタン {
+    /// 枠・塗り・最小幅などの指定を、egui のボタンへ重ねる。
+    pub(super) fn with土台(
+        self,
+        重ねる: impl FnOnce(egui::Button<'static>) -> egui::Button<'static>,
+    ) -> Self {
+        Self {
+            土台: 重ねる(self.土台),
+            ..self
         }
     }
 
-    /// `土台を組む` が返したボタンを置く。
-    pub(super) fn 部品を置く(
-        self,
-        ui: &mut egui::Ui,
-        有効: bool,
-        部品: egui::Button<'static>,
-    ) -> egui::Response {
-        match self {
-            Self::置く先の配置に従う => ui.add_enabled(有効, 部品),
-            Self::左 => {
+    pub(super) fn 置く(self, ui: &mut egui::Ui, 有効: bool) -> egui::Response {
+        match self.寄せ {
+            ボタンの中身の寄せKind::置く先の配置に従う => {
+                ui.add_enabled(有効, self.土台)
+            }
+            ボタンの中身の寄せKind::左 => {
                 let 元の間隔 = ui.spacing().icon_spacing;
                 ui.spacing_mut().icon_spacing = 0.0;
-                let 反応 = ui.add_enabled(有効, 部品);
+                let 反応 = ui.add_enabled(有効, self.土台);
                 ui.spacing_mut().icon_spacing = 元の間隔;
                 反応
             }
