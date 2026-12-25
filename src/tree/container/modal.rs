@@ -200,6 +200,8 @@ impl<M: Clone> モーダル型<M> {
                             .min_scrolled_height(0.0)
                             .auto_shrink([true, true])
                             .show(中身, |中身| {
+                                // @external egui は、縦の棒が出る途中で中身の幅を端数にし、丸めの差だけ範囲を超えた中身にも横の棒を出す。幅いっぱいの部品が範囲を超えないよう、幅を整数へ切り下げる。
+                                中身.set_max_width(中身.available_width().floor());
                                 子を順に描画する(&self.子一覧, 中身, 発行した応答)
                             });
                     }
