@@ -3,12 +3,13 @@
 use crate::icon::アイコン;
 use crate::measure::論理画素;
 use crate::style::スタイル;
+use crate::tree::input::ボタンの中身の寄せkind::ボタンの中身の寄せKind;
 use crate::tree::input::前のアイコン付きの文字def::前のアイコン付きの文字;
 use crate::tree::input::前の絵kind::前の絵Kind;
 use crate::tree::文字の折り返し方Kind;
 use crate::部品の描き手の差し替え::部品の種類;
 
-/// ボタンの見た目とは、ボタンの表示文字列と、装飾と、有効・最小幅・小さい・枠なし・前のアイコン・強調色の上・文字の折り返し方の指定の組のことである。
+/// ボタンの見た目とは、ボタンの表示文字列と、装飾と、有効・最小幅・小さい・枠なし・前のアイコン・強調色の上・文字の折り返し方・中身の寄せの指定の組のことである。
 /// 応答と写す文字列は持たない。
 pub(super) struct ボタンの見た目 {
     pub(super) 表示文字列: String,
@@ -21,6 +22,7 @@ pub(super) struct ボタンの見た目 {
     pub(super) 前のアイコンの一辺指定: Option<論理画素>,
     pub(super) 強調色の上: bool,
     pub(super) 折り返し方: 文字の折り返し方Kind,
+    pub(super) 寄せ: ボタンの中身の寄せKind,
     pub(super) アイコンの説明: Option<String>, // アイコンだけのボタンが必ず持つ説明。文字つきのボタンは持たない
 }
 
@@ -37,6 +39,7 @@ impl ボタンの見た目 {
             前のアイコンの一辺指定: None,
             強調色の上: false,
             折り返し方: 文字の折り返し方Kind::折り返さない,
+            寄せ: ボタンの中身の寄せKind::置く先の配置に従う,
             アイコンの説明: None,
         }
     }
@@ -48,6 +51,7 @@ impl ボタンの見た目 {
             前の絵: self.前のアイコン.map(前の絵Kind::アイコン),
             前のアイコンの一辺指定: self.前のアイコンの一辺指定,
             説明: self.アイコンの説明.as_deref(),
+            寄せ: self.寄せ,
         }
     }
 

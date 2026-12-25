@@ -5,6 +5,7 @@
 //! テーマの強調色の上の文字色よりその色を優先する。
 
 use super::アイコンの置き場所kind::アイコンの置き場所Kind;
+use super::ボタンの中身の寄せkind::ボタンの中身の寄せKind;
 use super::前のアイコン付きの文字def::前のアイコン付きの文字;
 use super::前の絵kind::前の絵Kind;
 use crate::icon::アイコン;
@@ -167,6 +168,7 @@ impl<M> 選択ボタン型<M> {
             前の絵: self.前の絵.clone(),
             前のアイコンの一辺指定: self.前のアイコンの一辺指定,
             説明: self.アイコンの説明.as_deref(),
+            寄せ: ボタンの中身の寄せKind::置く先の配置に従う,
         }
     }
 
