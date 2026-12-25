@@ -4,7 +4,7 @@ use crate::icon::アイコン;
 use crate::measure::論理画素;
 use crate::style::スタイル;
 use crate::tree::input::ボタンの中身の寄せkind::{
-    ボタンの中身の寄せKind, 寄せを決めたボタン
+    ボタンの中身の寄せKind, 寄せを決めたボタン,
 };
 use crate::tree::文字の折り返し方Kind;
 use crate::部品の描き手の差し替え::{
