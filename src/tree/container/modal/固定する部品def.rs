@@ -54,9 +54,7 @@ impl<M: 'static> モーダルの固定する部品<M> {
         self,
         応答を変換する: &Rc<dyn Fn(M) -> N>,
     ) -> モーダルの固定する部品<N> {
-        モーダルの固定する部品(Box::new(
-            self.0.rcで写す(Rc::clone(応答を変換する)),
-        ))
+        モーダルの固定する部品(Box::new(self.0.rcで写す(Rc::clone(応答を変換する))))
     }
 }
 

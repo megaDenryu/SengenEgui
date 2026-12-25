@@ -76,9 +76,7 @@ impl モーダルの置き場所 {
     }
 
     /// @contract 固定する部品が無ければ None である。
-    pub(super) fn calc境の線(
-        &self, 描いた中身の幅: f32
-    ) -> Option<(egui::Rangef, f32)> {
+    pub(super) fn calc境の線(&self, 描いた中身の幅: f32) -> Option<(egui::Rangef, f32)> {
         self.固定した部品.map(|場所| {
             let 横 = egui::Rangef::new(self.範囲.left(), self.範囲.left() + 描いた中身の幅);
             (横, 場所.境の線の位置)

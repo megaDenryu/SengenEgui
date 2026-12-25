@@ -8,8 +8,7 @@ pub(super) struct モーダルの枠の面(pub(super) egui::Id);
 
 impl モーダルの枠の面 {
     pub(super) fn read覚えた大きさ(
-        self,
-        eguiの本体: &egui::Context,
+        self, eguiの本体: &egui::Context
     ) -> Option<egui::Vec2> {
         egui::AreaState::load(eguiの本体, self.0).and_then(|面| 面.size)
     }
