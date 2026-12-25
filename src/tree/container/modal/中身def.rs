@@ -1,5 +1,6 @@
-//! @contract 中身は、置き場所が答えた矩形へ描き、画面に収める指定があれば、その矩形で切り取ってスクロールさせる。
+//! @contract 中身は、置き場所が答えた矩形へ描き、画面に収める指定があれば、その矩形で切り取ってスクロールさせる。固定する部品の上で回したホイールも、中身を送る。
 
+use super::固定する部品の上のホイールdef::固定する部品の上のホイールを渡す;
 use super::モーダルの置き場所def::モーダルの置き場所;
 use crate::tree::{ノード, 子を順に描画する};
 
@@ -19,18 +20,24 @@ impl<M: Clone> モーダルの中身<'_, M> {
         発行した応答: &mut Vec<M>,
     ) -> f32 {
         let 矩形 = 置き場所.中身の矩形();
-        let 中身の欄 = egui::UiBuilder::new().max_rect(矩形);
-        内側
+        // @external `scope_builder` は親の自動の識別子を進めないので、識別子を与えないと、この後に `new_child` で作る閉じるボタンの Ui と重なる。
+        let 中身の欄 = egui::UiBuilder::new().id_salt("中身").max_rect(矩形);
+        let (幅, スクロール) = 内側
             .scope_builder(中身の欄, |中身| {
                 中身.set_min_width(置き場所.中身の最小の幅());
-                if self.スクロールするか {
-                    self.スクロールの中に描く(中身, 矩形, 発行した応答);
+                let スクロール = if self.スクロールするか {
+                    Some(self.スクロールの中に描く(中身, 矩形, 発行した応答))
                 } else {
                     子を順に描画する(self.子一覧, 中身, 発行した応答);
-                }
-                中身.min_rect().width()
+                    None
+                };
+                (中身.min_rect().width(), スクロール)
             })
-            .inner
+            .inner;
+        if let (Some(スクロール), Some(縦)) = (スクロール, 置き場所.calc固定した行の縦()) {
+            固定する部品の上のホイールを渡す(内側, スクロール, 縦);
+        }
+        幅
     }
 
     fn スクロールの中に描く(
@@ -38,7 +45,7 @@ impl<M: Clone> モーダルの中身<'_, M> {
         中身: &mut egui::Ui,
         矩形: egui::Rect,
         発行した応答: &mut Vec<M>,
-    ) {
+    ) -> egui::scroll_area::ScrollAreaOutput<()> {
         // @external 最小の大きさを0にしないと、egui は狭い矩形でも64論理画素まで領域を広げ、枠が範囲を超える。
         egui::ScrollArea::both()
             .id_salt(format!("{}の中身", self.識別子))
@@ -51,6 +58,6 @@ impl<M: Clone> モーダルの中身<'_, M> {
                 // @external egui は、縦の棒が出る途中で中身の幅を端数にし、丸めの差だけ範囲を超えた中身にも横の棒を出す。幅いっぱいの部品が範囲を超えないよう、幅を整数へ切り下げる。
                 中身.set_max_width(中身.available_width().floor());
                 子を順に描画する(self.子一覧, 中身, 発行した応答)
-            });
+            })
     }
 }
