@@ -6,10 +6,14 @@ use std::rc::Rc;
 
 #[path = "modal/モーダルの置き場所def.rs"]
 mod モーダルの置き場所def;
+#[path = "modal/中身def.rs"]
+mod 中身def;
 #[path = "modal/出した回def.rs"]
 mod 出した回def;
 #[path = "modal/固定する部品def.rs"]
 mod 固定する部品def;
+#[path = "modal/枠の面def.rs"]
+mod 枠の面def;
 #[path = "modal/題の行def.rs"]
 mod 題の行def;
 #[path = "modal/題の行の寸法def.rs"]
@@ -19,14 +23,15 @@ pub use 出した回def::このウインドウにこの描画でモーダルを�
 use super::wrapping::置き直すので描き直しを求める;
 use super::浮かぶ物置き場::浮かぶ物を置ける領域;
 use crate::icon::アイコン;
-use crate::layer::重なりの層;
 use crate::measure::論理画素;
 use crate::tree::display::文字表示型;
-use crate::tree::{ノード, 子を順に描画する};
+use crate::tree::ノード;
 use crate::部品の描き手の差し替え::{ダイアログの描き手, 描かれた文字};
 use モーダルの置き場所def::モーダルの置き場所;
+use 中身def::モーダルの中身;
 use 出した回def::モーダルを出した回;
 use 固定する部品def::{モーダルの固定する部品, 境の線を引く};
+use 枠の面def::モーダルの枠の面;
 use 題の行def::モーダルの題の行;
 
 /// @contract モーダル型とは、画面を覆って操作を独占する区画の記述のことである。
@@ -118,19 +123,20 @@ impl<M: Clone> モーダル型<M> {
         let ダイアログ = ダイアログの描き手::readモーダルの描き手(ui);
         let 識別子 = egui::Id::new(&self.識別子);
         let 領域 = 浮かぶ物を置ける領域::from残りの範囲(本体);
+        let 面 = モーダルの枠の面(識別子);
         let 置ける大きさ =
             self.calc題の行と中身を置ける大きさ(領域, ダイアログ.枠の余白());
         let モーダル = ダイアログ.モーダルへ当てる(
-            egui::Modal::new(識別子).area(領域の中央に置く面(識別子, 領域.中央())),
+            egui::Modal::new(識別子).area(面.to中央に置くarea(領域.中央())),
         );
-        let 前の回の枠の大きさ = read覚えた枠の大きさ(本体, 識別子);
+        let 前の回の枠の大きさ = 面.read覚えた大きさ(本体);
         let 結果 = モーダル.show(本体, |内側| {
             let 場所 = ダイアログ.場所を取る(内側);
             let 題名 = self.題の行と中身を描く(内側, 置ける大きさ, 発行した応答);
             (場所, 内側.min_rect(), 題名)
         });
         // @external egui は、前の回の枠の大きさから中央の位置を決め、大きさが変わっても描き直しを求めない。
-        if read覚えた枠の大きさ(本体, 識別子) != 前の回の枠の大きさ {
+        if 面.read覚えた大きさ(本体) != 前の回の枠の大きさ {
             置き直すので描き直しを求める(本体);
         }
         let 閉じようとしたか =
@@ -184,13 +190,15 @@ impl<M: Clone> モーダル型<M> {
             部品の間,
         );
         let 置き場所 = match &self.固定する部品 {
-            Some(固定する部品) => {
-                let 矩形 = 置き場所.固定する部品を置ける矩形();
-                置き場所.with固定した部品(固定する部品.描く(内側, 矩形, 発行した応答))
-            }
+            Some(部品) => 部品.描いて置く(内側, 置き場所, 発行した応答),
             None => 置き場所,
         };
-        let 中身の幅 = self.中身を描く(内側, &置き場所, 発行した応答);
+        let 中身 = モーダルの中身 {
+            識別子: &self.識別子,
+            子一覧: &self.子一覧,
+            スクロールするか: self.画面の端との間.is_some(),
+        };
+        let 中身の幅 = 中身.描く(内側, &置き場所, 発行した応答);
         if let Some((横, 縦の位置)) = 置き場所.calc境の線(中身の幅) {
             境の線を引く(内側, 横, 縦の位置);
         }
@@ -198,59 +206,6 @@ impl<M: Clone> モーダル型<M> {
             .zip(置き場所.calc題の行の矩形(中身の幅))
             .map(|(題の行, 矩形)| 題の行.描く(内側, &矩形, 発行した応答))
     }
-
-    /// @contract 中身を、置き場所が答えた矩形へ描き、描いた幅を返す。画面に収める指定があれば、その矩形で切り取ってスクロールさせる。
-    fn 中身を描く(
-        &self,
-        内側: &mut egui::Ui,
-        置き場所: &モーダルの置き場所,
-        発行した応答: &mut Vec<M>,
-    ) -> f32 {
-        let 矩形 = 置き場所.中身の矩形();
-        let 中身の欄 = egui::UiBuilder::new().max_rect(矩形);
-        内側
-            .scope_builder(中身の欄, |中身| {
-                中身.set_min_width(置き場所.中身の最小の幅());
-                match self.画面の端との間 {
-                    None => 子を順に描画する(&self.子一覧, 中身, 発行した応答),
-                    Some(_) => {
-                        // @external 最小の大きさを0にしないと、egui は狭い矩形でも64論理画素まで領域を広げ、枠が範囲を超える。
-                        egui::ScrollArea::both()
-                            .id_salt(format!("{}の中身", self.識別子))
-                            .max_width(矩形.width())
-                            .max_height(矩形.height())
-                            .min_scrolled_width(0.0)
-                            .min_scrolled_height(0.0)
-                            .auto_shrink([true, true])
-                            .show(中身, |中身| {
-                                // @external egui は、縦の棒が出る途中で中身の幅を端数にし、丸めの差だけ範囲を超えた中身にも横の棒を出す。幅いっぱいの部品が範囲を超えないよう、幅を整数へ切り下げる。
-                                中身.set_max_width(中身.available_width().floor());
-                                子を順に描画する(&self.子一覧, 中身, 発行した応答)
-                            });
-                    }
-                }
-                中身.min_rect().width()
-            })
-            .inner
-    }
-}
-
-fn read覚えた枠の大きさ(
-    eguiの本体: &egui::Context,
-    識別子: egui::Id,
-) -> Option<egui::Vec2> {
-    egui::AreaState::load(eguiの本体, 識別子).and_then(|面| 面.size)
-}
-
-// @coupled egui の `Modal` の既定の面から置き場所だけを替える。egui を上げるときは、既定の面の指定と突き合わせる。
-fn 領域の中央に置く面(識別子: egui::Id, 中央: egui::Pos2) -> egui::Area {
-    egui::Area::new(識別子)
-        .kind(egui::UiKind::Modal)
-        .sense(egui::Sense::hover())
-        .pivot(egui::Align2::CENTER_CENTER)
-        .fixed_pos(中央)
-        .order(重なりの層::開いたメニューとモーダル.eguiへ渡す順位())
-        .interactable(true)
 }
 
 impl<M: 'static> モーダル型<M> {
