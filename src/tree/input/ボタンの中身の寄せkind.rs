@@ -19,9 +19,7 @@ impl ボタンの中身の寄せKind {
         文字: Option<egui::WidgetText>,
     ) -> egui::Button<'static> {
         match self {
-            Self::置く先の配置に従う => {
-                egui::Button::opt_image_and_text(画像, 文字)
-            }
+            Self::置く先の配置に従う => egui::Button::opt_image_and_text(画像, 文字),
             Self::左 => egui::Button::new(左に寄せた中身(ui, 画像, 文字)),
         }
     }

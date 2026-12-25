@@ -36,6 +36,8 @@ mod text_field;
 mod time_rows;
 #[path = "アイコンの置き場所kind.rs"]
 mod アイコンの置き場所kind;
+#[path = "ボタンの中身の寄せkind.rs"]
+mod ボタンの中身の寄せkind;
 #[path = "不透明な色def.rs"]
 mod 不透明な色def;
 #[path = "不透明な色の選択def.rs"]
@@ -58,8 +60,6 @@ mod 印つきの文字の見積もり;
 mod 印のアイコンのボタンの土台;
 #[path = "打った数を読む.rs"]
 mod 打った数を読む;
-#[path = "ボタンの中身の寄せkind.rs"]
-mod ボタンの中身の寄せkind;
 #[path = "数の部品の応答def.rs"]
 mod 数の部品の応答def;
 #[path = "文字つきボタンの見積もりdef.rs"]
