@@ -12,9 +12,7 @@ pub(super) enum メニューの開閉の合図 {
 impl メニューの開閉の合図 {
     /// @contract 右ボタンの長押しとドラッグは egui がクリックと数えないので開かない。画面を指で長く押した場合は、子を含む反応の長押しで開く。
     pub(super) fn 判定する(
-        ui: &egui::Ui,
-        反応: &egui::Response,
-        内側が受けたか: bool,
+        ui: &egui::Ui, 反応: &egui::Response, 内側が受けたか: bool
     ) -> Self {
         let 右クリックされた位置 = ui
             .input(|入力| {
@@ -25,9 +23,7 @@ impl メニューの開閉の合図 {
                     .flatten()
             })
             .filter(|_| ui.is_enabled() && ui.rect_contains_pointer(反応.rect));
-        let 長押しされた位置 = 反応
-            .interact_pointer_pos()
-            .filter(|_| 反応.long_touched());
+        let 長押しされた位置 = 反応.interact_pointer_pos().filter(|_| 反応.long_touched());
         match 右クリックされた位置
             .or(長押しされた位置)
             .filter(|_| !内側が受けたか)
