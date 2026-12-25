@@ -71,10 +71,18 @@ impl<'描画, M: Clone> モーダルの題の行<'描画, M> {
                 .max_rect(矩形.題名)
                 .layout(egui::Layout::top_down(egui::Align::Center)),
         );
+        // @contract 折り返さない題名の、置く矩形からはみ出した左右を、閉じるボタンと枠の外へ出さない。字の上下は、行の高さから少し出ることがあるので切らない。
+        let 縦の余り = egui::vec2(0.0, 内側.visuals().clip_rect_margin);
+        題名の欄.set_clip_rect(
+            矩形
+                .題名
+                .expand2(縦の余り)
+                .intersect(内側.clip_rect()),
+        );
         let 場所 = 図形の場所::取る(題名の欄.painter().clone());
         let 反応 = self.題名.描画する(&mut 題名の欄);
         描かれた文字 {
-            矩形: 反応.rect,
+            矩形: 反応.rect.intersect(矩形.題名),
             色: 場所
                 .find予約後に描かれた最初の文字列()
                 .and_then(|文字| 文字.色),
