@@ -58,12 +58,7 @@ impl 文字表示型 {
         材料: &大きさを見積もる材料,
         範囲: 置ける範囲,
     ) -> 縦横の論理画素 {
-        材料.calc文字の大きさ(
-            &self.内容,
-            &self.装飾値,
-            self.折り返し方指定,
-            範囲.幅,
-        )
+        材料.calc文字の大きさ(&self.内容, &self.装飾値, self.折り返し方指定, 範囲.幅)
     }
 
     pub(crate) fn 描画する(&self, ui: &mut egui::Ui) -> egui::Response {

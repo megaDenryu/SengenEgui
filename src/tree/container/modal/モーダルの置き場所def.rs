@@ -49,10 +49,8 @@ impl モーダルの置き場所 {
         &self, 描いた中身の幅: f32
     ) -> Option<題の行の矩形> {
         self.題の行.map(|題の行| {
-            let 行 = egui::Rect::from_min_size(
-                self.左上,
-                egui::vec2(描いた中身の幅, 題の行.高さ()),
-            );
+            let 行 =
+                egui::Rect::from_min_size(self.左上, egui::vec2(描いた中身の幅, 題の行.高さ()));
             題の行の矩形 {
                 行,
                 題名: 題の行.calc題名を置く矩形(行),

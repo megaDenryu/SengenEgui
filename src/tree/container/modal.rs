@@ -106,7 +106,8 @@ impl<M: Clone> モーダル型<M> {
         let ダイアログ = ダイアログの描き手::readモーダルの描き手(ui);
         let 識別子 = egui::Id::new(&self.識別子);
         let 領域 = 浮かぶ物を置ける領域::from残りの範囲(本体);
-        let 置ける大きさ = self.calc題の行と中身を置ける大きさ(領域, ダイアログ.枠の余白());
+        let 置ける大きさ =
+            self.calc題の行と中身を置ける大きさ(領域, ダイアログ.枠の余白());
         let モーダル = ダイアログ.モーダルへ当てる(
             egui::Modal::new(識別子).area(領域の中央に置く面(識別子, 領域.中央())),
         );
@@ -213,7 +214,8 @@ impl<M: Clone> モーダル型<M> {
 }
 
 fn read覚えた枠の大きさ(
-    eguiの本体: &egui::Context, 識別子: egui::Id
+    eguiの本体: &egui::Context,
+    識別子: egui::Id,
 ) -> Option<egui::Vec2> {
     egui::AreaState::load(eguiの本体, 識別子).and_then(|面| 面.size)
 }

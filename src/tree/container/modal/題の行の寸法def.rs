@@ -30,7 +30,9 @@ impl 題名を測る前の題の行 {
         self.題名の幅の上限
     }
 
-    pub(super) const fn into寸法(self, 測った題名の大きさ: egui::Vec2) -> 題の行の寸法 {
+    pub(super) const fn into寸法(
+        self, 測った題名の大きさ: egui::Vec2
+    ) -> 題の行の寸法 {
         題の行の寸法 {
             測る前: self,
             題名の大きさ: 測った題名の大きさ,
