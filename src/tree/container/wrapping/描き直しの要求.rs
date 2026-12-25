@@ -27,7 +27,7 @@ impl 描き直しの要求の数 {
     }
 }
 
-// 子を置き直すので、この回の描画を捨てて同じ入力でもう一度描くよう egui へ求める。ただし、この回に入力があるときと、egui がこの回の後に
+// 子かモーダルの枠を置き直すので、この回の描画を捨てて同じ入力でもう一度描くよう egui へ求める。ただし、この回に入力があるときと、egui がこの回の後に
 // もう描かないとき(1フレームに描く回数の上限 `max_passes` に達したとき)は、捨てずに、置き直した配置を次のフレームで描くよう求める。
 // 注意: `Context::run` は入力を最初の回にだけ渡す。入力のある回を捨てると、その回の押下・キー・文字・ホイール・ドラッグの動きが失われる。
 pub(in crate::tree::container) fn 置き直すので描き直しを求める(ctx: &egui::Context) {
@@ -36,7 +36,7 @@ pub(in crate::tree::container) fn 置き直すので描き直しを求める(ctx
         *数 = 数.wrapping_add(1);
     });
     if !入力のある回か(ctx) {
-        ctx.request_discard("並べた子の置き場所が変わった");
+        ctx.request_discard("部品の置き場所が変わった");
     }
     if !ctx.will_discard() {
         ctx.request_repaint();
@@ -53,5 +53,5 @@ fn 入力のある回か(ctx: &egui::Context) -> bool {
 }
 
 fn 置き直しの数の識別子() -> egui::Id {
-    egui::Id::new("折り返す横並びの置き直しの数")
+    egui::Id::new("部品の置き直しの数")
 }
