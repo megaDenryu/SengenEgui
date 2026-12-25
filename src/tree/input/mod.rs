@@ -36,6 +36,8 @@ mod text_field;
 mod time_rows;
 #[path = "アイコンの置き場所kind.rs"]
 mod アイコンの置き場所kind;
+#[path = "ボタンの中身の寄せkind.rs"]
+mod ボタンの中身の寄せkind;
 #[path = "不透明な色def.rs"]
 mod 不透明な色def;
 #[path = "不透明な色の選択def.rs"]

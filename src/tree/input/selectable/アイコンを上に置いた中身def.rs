@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use crate::measure::{縦横の論理画素, 論理画素, 長さの上限};
 use crate::style::スタイル;
+use crate::tree::input::ボタンの中身の寄せkind::寄せを決めたボタン;
 use crate::tree::input::文字の上に置く画像の寸法def::文字の上に置く画像の寸法;
 use crate::tree::文字の折り返し方Kind;
 use crate::tree::文字の計測def::文字の計測;
@@ -22,7 +23,7 @@ impl アイコンを上に置いた中身<'_> {
     /// @contract `土台` は中身の無いボタンである。余白は、置く時点の `ui` の `button_padding` を使うので、装飾と描き手の内余白を当てた後の `ui` を渡す。
     pub(super) fn 土台へ置く(
         self,
-        土台: egui::Button<'static>,
+        土台: 寄せを決めたボタン,
         最小幅: 論理画素,
         ui: &mut egui::Ui,
     ) -> egui::Response {
@@ -34,10 +35,10 @@ impl アイコンを上に置いた中身<'_> {
                     並べた文字.size(),
                 ));
         let 全体の大きさ = 中身の大きさ.eguiへ渡す値() + 余白;
-        let 反応 = ui.add(土台.min_size(egui::vec2(
-            全体の大きさ.x.max(最小幅.eguiへ渡す値()),
-            全体の大きさ.y,
-        )));
+        let 最小の大きさ = egui::vec2(全体の大きさ.x.max(最小幅.eguiへ渡す値()), 全体の大きさ.y);
+        let 反応 = 土台
+            .with土台(|部品| 部品.min_size(最小の大きさ))
+            .置く(ui, true);
         // @external 中身の無い土台は、読み上げの名前を持たない。`widget_info` は、同じ部品へ後から渡した名前が残る。
         反応.widget_info(|| {
             egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), self.文字)

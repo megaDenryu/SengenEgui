@@ -31,15 +31,20 @@ impl<M> 選択ボタン型<M> {
         };
         let 上に置く中身 = self.上に置く中身(ui, 文字色を入れた装飾);
         let (土台, 描けなかった理由) = if 上に置く中身.is_some() {
-            (egui::Button::new(()), None)
+            (
+                self.前のアイコン付き().寄せ.土台を組む(ui, None, None),
+                None,
+            )
         } else {
             self.前のアイコン付き().土台を組む(ui, &文字色を入れた装飾)
         };
         let 部品 = 組んだ選択ボタン {
-            土台: 土台
-                .selected(self.選ばれているか)
-                .frame_when_inactive(self.選ばれているか)
-                .frame(true),
+            土台: 土台.with土台(|部品| {
+                部品
+                    .selected(self.選ばれているか)
+                    .frame_when_inactive(self.選ばれているか)
+                    .frame(true)
+            }),
             上に置く中身,
             最小幅: self.最小幅指定.unwrap_or(論理画素::ゼロ),
         };

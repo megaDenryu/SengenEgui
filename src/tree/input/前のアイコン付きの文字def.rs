@@ -2,6 +2,9 @@
 //! 担当は、文字と前の絵と説明の組から、egui のボタンの土台と、ホバーで出す説明と、アイコンを描けなかった理由を作ることである。
 //! 面の塗り・枠・最小幅・選ばれているかは、呼び出す側(ボタンの部品を組む・選択ボタンの部品を組む)が土台へ重ねる。
 
+use super::ボタンの中身の寄せkind::{
+    ボタンの中身の寄せKind, 寄せを決めたボタン
+};
 use super::前のアイコンの描画error::前のアイコンの描画Error;
 use super::前の絵kind::前の絵Kind;
 use crate::measure::論理画素;
@@ -17,6 +20,7 @@ pub(super) struct 前のアイコン付きの文字<'a> {
     pub(super) 前の絵: Option<前の絵Kind>,
     pub(super) 前のアイコンの一辺指定: Option<論理画素>,
     pub(super) 説明: Option<&'a str>,
+    pub(super) 寄せ: ボタンの中身の寄せKind,
 }
 
 impl<'a> 前のアイコン付きの文字<'a> {
@@ -73,12 +77,10 @@ impl<'a> 前のアイコン付きの文字<'a> {
         &self,
         ui: &egui::Ui,
         装飾: &スタイル,
-    ) -> (egui::Button<'static>, Option<前のアイコンの描画Error>) {
+    ) -> (寄せを決めたボタン, Option<前のアイコンの描画Error>) {
         let Some(絵) = &self.前の絵 else {
-            return (
-                egui::Button::new(装飾.文字へ適用する(egui::RichText::new(self.表示文字列))),
-                None,
-            );
+            let 文字 = 装飾.文字へ適用する(egui::RichText::new(self.表示文字列));
+            return (self.寄せ.土台を組む(ui, None, Some(文字.into())), None);
         };
         let (画像, 描けなかった理由) =
             if self.説明の無いアイコンだけか() {
@@ -97,8 +99,11 @@ impl<'a> 前のアイコン付きの文字<'a> {
             };
             装飾.文字へ適用する(egui::RichText::new(文字)).into()
         });
-        let 土台 = egui::Button::opt_image_and_text(画像, 置く文字)
-            .image_tint_follows_text_color(絵.状態の文字の色で塗るか(装飾));
+        let 塗るか = 絵.状態の文字の色で塗るか(装飾);
+        let 土台 = self
+            .寄せ
+            .土台を組む(ui, 画像, 置く文字)
+            .with土台(|部品| 部品.image_tint_follows_text_color(塗るか));
         (土台, 描けなかった理由)
     }
 }
