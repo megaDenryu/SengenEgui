@@ -1,4 +1,4 @@
-//! @contract モーダルの枠は、浮かぶ物を置ける領域の中央に置く。
+//! @contract モーダルの枠の面は、モーダルの枠を置く egui の `Area` を組み、egui が覚えた大きさを読む。置く位置は `モーダルの枠を置く回` が決める。
 
 use crate::layer::重なりの層;
 
@@ -14,12 +14,16 @@ impl モーダルの枠の面 {
     }
 
     // @coupled egui の `Modal` の既定の面から置き場所だけを替える。egui を上げるときは、既定の面の指定と突き合わせる。
-    pub(super) fn to中央に置くarea(self, 中央: egui::Pos2) -> egui::Area {
+    pub(super) fn to位置を指定したarea(
+        self,
+        合わせる点: egui::Align2,
+        位置: egui::Pos2,
+    ) -> egui::Area {
         egui::Area::new(self.0)
             .kind(egui::UiKind::Modal)
             .sense(egui::Sense::hover())
-            .pivot(egui::Align2::CENTER_CENTER)
-            .fixed_pos(中央)
+            .pivot(合わせる点)
+            .fixed_pos(位置)
             .order(重なりの層::開いたメニューとモーダル.eguiへ渡す順位())
             .interactable(true)
     }
