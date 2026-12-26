@@ -2,6 +2,7 @@
 //! 描き手が当たっていなければ、egui のボタンを間を空けずに並べて描く。
 //! 描き手が当たっていれば、項目の egui の地と枠を消して並べ、項目ごとの矩形と状態と指定された面を群の全体と一緒に描き手へ渡す。
 
+use super::button::描き手の文字の色;
 use super::{ボタン型, 選択ボタン型};
 use crate::measure::論理画素;
 use crate::theme::押せる部品の上のカーソル;
@@ -47,7 +48,7 @@ impl<M: Clone> 群に置ける項目 for ボタン型<M> {
         置き方: 部品の置き方,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        self.置く(ui, 置き方, None, 発行した応答)
+        self.置く(ui, 置き方, 描き手の文字の色::default(), 発行した応答)
     }
 
     fn 項目の面(&self, 見た目: &egui::Visuals) -> 指定された面 {

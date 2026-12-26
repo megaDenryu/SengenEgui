@@ -7,8 +7,11 @@
 use std::sync::Arc;
 
 use super::内余白の問い先def::内余白の問い先;
+use super::印の参照先の表def::印の参照先の表;
+use super::印の描き手の検索error::印の描き手の検索Error;
 use super::図形の場所def::図形の場所;
 use super::指定された面def::指定された面;
+use super::描き手へ渡す印def::描き手へ渡す印;
 use super::描かれた文字def::描かれた文字;
 use super::見出しの行の矩形def::見出しの行の矩形;
 use super::適用中の描き手def::適用中の描き手;
@@ -48,6 +51,24 @@ impl 取った場所 {
         match 適用中の描き手::read描き手(ui.ctx()) {
             Some(描き手) => Self::from描き手と筆(ui, 描き手, ui.painter().clone()),
             None => Self::描き手が当たっていない,
+        }
+    }
+
+    /// 印の付いた部品の第1段階。当たっている参照先が印の型の描き手を持てば、その描き手で場所を取る。
+    /// 持たなければ、印の無い部品と同じに場所を取り、失敗を返す。印が無ければ `取る` と同じである。
+    pub(crate) fn 印の描き手から取る(
+        ui: &egui::Ui,
+        印: Option<描き手へ渡す印>,
+    ) -> (Self, Option<印の描き手の検索Error>) {
+        let Some(印) = 印 else {
+            return (Self::取る(ui), None);
+        };
+        match 印の参照先の表::read(ui.ctx()).find描き手(印) {
+            Some(描き手) => (
+                Self::from描き手と筆(ui, 描き手, ui.painter().clone()),
+                None,
+            ),
+            None => (Self::取る(ui), Some(印の描き手の検索Error)),
         }
     }
 
@@ -160,6 +181,16 @@ impl 取った場所 {
             Self::場所を取った(場所) => {
                 場所.描き手.見出しの文字の下に空ける高さ(文字の幅)
             }
+            Self::描き手が当たっていない => None,
+        }
+    }
+
+    /// ボタンの文字と前のアイコンの色を、描き手へ問う。描き手が当たっていないか、答えなければ None を返す。
+    pub(crate) fn 押せるときの文字の色(
+        &self, 種類: 部品の種類<'_>
+    ) -> Option<色> {
+        match self {
+            Self::場所を取った(場所) => 場所.描き手.押せるときの文字の色(種類),
             Self::描き手が当たっていない => None,
         }
     }
