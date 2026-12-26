@@ -49,7 +49,7 @@ impl<M: Clone> 群に置ける項目 for ボタン型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let 反応 = self.置く(ui, 置き方, 描き手の文字の色::default(), 発行した応答);
-        match self.find印の適用Error(印の適用Error::群の項目) {
+        match self.find印を使えない理由(印の適用Error::群の項目) {
             Some(失敗) => 失敗.反応へ付ける(ui, 反応),
             None => 反応,
         }

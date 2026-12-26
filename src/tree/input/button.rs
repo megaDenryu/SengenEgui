@@ -164,7 +164,7 @@ impl<M: Clone> ボタン型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let (場所, 印の適用の失敗) = if self.見た目.枠なし指定 {
-            (取った場所::取らない(), self.find印の適用Error(印の適用Error::枠なしのボタン))
+            (取った場所::取らない(), self.find印を使えない理由(印の適用Error::枠なしのボタン))
         } else {
             取った場所::印の描き手から取る(ui, self.見た目.印)
         };
@@ -234,7 +234,7 @@ impl<M: Clone> ボタン型<M> {
     }
 
     /// 印を付けたボタンなら、`理由` を返す。印が効かない描き方(`枠なし`・群の項目)の失敗の見せ方に使う。
-    pub(super) fn find印の適用Error(&self, 理由: 印の適用Error) -> Option<印の適用Error> {
+    pub(super) fn find印を使えない理由(&self, 理由: 印の適用Error) -> Option<印の適用Error> {
         self.見た目.印.map(|_| 理由)
     }
 
