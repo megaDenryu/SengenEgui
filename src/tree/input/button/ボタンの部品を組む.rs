@@ -6,18 +6,21 @@ use crate::style::スタイル;
 use crate::tree::display::icon::アイコンの色;
 use crate::tree::input::ボタンの中身の寄せkind::寄せを決めたボタン;
 use crate::tree::input::前のアイコンの描画error::前のアイコンの描画Error;
+use crate::色;
 use crate::部品の描き手の差し替え::部品の置き方;
 
 impl ボタンの見た目 {
     /// 枠・背景色・最小幅・小さいの指定まで当てた egui のボタンと、前のアイコンを描けなかった理由を返す。
     /// 置き方が描き手に任せるなら、背景色は egui へ渡さない（描き手が `指定された面` で読む）。
     /// `小さい` は、egui へ渡すかを置き方が決める（描き手が縦の内余白を答えるときは渡さない）。
+    /// `使えない中身の色` があれば、装飾の文字色より優先して、文字とアイコンをその色にする。
     pub(super) fn 部品を作る(
         &self,
         ui: &egui::Ui,
         置き方: 部品の置き方,
+        使えない中身の色: Option<色>,
     ) -> (寄せを決めたボタン, Option<前のアイコンの描画Error>) {
-        let (土台, 描けなかった理由) = self.部品を組む(ui);
+        let (土台, 描けなかった理由) = self.部品を組む(ui, 使えない中身の色);
         let 土台 = 土台.with土台(|mut 部品| {
             部品 = 部品.frame(!self.枠なし指定);
             if let Some(折り返し方) = self.折り返し方.to_egui() {
@@ -44,8 +47,9 @@ impl ボタンの見た目 {
     fn 部品を組む(
         &self,
         ui: &egui::Ui,
+        使えない中身の色: Option<色>,
     ) -> (寄せを決めたボタン, Option<前のアイコンの描画Error>) {
-        let 装飾 = match self.文字の色指定(ui) {
+        let 装飾 = match 使えない中身の色.or_else(|| self.文字の色指定(ui)) {
             Some(色) => スタイル {
                 文字色: Some(色),
                 ..self.装飾値
