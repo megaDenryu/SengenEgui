@@ -7,7 +7,7 @@ use super::{ボタン型, 選択ボタン型};
 use crate::measure::論理画素;
 use crate::theme::押せる部品の上のカーソル;
 use crate::部品の描き手の差し替え::{
-    取った場所, 指定された面, 群の項目, 部品の状態, 部品の種類, 部品の置き方,
+    取った場所, 印の適用Error, 指定された面, 群の項目, 部品の状態, 部品の種類, 部品の置き方,
 };
 
 #[path = "群の描画/群の見積もり.rs"]
@@ -48,7 +48,11 @@ impl<M: Clone> 群に置ける項目 for ボタン型<M> {
         置き方: 部品の置き方,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        self.置く(ui, 置き方, 描き手の文字の色::default(), 発行した応答)
+        let 反応 = self.置く(ui, 置き方, 描き手の文字の色::default(), 発行した応答);
+        match self.find印の適用Error(印の適用Error::群の項目) {
+            Some(失敗) => 失敗.反応へ付ける(ui, 反応),
+            None => 反応,
+        }
     }
 
     fn 項目の面(&self, 見た目: &egui::Visuals) -> 指定された面 {

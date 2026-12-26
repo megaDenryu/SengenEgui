@@ -18,8 +18,8 @@ mod 内余白の問い先def;
 mod 印ごとの描き手def;
 #[path = "印の参照先の表def.rs"]
 mod 印の参照先の表def;
-#[path = "印の描き手の検索error.rs"]
-mod 印の描き手の検索error;
+#[path = "印の適用error.rs"]
+mod 印の適用error;
 #[path = "取った場所def.rs"]
 mod 取った場所def;
 #[path = "図形の場所def.rs"]
@@ -63,6 +63,7 @@ pub use 印ごとの描き手def::印ごとの描き手;
 pub(crate) use 印の参照先の表def::{
     印の参照先の置き換え, 印の参照先の表, 印の型ごとの参照先,
 };
+pub(crate) use 印の適用error::印の適用Error;
 pub(crate) use 取った場所def::取った場所;
 pub(crate) use 図形の場所def::図形の場所;
 pub(crate) use 固定中の見た目の状態def::{

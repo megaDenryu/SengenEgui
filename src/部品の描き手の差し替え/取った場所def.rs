@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use super::内余白の問い先def::内余白の問い先;
 use super::印の参照先の表def::印の参照先の表;
-use super::印の描き手の検索error::印の描き手の検索Error;
+use super::印の適用error::印の適用Error;
 use super::図形の場所def::図形の場所;
 use super::指定された面def::指定された面;
 use super::描かれた文字def::描かれた文字;
@@ -59,13 +59,13 @@ impl 取った場所 {
     pub(crate) fn 印の描き手から取る(
         ui: &egui::Ui,
         印: Option<描き手へ渡す印>,
-    ) -> (Self, Option<印の描き手の検索Error>) {
+    ) -> (Self, Option<印の適用Error>) {
         let Some(印) = 印 else {
             return (Self::取る(ui), None);
         };
         match 印の参照先の表::read(ui.ctx()).find描き手(印) {
             Some(描き手) => (Self::from描き手と筆(ui, 描き手, ui.painter().clone()), None),
-            None => (Self::取る(ui), Some(印の描き手の検索Error)),
+            None => (Self::取る(ui), Some(印の適用Error::描き手が当たっていない)),
         }
     }
 
