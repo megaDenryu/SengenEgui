@@ -29,9 +29,7 @@ pub(crate) fn 有効の指定を当てて描く<R>(
 }
 
 /// Ui を包む入れ物の薄めだけを外した不透明度。入れ物の薄めが掛かっていない Ui では None である。ほかの薄め(覆った下地・領域の現れ方)は残る。
-pub(crate) fn find入れ物の薄めを外した不透明度(
-    ui: &egui::Ui
-) -> Option<f32> {
+pub(crate) fn find入れ物の薄めを外した不透明度(ui: &egui::Ui) -> Option<f32> {
     let 倍率 = ui
         .stack()
         .iter()
