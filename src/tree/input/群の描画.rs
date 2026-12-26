@@ -47,7 +47,7 @@ impl<M: Clone> 群に置ける項目 for ボタン型<M> {
         置き方: 部品の置き方,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        self.置く(ui, 置き方, 発行した応答)
+        self.置く(ui, 置き方, None, 発行した応答)
     }
 
     fn 項目の面(&self, 見た目: &egui::Visuals) -> 指定された面 {
