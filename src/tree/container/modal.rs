@@ -29,6 +29,7 @@ use crate::icon::アイコン;
 use crate::measure::論理画素;
 use crate::tree::display::文字表示型;
 use crate::tree::ノード;
+use crate::tree::操作の途中を分ける鍵def::操作の途中を分ける鍵;
 use crate::部品の描き手の差し替え::{ダイアログの描き手, 描かれた文字};
 use モーダルの置き場所def::モーダルの置き場所;
 use 中身def::モーダルの中身;
@@ -136,7 +137,9 @@ impl<M: Clone> モーダル型<M> {
             ダイアログ.モーダルへ当てる(egui::Modal::new(識別子).area(置く回.to置くarea()));
         let 結果 = モーダル.show(本体, |内側| {
             let 場所 = ダイアログ.場所を取る(内側);
-            let 題名 = self.題の行と中身を描く(内側, 置ける大きさ, 発行した応答);
+            let 題名 = 操作の途中を分ける鍵::浮かぶ物の中身を描く(内側, |内側| {
+                self.題の行と中身を描く(内側, 置ける大きさ, 発行した応答)
+            });
             (場所, 内側.min_rect(), 題名)
         });
         置く回.描き終える(本体, 結果.response.rect);

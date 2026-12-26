@@ -6,7 +6,16 @@ use crate::tree::input::erased::描画の結果;
 use crate::tree::input::打った数を読む::parse打った数;
 
 impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
-    pub(super) fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
+    /// 軌道の幅を egui の間隔の設定へ書くので、後ろの部品に効かないように、自分の Ui の中で描く。
+    pub(super) fn 自分のuiの中で描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
+        let 作り = match &self.識別子指定 {
+            Some(識別子) => egui::UiBuilder::new().id_salt(識別子),
+            None => egui::UiBuilder::new(),
+        };
+        ui.scope_builder(作り, |内側| self.描画する(内側)).inner
+    }
+
+    fn 描画する(&self, ui: &mut egui::Ui) -> 描画の結果<M> {
         let mut 値 = self.値;
         let mut 部品 = egui::Slider::new(&mut 値, self.範囲.clone())
             .orientation(self.向き.eguiの向き())

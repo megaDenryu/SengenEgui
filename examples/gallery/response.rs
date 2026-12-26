@@ -8,6 +8,7 @@ use crate::panel_dock_section::見本のパネル;
 use crate::sample_player::再生画面の応答;
 use crate::sample_range_frames::見本の複数の範囲枠の応答;
 use crate::sample_time_rows::見本のタイムラインの応答;
+use crate::操作の途中を鍵で分ける見本::見本の映す物;
 
 /// 応答とは、見本帳の画面の操作の語彙のことである。
 #[derive(Clone, Debug)]
@@ -26,6 +27,8 @@ pub enum 応答 {
     不透明な色を変えた(不透明な色),
     色の操作を終えた(不透明な色),
     ポインタが出入りした(ポインタの出入りKind),
+    分ける見本の映す物を替えた,
+    分ける見本の値を変えた(見本の映す物, f32),
     ウィンドウを開閉した(bool),
     覆いを開閉した(bool),
     浮き窓を開閉した(bool),

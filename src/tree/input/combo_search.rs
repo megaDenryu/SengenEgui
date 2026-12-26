@@ -14,6 +14,7 @@ use crate::theme::{押せる部品の上のカーソル, 選ばれた項目と�
 use crate::tree::container::浮かぶ物を置ける領域;
 use crate::tree::input::combo::選択肢;
 use crate::tree::大きさを見積もる材料;
+use crate::tree::操作の途中を分ける鍵def::操作の途中を分ける鍵;
 use crate::tree::読み上げの名前def::読み上げの名前;
 use crate::部品の描き手の差し替え::{
     取った場所, 指定された面, 見た目を変えて描く, 部品の種類, 部品の面を消す,
@@ -179,8 +180,10 @@ impl<M: Clone> 検索つき選択欄型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::InnerResponse<Option<()>> {
-        let 絞り込みの記憶 = egui::Id::new((&self.識別子, "検索つき選択欄の絞り込み"));
-        let 焦点の記憶 = egui::Id::new((&self.識別子, "検索つき選択欄の焦点"));
+        let 欄の識別子 =
+            操作の途中を分ける鍵::識別子へ混ぜる(ui.ctx(), egui::Id::new(&self.識別子));
+        let 絞り込みの記憶 = 欄の識別子.with("検索つき選択欄の絞り込み");
+        let 焦点の記憶 = 欄の識別子.with("検索つき選択欄の焦点");
         let 鍵 = 開いた一覧の鍵::from欄の状態(ui, &self.識別子, self.選択肢の元.数());
         if 鍵.開き直したか() {
             // 開き直した一覧の絞り込みの欄は新しい部品なので、焦点を求め直す。
