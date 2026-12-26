@@ -6,6 +6,7 @@ use super::ポインタの出入りkind::ポインタの出入りKind;
 use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
+use crate::tree::操作の途中を分ける鍵def::操作の途中を分ける鍵;
 
 /// ポインタの出入りを知らせる型とは、子と、子の出入りを見分ける識別子と、出入りから応答を作る指定の組の記述のことである。
 pub struct ポインタの出入りを知らせる型<M> {
@@ -48,7 +49,10 @@ impl<M> ポインタの出入りを知らせる型<M> {
         eguiの本体: &egui::Context,
         乗っているか: bool,
     ) -> Option<ポインタの出入りKind> {
-        let 覚えの識別子 = egui::Id::new(("SengenEgui のポインタの出入り", &self.識別子));
+        let 覚えの識別子 = 操作の途中を分ける鍵::識別子へ混ぜる(
+            eguiの本体,
+            egui::Id::new(("SengenEgui のポインタの出入り", &self.識別子)),
+        );
         let 描画の番号 = eguiの本体.cumulative_frame_nr();
         let 乗っていたか = eguiの本体
             .data(|記憶域| 記憶域.get_temp::<u64>(覚えの識別子))

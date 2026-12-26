@@ -60,6 +60,8 @@ pub(crate) mod 区画の測り方list;
 mod 大きさを見積もる材料def;
 #[path = "描き手への問いdef.rs"]
 mod 描き手への問いdef;
+#[path = "操作の途中を分ける鍵def.rs"]
+mod 操作の途中を分ける鍵def;
 #[path = "文字の折り返し方kind.rs"]
 mod 文字の折り返し方kind;
 #[path = "文字の計測def.rs"]

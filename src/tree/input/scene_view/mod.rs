@@ -18,6 +18,7 @@ use std::rc::Rc;
 use super::範囲いっぱいの見積もり::範囲いっぱいの大きさを見積もる;
 use crate::measure::{大きさの見積もり, 置ける範囲, 論理画素の矩形};
 use crate::tree::大きさを見積もる材料;
+use crate::tree::操作の途中を分ける鍵def::操作の途中を分ける鍵;
 
 type 様子から応答を作る手続き<M> = Box<dyn Fn(シーンビューの欄の様子) -> M>;
 
@@ -54,7 +55,8 @@ impl<M: Clone> シーンビューの欄型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let 矩形 = ui.available_rect_before_wrap();
-        let 識別 = egui::Id::new(&self.識別子);
+        let 識別 =
+            操作の途中を分ける鍵::識別子へ混ぜる(ui.ctx(), egui::Id::new(&self.識別子));
         let 縁を掴める幅 = ui.style().interaction.resize_grab_radius_side;
         let 入力を受ける矩形 = 矩形.shrink(縁を掴める幅);
         let 反応 = ui.interact(入力を受ける矩形, 識別, egui::Sense::click_and_drag());

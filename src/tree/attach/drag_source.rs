@@ -8,6 +8,7 @@ use std::rc::Rc;
 use crate::measure::{大きさの見積もり, 置ける範囲};
 use crate::tree::ノード;
 use crate::tree::大きさを見積もる材料;
+use crate::tree::操作の途中を分ける鍵def::操作の途中を分ける鍵;
 
 type 運びながら描画する手続き =
     Rc<dyn Fn(&mut egui::Ui, egui::Id, &mut dyn FnMut(&mut egui::Ui)) -> egui::Response>;
@@ -60,7 +61,10 @@ impl<M: Clone> ドラッグ元型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        let 運ぶ部品の識別子 = ui.make_persistent_id(&self.識別子);
+        let 運ぶ部品の識別子 = 操作の途中を分ける鍵::識別子へ混ぜる(
+            ui.ctx(),
+            ui.make_persistent_id(&self.識別子),
+        );
         (self.運びながら描画する)(ui, 運ぶ部品の識別子, &mut |内側| {
             self.子.描画する(内側, 発行した応答);
         })

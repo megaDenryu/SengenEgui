@@ -10,6 +10,7 @@ use super::色の編集画面を持つ四角;
 use super::色の部品の応答def::色の部品の応答;
 use crate::measure::{大きさの見積もり, 縦横の論理画素, 置ける範囲};
 use crate::tree::大きさを見積もる材料;
+use crate::tree::操作の途中を分ける鍵def::操作の途中を分ける鍵;
 
 /// 色選択型とは、色を編集する部品の記述のことである。
 pub struct 色選択型<M> {
@@ -83,7 +84,10 @@ impl<M> 色選択型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        let 部品 = ui.make_persistent_id(("SengenEgui の色選択", &self.識別子));
+        let 部品 = 操作の途中を分ける鍵::識別子へ混ぜる(
+            ui.ctx(),
+            ui.make_persistent_id(("SengenEgui の色選択", &self.識別子)),
+        );
         let 画面の識別子 = 部品.with("色の編集画面");
         let 読み方 = if self.応答の指定.取りやめを読むか() {
             色のドラッグ::take読み方(ui.ctx(), 部品)

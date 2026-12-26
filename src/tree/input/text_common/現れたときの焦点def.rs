@@ -7,6 +7,8 @@
 
 use egui::text::{CCursor, CCursorRange};
 
+use crate::tree::操作の途中を分ける鍵def::操作の途中を分ける鍵;
+
 /// 最後に描いたフレームとは、欄を最後に描いたときの egui のフレームの番号のことである。
 #[derive(Clone, Copy)]
 struct 最後に描いたフレーム(u64);
@@ -23,7 +25,10 @@ impl 現れたときの焦点 {
     /// これから描く欄の現れたときの焦点。欄を置く前の Ui から作る。
     pub(super) fn from描画前の欄(ui: &egui::Ui, 確定時識別子: Option<&str>) -> Self {
         let 識別子の元 = match 確定時識別子 {
-            Some(識別子) => ui.make_persistent_id(識別子),
+            Some(識別子) => 操作の途中を分ける鍵::識別子へ混ぜる(
+                ui.ctx(),
+                ui.make_persistent_id(識別子),
+            ),
             None => ui.next_auto_id(),
         };
         Self {
