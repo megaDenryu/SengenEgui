@@ -13,6 +13,8 @@ mod まとめた図def;
 mod まとめた線;
 #[path = "使い回すメッシュ.rs"]
 mod 使い回すメッシュ;
+#[path = "分ける条件def.rs"]
+mod 分ける条件def;
 #[path = "点list.rs"]
 mod 点list;
 #[path = "線分list.rs"]
