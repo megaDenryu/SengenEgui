@@ -94,7 +94,7 @@ fn 結果を控える(識別子: egui::Id, 結果: 分けた結果, eguiの本�
 }
 
 /// 終わる描画で置かなかった結果を捨てる。
-/// @external 欄の後に置いた字で字の下絵が広がると、小さい円が下絵の違う所を読む。広がった大きさで分け直すために、もう1回描く。
+/// @external 欄の後に置いた字で字の下絵が広がると、小さい円が下絵の違う所を読む。崩れた円を画面に出さないように、同じ描画の中で組み直しを求める。組み直しの回数の上限に当たったときだけ、次の描画で直す。
 fn 描画の終わりに片付ける(eguiの本体: &egui::Context) {
     let ウインドウ = eguiの本体.viewport_id();
     let 番号 = eguiの本体.cumulative_pass_nr();
@@ -109,7 +109,10 @@ fn 描画の終わりに片付ける(eguiの本体: &egui::Context) {
             .any(|置いた| 置いた.ウインドウ == ウインドウ && 置いた.結果.条件.画素 != 画素)
     });
     if 下絵が替わったか {
-        eguiの本体.request_repaint();
+        eguiの本体.request_discard("sengen_egui 字の下絵の大きさが替わった");
+        if !eguiの本体.will_discard() {
+            eguiの本体.request_repaint();
+        }
     }
 }
 
