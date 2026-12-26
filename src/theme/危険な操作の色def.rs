@@ -3,7 +3,9 @@
 //! 寄せるのは、面も枠も持たないボタン(`枠なし`。メニューの行)では、文字の色の変化が乗ったことを示すただ1つの反応のためである。
 
 use super::mix::二色を混ぜる;
-use super::palette::{マウスを乗せた文字へ寄せる割合, 押した文字へ寄せる割合};
+use super::palette::{
+    マウスを乗せた文字へ寄せる割合, 押した文字へ寄せる割合
+};
 use egui::Color32;
 
 /// 危険な操作の色とは、テーマが決めた、危険な操作のボタンの文字の色のことである。None なら egui の見た目の失敗の色を使う。
@@ -39,7 +41,6 @@ impl 危険な操作の色 {
         見た目.widgets.inactive.fg_stroke.color = 色;
         見た目.widgets.hovered.fg_stroke.color =
             二色を混ぜる(色, 極, マウスを乗せた文字へ寄せる割合);
-        見た目.widgets.active.fg_stroke.color =
-            二色を混ぜる(色, 極, 押した文字へ寄せる割合);
+        見た目.widgets.active.fg_stroke.color = 二色を混ぜる(色, 極, 押した文字へ寄せる割合);
     }
 }

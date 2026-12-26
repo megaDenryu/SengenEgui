@@ -7,8 +7,6 @@
 //! 導出の元になる色が未指定の項目は egui の既定色のまま残す。導出の規則は palette.rs にある。
 
 mod assign;
-#[path = "危険な操作の色def.rs"]
-mod 危険な操作の色def;
 mod contrast;
 mod input_surface;
 mod mix;
@@ -17,15 +15,17 @@ mod pressable_cursor;
 mod scroll_bar;
 mod selection_colors;
 mod tone;
+#[path = "危険な操作の色def.rs"]
+mod 危険な操作の色def;
 
 use crate::measure::{拡大率, 縦横の論理画素, 角丸の画素, 論理画素};
 use crate::カーソルの形;
 pub(crate) use input_surface::入力欄の面;
-pub(crate) use 危険な操作の色def::危険な操作の色;
 use palette::配色;
 pub(crate) use pressable_cursor::押せる部品の上のカーソル;
 pub(crate) use selection_colors::選ばれた項目と範囲選択の色;
 pub use tone::明暗;
+pub(crate) use 危険な操作の色def::危険な操作の色;
 
 /// テーマとは、画面全体へ一括で適用する見た目の指定のことである。
 /// ノード単位の装飾はスタイルが担い、テーマは全体の基調だけを担う。
