@@ -3,6 +3,7 @@
 
 use super::event::欄の上の位置;
 use super::figure_point::図の点;
+use super::figure_scale::図の単位あたりの論理画素;
 use super::view::二次元の視点;
 use crate::measure::縦横の論理画素;
 
@@ -17,6 +18,14 @@ impl 欄の座標の写し {
         Self {
             視点, 欄の左上
         }
+    }
+
+    pub(super) fn 倍率(&self) -> 図の単位あたりの論理画素 {
+        self.視点.倍率()
+    }
+
+    pub(super) fn 原点の画面の位置(&self) -> egui::Pos2 {
+        self.図の点を画面の位置へ写す(図の点::生成する(0.0, 0.0))
     }
 
     /// 図の点を egui の画面の位置へ写す。

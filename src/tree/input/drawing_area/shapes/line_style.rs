@@ -41,6 +41,10 @@ impl 線の描き方 {
         }
     }
 
+    pub(super) const fn 破線か(self) -> bool {
+        self.破線.is_some()
+    }
+
     pub(super) fn eguiの線(self) -> egui::Stroke {
         egui::Stroke::new(self.太さ.eguiへ渡す値(), self.色)
     }
