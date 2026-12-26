@@ -25,8 +25,7 @@ impl 操作の途中を分ける鍵 {
 
     /// @contract 鍵が当たっていなければ、渡した識別子のままである。
     pub(crate) fn 識別子へ混ぜる(
-        eguiの本体: &egui::Context,
-        識別子: egui::Id,
+        eguiの本体: &egui::Context, 識別子: egui::Id
     ) -> egui::Id {
         Self::find適用中(eguiの本体).map_or(識別子, |鍵| 識別子.with(鍵.0))
     }

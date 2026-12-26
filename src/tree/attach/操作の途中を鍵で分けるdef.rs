@@ -39,9 +39,11 @@ impl<M: Clone> 操作の途中を鍵で分ける型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
-        操作の途中を分ける鍵::当てて描く(ui, &self.鍵, |ui| {
-            self.子.描画する(ui, 発行した応答)
-        })
+        操作の途中を分ける鍵::当てて描く(
+            ui,
+            &self.鍵,
+            |ui| self.子.描画する(ui, 発行した応答),
+        )
     }
 }
 

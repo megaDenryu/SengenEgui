@@ -76,8 +76,10 @@ impl<M: Clone> 二次元の描画の欄型<M> {
         発行した応答: &mut Vec<M>,
     ) -> egui::Response {
         let 矩形 = ui.available_rect_before_wrap();
-        let 識別 =
-            操作の途中を分ける鍵::識別子へ混ぜる(ui.ctx(), egui::Id::new(&self.識別子));
+        let 識別 = 操作の途中を分ける鍵::識別子へ混ぜる(
+            ui.ctx(),
+            egui::Id::new(&self.識別子),
+        );
         let 縁を掴める幅 = ui.style().interaction.resize_grab_radius_side;
         let 入力を受ける矩形 = 矩形.shrink(縁を掴める幅);
         let 反応 = ui.interact(入力を受ける矩形, 識別, egui::Sense::click_and_drag());

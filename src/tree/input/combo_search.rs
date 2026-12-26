@@ -180,8 +180,10 @@ impl<M: Clone> 検索つき選択欄型<M> {
         ui: &mut egui::Ui,
         発行した応答: &mut Vec<M>,
     ) -> egui::InnerResponse<Option<()>> {
-        let 欄の識別子 =
-            操作の途中を分ける鍵::識別子へ混ぜる(ui.ctx(), egui::Id::new(&self.識別子));
+        let 欄の識別子 = 操作の途中を分ける鍵::識別子へ混ぜる(
+            ui.ctx(),
+            egui::Id::new(&self.識別子),
+        );
         let 絞り込みの記憶 = 欄の識別子.with("検索つき選択欄の絞り込み");
         let 焦点の記憶 = 欄の識別子.with("検索つき選択欄の焦点");
         let 鍵 = 開いた一覧の鍵::from欄の状態(ui, &self.識別子, self.選択肢の元.数());

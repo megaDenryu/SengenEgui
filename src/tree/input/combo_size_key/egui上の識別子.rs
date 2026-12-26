@@ -3,9 +3,7 @@
 use crate::tree::操作の途中を分ける鍵def::操作の途中を分ける鍵;
 
 /// @contract egui の欄(`ComboBox::from_id_salt`)へ渡す識別子。当たっている `操作の途中を分ける鍵` を混ぜる。
-pub(super) fn 欄へ渡す識別子(
-    ui: &egui::Ui, 識別子: &str, 世代: u32
-) -> egui::Id {
+pub(super) fn 欄へ渡す識別子(ui: &egui::Ui, 識別子: &str, 世代: u32) -> egui::Id {
     操作の途中を分ける鍵::識別子へ混ぜる(ui.ctx(), egui::Id::new((識別子, 世代)))
 }
 

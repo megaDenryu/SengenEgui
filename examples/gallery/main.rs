@@ -34,6 +34,8 @@ mod state;
 mod style_section;
 mod styles;
 mod time_rows_section;
+#[path = "印ごとの描き手の見本.rs"]
+mod 印ごとの描き手の見本;
 #[path = "操作の途中を鍵で分ける見本.rs"]
 mod 操作の途中を鍵で分ける見本;
 #[path = "見える所へ動かす見本.rs"]

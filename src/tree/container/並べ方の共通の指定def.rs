@@ -8,6 +8,7 @@ use crate::measure::{
 };
 use crate::style::スタイル;
 use crate::tree::container::layout::寄せ;
+use crate::tree::入れ物の薄めdef::有効の指定を当てて描く;
 use crate::tree::{ノード, 大きさを見積もる材料};
 use crate::部品の描き手の差し替え::{
     固定中の見た目の状態, 部品の見た目の状態Kind
@@ -56,7 +57,7 @@ impl<M> 並べ方の共通の指定<M> {
                 .is_some_and(部品の見た目の状態Kind::乗っている状態にするか);
         self.装飾値
             .枠で包んで描画する(ui, 乗っている状態に固定中か, |内側| {
-                内側.add_enabled_ui(self.有効指定, 並べる).inner
+                有効の指定を当てて描く(内側, self.有効指定, 並べる)
             })
     }
 
