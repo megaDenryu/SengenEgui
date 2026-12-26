@@ -63,7 +63,6 @@ pub use 印ごとの描き手def::印ごとの描き手;
 pub(crate) use 印の参照先の表def::{
     印の参照先の置き換え, 印の参照先の表, 印の型ごとの参照先
 };
-pub(crate) use 印の描き手の検索error::印の描き手の検索Error;
 pub(crate) use 取った場所def::取った場所;
 pub(crate) use 図形の場所def::図形の場所;
 pub(crate) use 固定中の見た目の状態def::{
