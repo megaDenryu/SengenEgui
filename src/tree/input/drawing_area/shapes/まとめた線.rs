@@ -16,18 +16,16 @@ pub struct 図のまとめた線 {
 impl 図のまとめた線 {
     /// 線分の並びと線の描き方から作る。
     pub fn new(線分list: 図の線分List, 描き方: 線の描き方) -> Self {
-        Self { 線分list, 描き方 }
+        Self {
+            線分list, 描き方
+        }
     }
 
     pub(super) fn eguiの図形へ(
-        &self,
-        写し: &欄の座標の写し,
-        足す先: &mut Vec<egui::Shape>,
+        &self, 写し: &欄の座標の写し, 足す先: &mut Vec<egui::Shape>
     ) {
         for 線分 in self.線分list.iter() {
-            let 位置の並び = 線分
-                .map(|点| 写し.図の点を画面の位置へ写す(点))
-                .to_vec();
+            let 位置の並び = 線分.map(|点| 写し.図の点を画面の位置へ写す(点)).to_vec();
             self.描き方.位置を結ぶ(位置の並び, false, 足す先);
         }
     }

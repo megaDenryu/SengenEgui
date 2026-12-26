@@ -24,9 +24,7 @@ impl 図のまとめた円 {
     }
 
     pub(super) fn eguiの図形へ(
-        &self,
-        写し: &欄の座標の写し,
-        足す先: &mut Vec<egui::Shape>,
+        &self, 写し: &欄の座標の写し, 足す先: &mut Vec<egui::Shape>
     ) {
         let 半径 = self.半径.eguiへ渡す値();
         足す先.extend(self.中心list.iter().map(|点| {

@@ -13,9 +13,7 @@ pub(super) enum まとめた図 {
 
 impl まとめた図 {
     pub(super) fn eguiの図形へ(
-        &self,
-        写し: &欄の座標の写し,
-        足す先: &mut Vec<egui::Shape>,
+        &self, 写し: &欄の座標の写し, 足す先: &mut Vec<egui::Shape>
     ) {
         match self {
             Self::線(線) => 線.eguiの図形へ(写し, 足す先),

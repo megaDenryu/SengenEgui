@@ -5,6 +5,12 @@
 
 mod circle;
 mod image;
+mod line_style;
+mod mesh;
+mod polygon;
+mod polyline;
+mod text;
+mod text_align;
 #[path = "まとめた円.rs"]
 mod まとめた円;
 #[path = "まとめた図def.rs"]
@@ -19,12 +25,6 @@ mod 分ける条件def;
 mod 点list;
 #[path = "線分list.rs"]
 mod 線分list;
-mod line_style;
-mod mesh;
-mod polygon;
-mod polyline;
-mod text;
-mod text_align;
 
 pub use circle::図の円;
 pub use image::図の画像;
@@ -61,10 +61,7 @@ pub struct 図形(図形の中身);
 impl 図形 {
     /// 欄の矩形で切り抜いた筆で、この図形を描く。識別子は、まとめた図が分けた三角形を次の描画まで置く一時記憶の鍵である。
     pub(crate) fn 描く(
-        &self,
-        筆: &egui::Painter,
-        写し: &欄の座標の写し,
-        識別子: egui::Id,
+        &self, 筆: &egui::Painter, 写し: &欄の座標の写し, 識別子: egui::Id
     ) {
         match &self.0 {
             図形の中身::折れ線(中身) => 中身.描く(筆, 写し),
