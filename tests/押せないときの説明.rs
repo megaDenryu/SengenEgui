@@ -8,9 +8,7 @@ use sengen_egui::{ノード, ボタン, 縦積み};
 const 説明の文: &str = "層を選ぶと押せます";
 
 fn 説明が出るか(
-    入れ物が押せるか: bool,
-    押せるか: bool,
-    ポインタの位置: egui::Pos2,
+    入れ物が押せるか: bool, 押せるか: bool, ポインタの位置: egui::Pos2
 ) -> bool {
     let 木を組む = || -> ノード<()> {
         縦積み(vec![
