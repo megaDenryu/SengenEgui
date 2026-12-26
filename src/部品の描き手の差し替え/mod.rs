@@ -28,10 +28,10 @@ mod 図形の場所def;
 mod 固定中の見た目の状態def;
 #[path = "指定された面def.rs"]
 mod 指定された面def;
-#[path = "描き手へ渡す印def.rs"]
-mod 描き手へ渡す印def;
 #[path = "描かれた文字def.rs"]
 mod 描かれた文字def;
+#[path = "描き手へ渡す印def.rs"]
+mod 描き手へ渡す印def;
 #[path = "群の項目def.rs"]
 mod 群の項目def;
 #[path = "行のボタンの高さ.rs"]
@@ -61,7 +61,7 @@ pub(crate) use ダイアログの描き手def::ダイアログの描き手;
 pub(crate) use テキスト入力の縦の材料def::テキスト入力の縦の材料;
 pub use 印ごとの描き手def::印ごとの描き手;
 pub(crate) use 印の参照先の表def::{
-    印の参照先の置き換え, 印の参照先の表, 印の型ごとの参照先
+    印の参照先の置き換え, 印の参照先の表, 印の型ごとの参照先,
 };
 pub(crate) use 取った場所def::取った場所;
 pub(crate) use 図形の場所def::図形の場所;
@@ -69,8 +69,8 @@ pub(crate) use 固定中の見た目の状態def::{
     固定中の状態の一時切り替え, 固定中の見た目の状態,
 };
 pub use 指定された面def::指定された面;
-pub(crate) use 描き手へ渡す印def::描き手へ渡す印;
 pub(crate) use 描かれた文字def::描かれた文字;
+pub(crate) use 描き手へ渡す印def::描き手へ渡す印;
 pub use 群の項目def::群の項目;
 pub(crate) use 行のボタンの高さ::calc行のボタンの高さ;
 pub(crate) use 見た目の表を固定中の状態へ入れ替え直す::見た目の表を固定中の状態へ入れ替え直す;

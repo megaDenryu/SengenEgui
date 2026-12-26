@@ -9,11 +9,8 @@ use super::印ごとの描き手def::印ごとの描き手;
 use super::描き手へ渡す印def::描き手へ渡す印;
 use super::部品の描き手def::部品の描き手;
 
-type 印の値の参照 = Arc<
-    dyn Fn(&(dyn Any + Send + Sync)) -> Option<Arc<dyn 部品の描き手>>
-        + Send
-        + Sync,
->;
+type 印の値の参照 =
+    Arc<dyn Fn(&(dyn Any + Send + Sync)) -> Option<Arc<dyn 部品の描き手>> + Send + Sync>;
 
 /// 印の型ごとの参照先とは、1つの印の型と、その型の値から描き手を答える参照の組のことである。型を消して、付け足しの木と表に持つ。
 #[derive(Clone)]
@@ -24,7 +21,7 @@ pub(crate) struct 印の型ごとの参照先 {
 
 impl 印の型ごとの参照先 {
     pub(crate) fn from印ごとの描き手<T: Any + Send + Sync>(
-        描き手: Arc<dyn 印ごとの描き手<T>>
+        描き手: Arc<dyn 印ごとの描き手<T>>,
     ) -> Self {
         Self {
             印の型: TypeId::of::<T>(),
@@ -56,9 +53,7 @@ impl 印の参照先の表 {
     pub(crate) fn find描き手(
         &self, 印: 描き手へ渡す印
     ) -> Option<Arc<dyn 部品の描き手>> {
-        self.0
-            .get(&印.値の型())
-            .and_then(|参照| 参照(印.値()))
+        self.0.get(&印.値の型()).and_then(|参照| 参照(印.値()))
     }
 
     /// 当たっている表を読む。当てていなければ空の表を返す。一時記憶を1回読むだけである。

@@ -11,8 +11,8 @@ use super::印の参照先の表def::印の参照先の表;
 use super::印の描き手の検索error::印の描き手の検索Error;
 use super::図形の場所def::図形の場所;
 use super::指定された面def::指定された面;
-use super::描き手へ渡す印def::描き手へ渡す印;
 use super::描かれた文字def::描かれた文字;
+use super::描き手へ渡す印def::描き手へ渡す印;
 use super::見出しの行の矩形def::見出しの行の矩形;
 use super::適用中の描き手def::適用中の描き手;
 use super::部品の描き手def::部品の描き手;
@@ -64,10 +64,7 @@ impl 取った場所 {
             return (Self::取る(ui), None);
         };
         match 印の参照先の表::read(ui.ctx()).find描き手(印) {
-            Some(描き手) => (
-                Self::from描き手と筆(ui, 描き手, ui.painter().clone()),
-                None,
-            ),
+            Some(描き手) => (Self::from描き手と筆(ui, 描き手, ui.painter().clone()), None),
             None => (Self::取る(ui), Some(印の描き手の検索Error)),
         }
     }

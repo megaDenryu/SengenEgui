@@ -20,9 +20,7 @@ impl fmt::Display for 印の描き手の検索Error {
 impl 印の描き手の検索Error {
     /// 部品の矩形を赤い破線で囲み、理由を吹き出しで見せる反応を返す。
     pub(crate) fn 反応へ付ける(
-        self,
-        ui: &egui::Ui,
-        反応: egui::Response,
+        self, ui: &egui::Ui, 反応: egui::Response
     ) -> egui::Response {
         let 矩形 = 反応.rect;
         let 角 = [
