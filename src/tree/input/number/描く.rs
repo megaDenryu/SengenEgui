@@ -93,8 +93,7 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
 
 /// 範囲の始めが終わりより大きい範囲は、入れ替えた範囲として扱う(egui の `DragValue` と同じ)。
 fn calc範囲へ収めた値<数: egui::emath::Numeric>(
-    値: 数,
-    範囲: &RangeInclusive<数>,
+    値: 数, 範囲: &RangeInclusive<数>
 ) -> 数 {
     let (始め, 終わり) = (*範囲.start(), *範囲.end());
     let (下限, 上限) = if 始め <= 終わり {
