@@ -44,6 +44,8 @@ mod 不透明な色def;
 mod 不透明な色の選択def;
 #[path = "値のドラッグの始まりdef.rs"]
 mod 値のドラッグの始まりdef;
+#[path = "値の範囲def.rs"]
+mod 値の範囲def;
 #[path = "切り替えの群.rs"]
 mod 切り替えの群;
 #[path = "前のアイコンの描画error.rs"]
@@ -66,8 +68,6 @@ mod 数の部品の応答def;
 mod 文字つきボタンの見積もりdef;
 #[path = "文字の上に置く画像の寸法def.rs"]
 mod 文字の上に置く画像の寸法def;
-#[path = "値の範囲def.rs"]
-mod 値の範囲def;
 #[path = "直接入力の経過def.rs"]
 mod 直接入力の経過def;
 #[path = "範囲いっぱいの見積もり.rs"]

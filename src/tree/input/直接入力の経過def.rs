@@ -45,9 +45,12 @@ impl 直接入力の経過 {
     }
 
     /// 数の欄の値を変える矢印キーを、この描画で押したか。egui が押下を消費するので、欄を描く前に読む。
-    pub(super) fn 値を変える矢印キーを押したか(eguiの本体: &egui::Context) -> bool {
-        eguiの本体
-            .input(|入力| 入力.key_pressed(egui::Key::ArrowUp) || 入力.key_pressed(egui::Key::ArrowDown))
+    pub(super) fn 値を変える矢印キーを押したか(
+        eguiの本体: &egui::Context
+    ) -> bool {
+        eguiの本体.input(|入力| {
+            入力.key_pressed(egui::Key::ArrowUp) || 入力.key_pressed(egui::Key::ArrowDown)
+        })
     }
 
     /// 矢印キーを押した描画の後に呼び、欄の字を、次の描画で値から作り直させる。
