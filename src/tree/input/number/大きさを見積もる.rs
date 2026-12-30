@@ -48,7 +48,8 @@ impl<M, 数: Numeric> 数値入力型<M, 数> {
         ))
     }
 
-    /// ボタンに表示する文字を作る。前置き・値・後置きの順に並べる。値は、egui の `DragValue` と同じ規則で、範囲へ収めてから整形する。
+    /// ボタンに表示する文字を作る。
+    /// @external egui 0.32.3 の `DragValue` と同じ規則で値を整形する。範囲の外の値も、収めずにそのまま出る。
     fn 表示する文字を作る(&self, 材料: &大きさを見積もる材料) -> String {
         let 刻み = self
             .刻み指定
@@ -66,17 +67,10 @@ impl<M, 数: Numeric> 数値入力型<M, 数> {
         );
         let 最大の桁数 = 最大の桁数.unwrap_or(自動の桁数 + 2).max(最小の桁数);
         let 自動の桁数 = 自動の桁数.clamp(最小の桁数, 最大の桁数);
-        let 範囲の始め = self.範囲.start().to_f64();
-        let 範囲の終わり = self.範囲.end().to_f64();
-        let 値 = self
-            .値
-            .to_f64()
-            .max(範囲の始め.min(範囲の終わり))
-            .min(範囲の始め.max(範囲の終わり));
         let 数の文字 = 材料
             .eguiのスタイル()
             .number_formatter
-            .format(値, 自動の桁数..=最大の桁数);
+            .format(self.値.to_f64(), 自動の桁数..=最大の桁数);
         format!(
             "{}{}{}",
             self.前置き指定.as_deref().unwrap_or(""),

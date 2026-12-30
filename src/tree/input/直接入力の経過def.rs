@@ -31,7 +31,7 @@ impl 直接入力の経過 {
         eguiの本体: &egui::Context,
         反応: &egui::Response,
     ) -> bool {
-        let 記憶の識別子 = 反応.id.with("SengenEgui の直接入力の経過");
+        let 記憶の識別子 = Self::記憶の識別子(反応.id);
         let 欄の字 = eguiの本体.data(|記憶域| 記憶域.get_temp::<String>(反応.id));
         let 前の経過 = eguiの本体.data_mut(|記憶域| 記憶域.remove_temp::<Self>(記憶の識別子));
         if Self::欄が焦点を持つか(eguiの本体, 反応.id) {
@@ -42,6 +42,24 @@ impl 直接入力の経過 {
             return false;
         }
         反応.lost_focus() && 前の経過.is_some_and(|経過| 経過.打っていないままか(欄の字))
+    }
+
+    /// @contract 字を作り直した後は、打っていない経過へ戻る。戻さないと、欄を離れたときに、丸めた字が値になる。
+    /// @external egui 0.32.3 の `DragValue` は、矢印キーと読み上げの道具で変えた値を、範囲へ収める前に字にして覚える。残すと、端で押したときに範囲の外の数が出続ける。
+    pub(super) fn 欄の字を値から作り直させる(
+        eguiの本体: &egui::Context,
+        欄: egui::Id,
+    ) {
+        if Self::欄が焦点を持つか(eguiの本体, 欄) {
+            eguiの本体.data_mut(|記憶域| {
+                記憶域.remove::<String>(欄);
+                記憶域.insert_temp(Self::記憶の識別子(欄), Self::default());
+            });
+        }
+    }
+
+    fn 記憶の識別子(欄: egui::Id) -> egui::Id {
+        欄.with("SengenEgui の直接入力の経過")
     }
 
     fn apply焦点を持つ描画(self, 変化の印: bool, 欄の字: Option<String>) -> Self {

@@ -44,6 +44,8 @@ mod 不透明な色def;
 mod 不透明な色の選択def;
 #[path = "値のドラッグの始まりdef.rs"]
 mod 値のドラッグの始まりdef;
+#[path = "値の範囲def.rs"]
+mod 値の範囲def;
 #[path = "切り替えの群.rs"]
 mod 切り替えの群;
 #[path = "前のアイコンの描画error.rs"]

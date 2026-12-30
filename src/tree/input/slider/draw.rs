@@ -19,6 +19,7 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
         let mut 値 = self.値;
         let mut 部品 = egui::Slider::new(&mut 値, self.範囲.clone())
             .orientation(self.向き.eguiの向き())
+            .clamping(egui::SliderClamping::Edits)
             .show_value(self.数値を表示する)
             .logarithmic(self.桁ごとの目盛りにする)
             .custom_parser(parse打った数);
@@ -49,9 +50,9 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
         if let Some(塗り) = 塗り {
             塗り.描く(ui);
         }
-        let 発行する応答 = self
-            .応答の指定
-            .calc発行する応答(ui.ctx(), &反応, self.値, 値);
+        let 発行する応答 =
+            self.応答の指定
+                .calc発行する応答(ui.ctx(), &反応, &self.範囲, self.値, 値);
         描画の結果 {
             発行する応答, 反応
         }

@@ -35,6 +35,7 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         let mut 値 = self.値;
         let mut 部品 = egui::DragValue::new(&mut 値)
             .range(self.範囲.clone())
+            .clamp_existing_to_range(false)
             .custom_parser(parse打った数);
         if let Some(刻み) = self.刻み指定 {
             部品 = 部品.speed(刻み.to_f64());
@@ -75,9 +76,9 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         {
             打ちかけの枠::打ちかけなら枠を描く(ui, &反応, 値 != self.値, 装飾);
         }
-        let 発行する応答 = self
-            .応答の指定
-            .calc発行する応答(ui.ctx(), &反応, self.値, 値);
+        let 発行する応答 =
+            self.応答の指定
+                .calc発行する応答(ui.ctx(), &反応, &self.範囲, self.値, 値);
         描画の結果 {
             発行する応答, 反応
         }
