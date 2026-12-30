@@ -46,7 +46,10 @@ impl 直接入力の経過 {
 
     /// @contract 字を作り直した後は、打っていない経過へ戻る。戻さないと、欄を離れたときに、丸めた字が値になる。
     /// @external egui 0.32.3 の `DragValue` は、矢印キーと読み上げの道具で変えた値を、範囲へ収める前に字にして覚える。残すと、端で押したときに範囲の外の数が出続ける。
-    pub(super) fn 欄の字を値から作り直させる(eguiの本体: &egui::Context, 欄: egui::Id) {
+    pub(super) fn 欄の字を値から作り直させる(
+        eguiの本体: &egui::Context,
+        欄: egui::Id,
+    ) {
         if Self::欄が焦点を持つか(eguiの本体, 欄) {
             eguiの本体.data_mut(|記憶域| {
                 記憶域.remove::<String>(欄);
