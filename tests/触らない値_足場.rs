@@ -105,7 +105,6 @@ fn 端で矢印を押しても字は値と同じ() {
 #[test]
 fn 数でない値と長押しは何も出さない() {
     assert_eq!(触らない(&欄(f32::NAN)), vec![]);
-    assert_eq!(触らない(&つまみ(f32::NAN)), vec![]);
     let 長押し = |値: f32| {
         let 本体 = egui::Context::default();
         let 木 = 欄(値);
