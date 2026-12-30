@@ -83,7 +83,7 @@ fn 描いた字(本体: &egui::Context, 出来事: Vec<egui::Event>, 木: &dyn F
     let 入力 = egui::RawInput { events: 出来事, ..Default::default() };
     let 出力 = 本体.run(入力, |本体| {
         egui::CentralPanel::default().show(本体, |ui| {
-            let _ = 木().描画する(ui);
+            let _ = 木().描画して集める(ui);
         });
     });
     出力.shapes.iter().filter_map(|図形| match &図形.shape {
