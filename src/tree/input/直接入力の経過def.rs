@@ -44,6 +44,20 @@ impl 直接入力の経過 {
         反応.lost_focus() && 前の経過.is_some_and(|経過| 経過.打っていないままか(欄の字))
     }
 
+    /// 数の欄の値を変える矢印キーを、この描画で押したか。egui が押下を消費するので、欄を描く前に読む。
+    pub(super) fn 値を変える矢印キーを押したか(eguiの本体: &egui::Context) -> bool {
+        eguiの本体
+            .input(|入力| 入力.key_pressed(egui::Key::ArrowUp) || 入力.key_pressed(egui::Key::ArrowDown))
+    }
+
+    /// 矢印キーを押した描画の後に呼び、欄の字を、次の描画で値から作り直させる。
+    /// @external egui 0.32.3 の `DragValue` は、範囲へ収める前の値から欄の字を作って覚えるので、残すと、端で押したときに範囲の外の数が出続ける。
+    pub(super) fn 欄の字を作り直させる(eguiの本体: &egui::Context, 欄: egui::Id) {
+        if Self::欄が焦点を持つか(eguiの本体, 欄) {
+            eguiの本体.data_mut(|記憶域| 記憶域.remove::<String>(欄));
+        }
+    }
+
     fn apply焦点を持つ描画(self, 変化の印: bool, 欄の字: Option<String>) -> Self {
         match self {
             Self::打っていない {

@@ -1,13 +1,12 @@
 //! 数値入力を egui の `DragValue` で置き、変わった値から応答を作る。部品の記述は親の `number` が持つ。
 
-use std::ops::RangeInclusive;
-
 use super::{打ちかけの枠, 数値入力型};
 use crate::measure::論理画素;
 use crate::style::calc書体の物理画素へ丸めた1行の高さ;
 use crate::theme::選ばれた項目と範囲選択の色;
 use crate::tree::input::erased::描画の結果;
 use crate::tree::input::打った数を読む::parse打った数;
+use crate::tree::input::直接入力の経過def::直接入力の経過;
 use crate::tree::typing_parts::文字を打つ部品の集まり;
 use crate::部品の描き手の差し替え::{
     取った場所, 指定された面, 見た目を変えて描く, 部品の種類, 部品の置き方, 部品の面を消す,
@@ -54,6 +53,7 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         if self.応答の指定.確定したときだけ値を変えるか() {
             部品 = 部品.update_while_editing(false);
         }
+        let 矢印キーを押した = 直接入力の経過::値を変える矢印キーを押したか(ui.ctx());
         let 選択の色 = 選ばれた項目と範囲選択の色::一時記憶から読む(ui);
         let 反応 = if 置き方.任せるか() {
             見た目を変えて描く(ui, 数値入力の地と枠を消す, |内側| {
@@ -78,35 +78,15 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         {
             打ちかけの枠::打ちかけなら枠を描く(ui, &反応, 値 != self.値, 装飾);
         }
-        // @external 渡した値を範囲へ収めない指定にした egui は、矢印キーで変えた値も収めない。
-        if 値 != self.値 {
-            値 = calc範囲へ収めた値(値, &self.範囲);
+        if 矢印キーを押した {
+            直接入力の経過::欄の字を作り直させる(ui.ctx(), 反応.id);
         }
         let 発行する応答 = self
             .応答の指定
-            .calc発行する応答(ui.ctx(), &反応, self.値, 値);
+            .calc発行する応答(ui.ctx(), &反応, &self.範囲, self.値, 値);
         描画の結果 {
             発行する応答, 反応
         }
-    }
-}
-
-/// 範囲の始めが終わりより大きい範囲は、入れ替えた範囲として扱う(egui の `DragValue` と同じ)。
-fn calc範囲へ収めた値<数: egui::emath::Numeric>(
-    値: 数, 範囲: &RangeInclusive<数>
-) -> 数 {
-    let (始め, 終わり) = (*範囲.start(), *範囲.end());
-    let (下限, 上限) = if 始め <= 終わり {
-        (始め, 終わり)
-    } else {
-        (終わり, 始め)
-    };
-    if 値 < 下限 {
-        下限
-    } else if 値 > 上限 {
-        上限
-    } else {
-        値
     }
 }
 

@@ -66,6 +66,8 @@ mod 数の部品の応答def;
 mod 文字つきボタンの見積もりdef;
 #[path = "文字の上に置く画像の寸法def.rs"]
 mod 文字の上に置く画像の寸法def;
+#[path = "値の範囲def.rs"]
+mod 値の範囲def;
 #[path = "直接入力の経過def.rs"]
 mod 直接入力の経過def;
 #[path = "範囲いっぱいの見積もり.rs"]
