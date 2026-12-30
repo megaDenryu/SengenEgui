@@ -1,5 +1,7 @@
 //! 数値入力を egui の `DragValue` で置き、変わった値から応答を作る。部品の記述は親の `number` が持つ。
 
+use std::ops::RangeInclusive;
+
 use super::{打ちかけの枠, 数値入力型};
 use crate::measure::論理画素;
 use crate::style::calc書体の物理画素へ丸めた1行の高さ;
@@ -35,6 +37,7 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         let mut 値 = self.値;
         let mut 部品 = egui::DragValue::new(&mut 値)
             .range(self.範囲.clone())
+            .clamp_existing_to_range(false)
             .custom_parser(parse打った数);
         if let Some(刻み) = self.刻み指定 {
             部品 = 部品.speed(刻み.to_f64());
@@ -75,12 +78,36 @@ impl<M, 数: egui::emath::Numeric> 数値入力型<M, 数> {
         {
             打ちかけの枠::打ちかけなら枠を描く(ui, &反応, 値 != self.値, 装飾);
         }
+        // @external 渡した値を範囲へ収めない指定にした egui は、矢印キーで変えた値も収めない。
+        if 値 != self.値 {
+            値 = calc範囲へ収めた値(値, &self.範囲);
+        }
         let 発行する応答 = self
             .応答の指定
             .calc発行する応答(ui.ctx(), &反応, self.値, 値);
         描画の結果 {
             発行する応答, 反応
         }
+    }
+}
+
+/// 範囲の始めが終わりより大きい範囲は、入れ替えた範囲として扱う(egui の `DragValue` と同じ)。
+fn calc範囲へ収めた値<数: egui::emath::Numeric>(
+    値: 数,
+    範囲: &RangeInclusive<数>,
+) -> 数 {
+    let (始め, 終わり) = (*範囲.start(), *範囲.end());
+    let (下限, 上限) = if 始め <= 終わり {
+        (始め, 終わり)
+    } else {
+        (終わり, 始め)
+    };
+    if 値 < 下限 {
+        下限
+    } else if 値 > 上限 {
+        上限
+    } else {
+        値
     }
 }
 

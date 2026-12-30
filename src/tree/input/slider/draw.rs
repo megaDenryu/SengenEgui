@@ -19,6 +19,7 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
         let mut 値 = self.値;
         let mut 部品 = egui::Slider::new(&mut 値, self.範囲.clone())
             .orientation(self.向き.eguiの向き())
+            .clamping(egui::SliderClamping::Edits)
             .show_value(self.数値を表示する)
             .logarithmic(self.桁ごとの目盛りにする)
             .custom_parser(parse打った数);
