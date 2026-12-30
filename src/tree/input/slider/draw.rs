@@ -4,7 +4,6 @@ use super::track::{縦の軌道の高さを書く, 軌道の横に並ぶもの};
 use super::{スライダーの向き, スライダー型};
 use crate::tree::input::erased::描画の結果;
 use crate::tree::input::打った数を読む::parse打った数;
-use crate::tree::input::直接入力の経過def::直接入力の経過;
 
 impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
     /// 軌道の幅を egui の間隔の設定へ書くので、後ろの部品に効かないように、自分の Ui の中で描く。
@@ -47,12 +46,7 @@ impl<M, 数: egui::emath::Numeric> スライダー型<M, 数> {
             }
             スライダーの向き::縦 => 縦の軌道の高さを書く(ui, self.軌道の高さ),
         }
-        let 矢印キーを押した =
-            直接入力の経過::値を変える矢印キーを押したか(ui.ctx());
         let 反応 = ui.add(部品);
-        if 矢印キーを押した {
-            直接入力の経過::欄の字を作り直させる(ui.ctx(), 反応.id);
-        }
         if let Some(塗り) = 塗り {
             塗り.描く(ui);
         }
